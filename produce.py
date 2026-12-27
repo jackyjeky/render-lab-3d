@@ -716,6 +716,79 @@ def _download_pollinations(scene_id: int, prompt: str, out_png: Path, width: int
     raise RuntimeError(f"All Pollinations.ai attempts failed for scene {scene_id:02d}")
 
 
+def _create_fallback_visual(scene_id: int, out_png: Path, width: int, height: int) -> None:
+    """Create a deterministic local fallback when external image providers are unavailable."""
+    from PIL import Image, ImageDraw, ImageFilter
+
+    seed = (scene_id * 104729) & 0xFFFFFFFF
+    hue = seed % 360
+
+    def hsv_rgb(h: int, s: int, v: int) -> tuple[int, int, int]:
+        import colorsys
+
+        r, g, b = colorsys.hsv_to_rgb(h / 360.0, s / 100.0, v / 100.0)
+        return int(r * 255), int(g * 255), int(b * 255)
+
+    top = hsv_rgb(hue, 38, 92)
+    bottom = hsv_rgb((hue + 42) % 360, 48, 58)
+    img = Image.new("RGB", (width, height), bottom)
+    pixels = img.load()
+    for y in range(height):
+        t = y / max(1, height - 1)
+        row = tuple(int(top[i] * (1 - t) + bottom[i] * t) for i in range(3))
+        for x in range(width):
+            pixels[x, y] = row
+
+    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    glow_draw = ImageDraw.Draw(glow)
+    cx = int(width * (0.24 + ((scene_id * 17) % 52) / 100.0))
+    cy = int(height * (0.28 + ((scene_id * 11) % 25) / 100.0))
+    radius = int(min(width, height) * 0.28)
+    glow_draw.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=(255, 220, 140, 120))
+    glow = glow.filter(ImageFilter.GaussianBlur(int(min(width, height) * 0.08)))
+    img = Image.alpha_composite(img.convert("RGBA"), glow).convert("RGB")
+
+    draw = ImageDraw.Draw(img)
+    island_y = int(height * 0.66)
+    island_w = int(width * 0.78)
+    island_x = (width - island_w) // 2
+    island_color = hsv_rgb((hue + 160) % 360, 32, 78)
+    draw.ellipse((island_x, island_y, island_x + island_w, island_y + int(height * 0.15)), fill=island_color)
+
+    tower_w = int(width * 0.18)
+    tower_h = int(height * 0.34)
+    tower_x = int(width * (0.48 + ((scene_id % 3) - 1) * 0.08))
+    tower_y = island_y - tower_h
+    tower_color = hsv_rgb((hue + 210) % 360, 30, 64)
+    draw.rounded_rectangle(
+        (tower_x - tower_w // 2, tower_y, tower_x + tower_w // 2, island_y),
+        radius=int(tower_w * 0.12),
+        fill=tower_color,
+        outline=(255, 210, 120, 255),
+        width=max(4, width // 270),
+    )
+    draw.polygon(
+        (
+            (tower_x - int(tower_w * 0.72), tower_y + int(tower_h * 0.18)),
+            (tower_x, tower_y - int(tower_h * 0.18)),
+            (tower_x + int(tower_w * 0.72), tower_y + int(tower_h * 0.18)),
+        ),
+        fill=hsv_rgb((hue + 260) % 360, 42, 70),
+    )
+
+    for i in range(18):
+        px = int(((i * 83 + seed) % (width + 200)) - 100)
+        py = int(height * (0.12 + ((i * 37 + seed) % 68) / 100.0))
+        size = int(min(width, height) * (0.008 + (i % 4) * 0.003))
+        draw.ellipse((px - size, py - size, px + size, py + size), fill=(255, 245, 210, 170))
+
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out_png.with_suffix(".fallback.tmp.png")
+    img.save(tmp, format="PNG")
+    tmp.replace(out_png)
+    LOG.warning("Created local fallback visual for scene %02d: %s", scene_id, out_png.name)
+
+
 def _try_veo(api_key: str, prompt: str, img_path: Path, out_mp4: Path) -> bool:
     tmp_mp4 = out_mp4.with_suffix(".tmp.mp4")
     try:
@@ -789,7 +862,11 @@ def generate_scene_visual(
             got_img = _try_imagen(api_key, prompt, img_path, width, height)
         if not got_img:
             LOG.info("Tier 2 Pollinations.ai generating scene %02d ...", sid)
-            _download_pollinations(sid, prompt, img_path, width, height)
+            try:
+                _download_pollinations(sid, prompt, img_path, width, height)
+            except Exception as exc:
+                LOG.warning("Tier 3 local fallback enabled for scene %02d: %s", sid, exc)
+                _create_fallback_visual(sid, img_path, width, height)
     else:
         LOG.info("Using cached image: %s", img_path.name)
 
