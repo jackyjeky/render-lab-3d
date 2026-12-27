@@ -1,5 +1,6 @@
 import {ThreeCanvas} from '@remotion/three';
 import {staticFile, useCurrentFrame} from 'remotion';
+import {SkyDome} from './3d/SkyDome';
 import {BellTowerSquare} from './3d/BellTowerSquare';
 import {CameraRig} from './3d/CameraRig';
 import {KaelRig} from './3d/KaelRig';
@@ -24,22 +25,55 @@ const ShotFrame = ({shot, frame}: {shot: Episode['shots'][number]; frame: number
     <ThreeCanvas
       width={1080}
       height={1920}
-      camera={{position: [0, 0, 10], fov: 34, near: 0.1, far: 100}}
+      shadows
+      camera={{position: [0, 0, 9.4], fov: 42, near: 0.1, far: 150}}
     >
-      <ambientLight intensity={1.4} />
-      <directionalLight position={[-4, 6, 7]} intensity={3.2} castShadow />
-      <pointLight position={[1, 2, 2]} intensity={shot.location === 'bell_tower_square' ? 1.2 : 0.55} color="#fff0c4" />
-      <CameraRig move={shot.camera} frame={frame}>
-        {shot.location === 'sky_bridge' ? <SkyBridge frame={frame} /> : <BellTowerSquare frame={frame} />}
+      <color attach="background" args={['#80b9db']} />
+      <fog attach="fog" args={['#d9dfd9', 15, 34]} />
+      <ambientLight intensity={0.75} />
+      <hemisphereLight args={['#d7edff', '#77604e', 1.05]} />
+      <directionalLight
+        position={[-6, 8, 7]}
+        intensity={3.1}
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+        shadow-camera-left={-9}
+        shadow-camera-right={9}
+        shadow-camera-top={9}
+        shadow-camera-bottom={-9}
+        shadow-bias={-0.0002}
+      />
+      <pointLight position={[1, 2, 2]} intensity={shot.location === 'bell_tower_square' ? 0.8 : 0.5} color="#fff0c4" />
+      <SkyDome />
+      <CameraRig move={shot.camera} angle={shot.camera_angle} focus={shot.camera_focus} frame={frame} />
+      {shot.location === 'sky_bridge' ? <SkyBridge frame={frame} /> : <BellTowerSquare frame={frame} />}
         {shot.cast.map((member, index) => (
-          <group key={`${member.character}-${index}`} position={[(index - (shot.cast.length - 1) / 2) * 1.25, 0, 1]}>
+          <group
+            key={`${member.character}-${index}`}
+            position={getCastPosition(member, index, shot.camera_angle)}
+          >
             <Character member={member} frame={frame} />
           </group>
         ))}
-        <Vfx shot={shot} frame={frame} />
-      </CameraRig>
+      <Vfx shot={shot} frame={frame} />
     </ThreeCanvas>
   );
+};
+
+const getCastPosition = (
+  member: CastMember,
+  index: number,
+  angle: Episode['shots'][number]['camera_angle'],
+): [number, number, number] => {
+  if (angle === 'over_shoulder') {
+    return member.character === 'vexa' ? [-0.78, 0, 1.25] : [0.92, 0, -0.55];
+  }
+  if (member.character === 'bell_ringer') return [index === 0 ? 0 : 0.9, 0, -0.72];
+  if (member.character === 'vexa' && index > 0) return [-0.92, 0, 0.55];
+  if (member.character === 'vexa') return [0, 0, 0.15];
+  if (member.character === 'kael') return [0.18, 0, 0.25];
+  return [(index - (index > 0 ? 0.5 : 0)) * 1.2, 0, 0.3];
 };
 
 export const EpisodeVideo = ({
@@ -59,12 +93,32 @@ export const EpisodeVideo = ({
   const shotStart = episode.shots
     .slice(0, episode.shots.indexOf(activeShot))
     .reduce((start, shot) => start + shot.duration_frames, 0);
+  const captionWords = words.length > 0 ? words : buildPreviewWords(episode);
 
   return (
     <div style={{width: 1080, height: 1920, backgroundColor: '#a7d5e6'}}>
       <style>{`@font-face{font-family:"Montserrat ExtraBold";src:url("${staticFile('fonts/Montserrat-ExtraBold.woff2')}") format("woff2");font-style:normal;font-weight:800;font-display:block}`}</style>
       <ShotFrame key={activeShot.id} shot={activeShot} frame={frame - shotStart} />
-      <Subtitles words={words} />
+      <Subtitles words={captionWords} />
     </div>
   );
+};
+
+const buildPreviewWords = (episode: Episode): WordEvent[] => {
+  let startFrame = 0;
+  return episode.shots.flatMap((shot) => {
+    const shotStart = startFrame / episode.format.fps;
+    const shotDuration = shot.duration_frames / episode.format.fps;
+    startFrame += shot.duration_frames;
+    const tokens = shot.vo.match(/\S+/g) ?? [];
+    const usableDuration = Math.max(0.5, shotDuration - shot.pause_after_ms / 1000);
+    const step = usableDuration / Math.max(tokens.length, 1);
+    return tokens.map((word, index) => ({
+      word: word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’-]+$/gu, ''),
+      start: shotStart + 0.08 + index * step,
+      end: index === tokens.length - 1
+        ? shotStart + shotDuration
+        : shotStart + 0.08 + Math.min(usableDuration, (index + 0.8) * step),
+    })).filter((event) => event.word.length > 0);
+  });
 };

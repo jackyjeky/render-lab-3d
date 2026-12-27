@@ -1,11 +1,13 @@
-# Vexa's Ledger — In This Town 3D Animation Factory V2.0
+# Vexa's Ledger — In This Town 3D Animation Factory V2.1
 
 Code-driven, vertical 3D animation production using Three.js, React Three Fiber, and Remotion. Episode 1 adapts **Isle 1: The Isle of Silence** from [LORE_30DAYS.md](LORE_30DAYS.md).
 
 ## Stack and output
 
 - Portrait 1080×1920, 30 fps, blocky-anime cel shading.
-- `THREE.MeshToonMaterial` with a 3-step nearest-filtered gradient and an inverted-hull outline.
+- `THREE.MeshToonMaterial` with a 3-step nearest-filtered gradient and clean Drei outlines.
+- Per-shot 3D camera orbits, clean Drei outlines, articulated anime rigs, shadow-casting lighting, and a layered bell-tower town.
+- Preview keyframes derive active subtitle words from the shot narration when Whisper timings are not available.
 - Deterministic frame animation; no R3F `useFrame()`.
 - H.264 (`libx264`, `yuv420p`) video and AAC 192 kbit/s audio, mastered to -14 LUFS / -1.5 dBTP.
 - CC0 sound effects and CC0 anime music loops are committed under `public/audio/`; Montserrat ExtraBold is redistributed under SIL OFL. See [CREDITS.md](CREDITS.md).

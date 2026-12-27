@@ -1,50 +1,84 @@
 import {spring} from 'remotion';
+import {AnimeFace} from './AnimeFace';
 import {OutlinedBox, ToonMesh, useToonMaterial} from './toonMaterials';
 import type {Expression} from '../episode';
 
 export const VexaRig = ({expression, frame}: {expression: Expression; frame: number}) => {
-  const entrance = spring({frame, fps: 30, config: {damping: 14, stiffness: 120}});
-  const bob = Math.sin(frame * 0.075) * 0.035;
+  const entrance = spring({frame, fps: 30, config: {damping: 16, stiffness: 110}});
+  const bob = Math.sin(frame * 0.075) * 0.018;
   const cyan = useToonMaterial('#22e4ef');
   const brass = useToonMaterial('#c38c37');
-  const eyeHeight = expression === 'shock' ? 0.18 : expression === 'blink' ? 0.035 : 0.11;
+
   return (
-    <group position={[0, -2.1 + bob, 0]} scale={0.9 + entrance * 0.1}>
-      <OutlinedBox args={[0.8, 1.15, 0.34]} color="#33313b" position={[0, 0.72, 0]} />
-      <OutlinedBox args={[0.92, 0.18, 0.39]} color="#d59b3b" position={[0, 1.22, 0.02]} />
-      <OutlinedBox args={[0.16, 0.96, 0.12]} color="#a8742e" position={[-0.39, 0.66, 0.04]} />
-      <OutlinedBox args={[0.16, 0.96, 0.12]} color="#a8742e" position={[0.39, 0.66, 0.04]} />
-      <OutlinedBox args={[0.82, 0.8, 0.48]} color="#f0c29b" position={[0, 1.8, 0.02]} />
-      <OutlinedBox args={[0.86, 0.28, 0.52]} color="#5b567c" position={[0, 2.2, 0.02]} />
-      <OutlinedBox args={[0.16, 0.58, 0.47]} color="#6c668c" position={[-0.38, 1.95, 0.04]} />
-      <OutlinedBox args={[0.16, 0.58, 0.47]} color="#6c668c" position={[0.38, 1.95, 0.04]} />
-      {[-0.2, 0.2].map((x) => (
-        <group key={x}>
-          <ToonMesh geometry="sphere" color="#fff8e9" position={[x, 1.83, 0.275]} scale={[0.13, eyeHeight, 0.035]} />
-          <ToonMesh geometry="sphere" color="#c27c28" position={[x, 1.82, 0.31]} scale={[0.055, Math.min(eyeHeight * 0.72, 0.1), 0.025]} />
+    <group position={[0, -2.62 + bob - (1 - entrance) * 0.12, 0]} scale={0.98 + entrance * 0.02}>
+      <OutlinedBox args={[0.94, 1.08, 0.55]} color="#33313b" position={[0, 1.57, 0]} />
+      <OutlinedBox args={[1.02, 0.15, 0.59]} color="#d59b3b" position={[0, 2.13, 0.02]} />
+      <OutlinedBox args={[0.18, 0.74, 0.59]} color="#a8742e" position={[-0.42, 1.66, 0.02]} />
+      <OutlinedBox args={[0.18, 0.74, 0.59]} color="#a8742e" position={[0.42, 1.66, 0.02]} />
+
+      <OutlinedBox args={[0.24, 0.29, 0.24]} color="#e8b391" position={[0, 2.25, 0]} />
+      <OutlinedBox args={[0.82, 0.82, 0.68]} color="#f0c29b" position={[0, 2.65, 0]} />
+      <AnimeFace expression={expression} />
+
+      <OutlinedBox args={[0.9, 0.24, 0.72]} color="#5b567c" position={[0, 2.98, -0.01]} />
+      <OutlinedBox args={[0.17, 0.54, 0.72]} color="#6c668c" position={[-0.38, 2.71, -0.01]} />
+      <OutlinedBox args={[0.17, 0.54, 0.72]} color="#6c668c" position={[0.38, 2.71, -0.01]} />
+      <OutlinedBox args={[0.32, 0.19, 0.22]} color="#5b567c" position={[-0.2, 2.91, 0.39]} rotation={[0, 0, 0.22]} />
+      <OutlinedBox args={[0.32, 0.19, 0.22]} color="#5b567c" position={[0.16, 2.91, 0.39]} rotation={[0, 0, -0.2]} />
+
+      {[-0.28, 0.28].map((x) => (
+        <mesh key={x} position={[x, 3.02, 0.35]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.105, 0.035, 6, 12]} />
+          <primitive object={brass} attach="material" />
+        </mesh>
+      ))}
+
+      <OutlinedBox args={[0.35, 0.12, 0.12]} color="#26232e" position={[-0.35, 2.12, 0.31]} rotation={[0, 0, 0.62]} />
+      <OutlinedBox args={[0.27, 0.12, 0.12]} color="#d0b788" position={[0.31, 2.1, 0.31]} rotation={[0, 0, -0.62]} />
+      <OutlinedBox args={[0.5, 0.61, 0.38]} color="#976c38" position={[-0.65, 1.12, 0.03]} />
+      <mesh position={[-0.65, 1.12, 0.24]}>
+        <torusGeometry args={[0.17, 0.035, 6, 12]} />
+        <primitive object={brass} attach="material" />
+      </mesh>
+
+      {[-1, 1].map((side) => (
+        <group key={side}>
+          <OutlinedBox
+            args={[0.32, 0.58, 0.34]}
+            color="#33313b"
+            position={[side * 0.64, 1.88, 0]}
+            rotation={[0, 0, side * -0.12]}
+          />
+          <OutlinedBox
+            args={[0.29, 0.5, 0.32]}
+            color={side === 1 ? '#202b35' : '#33313b'}
+            position={[side * 0.71, 1.4, 0.02]}
+            rotation={[0, 0, side * 0.13]}
+          />
+          <OutlinedBox
+            args={[0.31, 0.3, 0.35]}
+            color={side === 1 ? '#20d8e8' : '#f0c29b'}
+            position={[side * 0.73, 1.02, 0.04]}
+          />
+          {side === 1 && (
+            <mesh position={[0.73, 1.02, 0.23]}>
+              <boxGeometry args={[0.09, 0.22, 0.025]} />
+              <primitive object={cyan} attach="material" />
+            </mesh>
+          )}
         </group>
       ))}
-      <OutlinedBox args={[0.24, 0.045, 0.045]} color={expression === 'determined' ? '#554049' : '#7e3940'} position={[0, 1.57, 0.285]} />
-      <OutlinedBox args={[0.35, 0.13, 0.12]} color="#272330" position={[-0.63, 0.92, 0.05]} rotation={[0, 0, -0.25]} />
-      <OutlinedBox args={[0.2, 0.38, 0.22]} color="#20d8e8" position={[0.57, 0.67, 0.13]} />
-      <mesh position={[0.57, 0.67, 0.25]}>
-        <boxGeometry args={[0.07, 0.22, 0.03]} />
+
+      {[-1, 1].map((side) => (
+        <group key={side}>
+          <OutlinedBox args={[0.34, 0.74, 0.38]} color="#30303a" position={[side * 0.24, 0.76, 0]} />
+          <OutlinedBox args={[0.39, 0.22, 0.56]} color="#292831" position={[side * 0.24, 0.22, 0.08]} />
+          <OutlinedBox args={[0.42, 0.11, 0.62]} color="#514658" position={[side * 0.24, 0.13, 0.08]} />
+        </group>
+      ))}
+      <mesh position={[0.22, 1.56, 0.295]}>
+        <boxGeometry args={[0.06, 0.2, 0.025]} />
         <primitive object={cyan} attach="material" />
-      </mesh>
-      <OutlinedBox args={[0.3, 0.35, 0.28]} color="#976c38" position={[-0.58, 0.28, 0.02]} />
-      <mesh position={[-0.58, 0.28, 0.19]}>
-        <torusGeometry args={[0.11, 0.025, 6, 12]} />
-        <primitive object={brass} attach="material" />
-      </mesh>
-      <OutlinedBox args={[0.25, 0.4, 0.28]} color="#30303a" position={[-0.22, -0.02, 0]} />
-      <OutlinedBox args={[0.25, 0.4, 0.28]} color="#30303a" position={[0.22, -0.02, 0]} />
-      <mesh position={[-0.2, 2.3, 0.18]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.09, 0.035, 6, 12]} />
-        <primitive object={brass} attach="material" />
-      </mesh>
-      <mesh position={[0.2, 2.3, 0.18]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.09, 0.035, 6, 12]} />
-        <primitive object={brass} attach="material" />
       </mesh>
     </group>
   );

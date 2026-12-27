@@ -21,7 +21,7 @@
   },
   "shots": [
     {
-      "id": 1, "duration_frames": 168, "location": "sky_bridge", "camera": "aerial_dive",
+      "id": 1, "duration_frames": 168, "location": "sky_bridge", "camera": "aerial_dive", "camera_angle": "high_aerial", "camera_focus": "plaza",
       "cast": [{"character": "vexa", "expression": "determined"}],
       "action": "Vexa crosses a cloud-wrapped sky bridge toward the silent island.",
       "vo": "In this world, I travel from island to island and test each island's law.",
@@ -32,7 +32,7 @@
       "vfx": ["radial_speed_lines"]
     },
     {
-      "id": 2, "duration_frames": 144, "location": "bell_tower_square", "camera": "push_in",
+      "id": 2, "duration_frames": 144, "location": "bell_tower_square", "camera": "push_in", "camera_angle": "three_quarter", "camera_focus": "tower",
       "cast": [{"character": "vexa", "expression": "smirk"}, {"character": "npc", "role": "baker", "expression": "blink"}],
       "action": "The baker and silent townsfolk tiptoe around a huge bronze bell tower.",
       "vo": "Speak above a whisper, and the Bell-Ringer steals your voice until dawn.",
@@ -43,7 +43,7 @@
       "vfx": ["none"]
     },
     {
-      "id": 3, "duration_frames": 84, "location": "bell_tower_square", "camera": "whip_pan",
+      "id": 3, "duration_frames": 84, "location": "bell_tower_square", "camera": "whip_pan", "camera_angle": "three_quarter", "camera_focus": "vexa",
       "cast": [{"character": "npc", "role": "baker", "expression": "blink"}],
       "action": "A baker kneads dough in padded gloves without a sound.",
       "vo": "The baker kneads in padded gloves.",
@@ -54,7 +54,7 @@
       "vfx": ["none"]
     },
     {
-      "id": 4, "duration_frames": 96, "location": "bell_tower_square", "camera": "whip_pan",
+      "id": 4, "duration_frames": 96, "location": "bell_tower_square", "camera": "whip_pan", "camera_angle": "dutch_tilt", "camera_focus": "plaza",
       "cast": [{"character": "npc", "role": "blacksmith", "expression": "determined"}],
       "action": "A blacksmith hammers a glowing blade through a pillow-wrapped mallet.",
       "vo": "The blacksmith wraps every hammer in a pillow.",
@@ -65,7 +65,7 @@
       "vfx": ["none"]
     },
     {
-      "id": 5, "duration_frames": 96, "location": "bell_tower_square", "camera": "push_in",
+      "id": 5, "duration_frames": 96, "location": "bell_tower_square", "camera": "push_in", "camera_angle": "low_angle", "camera_focus": "kael",
       "cast": [{"character": "kael", "expression": "smirk"}],
       "action": "Old Man Kael sweeps cobblestones with a bamboo broom, hovering above the street.",
       "vo": "Old Man Kael sweeps without leaving a footprint.",
@@ -76,7 +76,7 @@
       "vfx": ["none"]
     },
     {
-      "id": 6, "duration_frames": 132, "location": "bell_tower_square", "camera": "impact_shake",
+      "id": 6, "duration_frames": 132, "location": "bell_tower_square", "camera": "impact_shake", "camera_angle": "dutch_tilt", "camera_focus": "vexa",
       "cast": [{"character": "vexa", "expression": "smirk"}, {"character": "npc", "role": "elder", "expression": "shock"}],
       "action": "Vexa claps once; a cyan shockwave ripples across the square.",
       "vo": "I clapped once. My voice vanished, and the whole town froze.",
@@ -87,7 +87,7 @@
       "vfx": ["cyan_shockwave"]
     },
     {
-      "id": 7, "duration_frames": 120, "location": "bell_tower_square", "camera": "aerial_dive",
+      "id": 7, "duration_frames": 120, "location": "bell_tower_square", "camera": "aerial_dive", "camera_angle": "low_angle", "camera_focus": "tower",
       "cast": [{"character": "bell_ringer", "expression": "determined"}],
       "action": "The bronze bell splits open and the masked Bell-Ringer descends.",
       "vo": "The tower cracked; the masked Bell-Ringer dropped into the square.",
@@ -98,7 +98,7 @@
       "vfx": ["bell_ripple"]
     },
     {
-      "id": 8, "duration_frames": 120, "location": "bell_tower_square", "camera": "whip_pan",
+      "id": 8, "duration_frames": 120, "location": "bell_tower_square", "camera": "whip_pan", "camera_angle": "over_shoulder", "camera_focus": "warden",
       "cast": [{"character": "vexa", "expression": "shock"}, {"character": "bell_ringer", "expression": "determined"}],
       "action": "Golden sound rings pin Vexa down as the Warden tracks her footsteps.",
       "vo": "Each chime pinned me down. He tracks sound, not sight.",
@@ -109,7 +109,7 @@
       "vfx": ["radial_speed_lines", "bell_ripple"]
     },
     {
-      "id": 9, "duration_frames": 180, "location": "bell_tower_square", "camera": "push_in",
+      "id": 9, "duration_frames": 180, "location": "bell_tower_square", "camera": "push_in", "camera_angle": "dutch_tilt", "camera_focus": "vexa",
       "cast": [{"character": "vexa", "expression": "determined"}, {"character": "bell_ringer", "expression": "determined"}],
       "action": "Vexa smashes glass lanterns and every shop window in the plaza.",
       "vo": "He outran my footsteps, so I shattered every glass window in the square.",
@@ -120,7 +120,7 @@
       "vfx": ["glass_shards", "cyan_shockwave"]
     },
     {
-      "id": 10, "duration_frames": 180, "location": "bell_tower_square", "camera": "impact_shake",
+      "id": 10, "duration_frames": 180, "location": "bell_tower_square", "camera": "impact_shake", "camera_angle": "dutch_tilt", "camera_focus": "warden",
       "cast": [{"character": "vexa", "expression": "determined"}, {"character": "bell_ringer", "expression": "shock"}],
       "action": "Vexa leaps through glass shards and strikes the bell mask with her glowing right gauntlet.",
       "vo": "The island screamed. One strike cracked his bronze bell mask.",
@@ -131,7 +131,7 @@
       "vfx": ["glass_shards", "impact_flash", "radial_speed_lines"]
     },
     {
-      "id": 11, "duration_frames": 144, "location": "sky_bridge", "camera": "push_in",
+      "id": 11, "duration_frames": 144, "location": "sky_bridge", "camera": "push_in", "camera_angle": "three_quarter", "camera_focus": "vexa",
       "cast": [{"character": "vexa", "expression": "smirk"}],
       "action": "Vexa leaves with the Echo Bell Seal glowing on her belt.",
       "vo": "Echo Bell Seal secured. Law broken. On to the next island.",
@@ -142,7 +142,7 @@
       "vfx": ["none"]
     },
     {
-      "id": 12, "duration_frames": 174, "location": "sky_bridge", "camera": "push_in",
+      "id": 12, "duration_frames": 174, "location": "sky_bridge", "camera": "push_in", "camera_angle": "dutch_tilt", "camera_focus": "vexa",
       "cast": [{"character": "vexa", "expression": "shock"}],
       "action": "The Echo Bell Seal on Vexa's hip vibrates and rings by itself.",
       "vo": "Wait. My Echo Bell is ringing by itself. I never touched it.",

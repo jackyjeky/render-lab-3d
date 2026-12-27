@@ -1,41 +1,80 @@
+import {useThree} from '@react-three/fiber';
 import {spring} from 'remotion';
-import type {CameraMove} from '../episode';
+import type {CameraAngle, CameraFocus, CameraMove} from '../episode';
+
+const focusPoint: Record<CameraFocus, [number, number, number]> = {
+  vexa: [0, -0.5, 0.35],
+  warden: [0.38, -0.05, -0.55],
+  tower: [0, 1, -1.85],
+  plaza: [0, -1.12, -0.8],
+  kael: [0.18, -0.62, 0.25],
+};
 
 export const CameraRig = ({
   move,
+  angle,
+  focus,
   frame,
-  children,
 }: {
   move: CameraMove;
+  angle: CameraAngle;
+  focus: CameraFocus;
   frame: number;
-  children: React.ReactNode;
 }) => {
-  const progress = spring({frame, fps: 30, config: {damping: 18, stiffness: 85}});
-  const drift = Math.sin(frame * 0.13) * 0.012;
-  let x = drift;
-  let y = Math.cos(frame * 0.11) * 0.009;
-  let zoom = 1;
+  const camera = useThree((state) => state.camera);
+  const progress = spring({frame, fps: 30, config: {damping: 20, stiffness: 72}});
+  const driftX = Math.sin(frame * 0.035) * 0.055;
+  const driftY = Math.sin(frame * 0.047) * 0.025;
+  let distance = 9.4;
+  let azimuth = 0.28;
+  let elevation = 0.11;
+  let roll = 0;
 
-  if (move === 'aerial_dive') {
-    zoom = 1.8 - 0.8 * progress;
-    y -= 1.2 * (1 - progress);
-  } else if (move === 'push_in') {
-    zoom = 1 + 0.22 * progress;
-  } else if (move === 'whip_pan') {
-    x += 2.5 * (1 - progress);
-    y += Math.sin(frame * 0.05) * (1 - progress) * 0.35;
-  } else if (move === 'orbit') {
-    x += Math.sin(frame * 0.025) * 0.32;
-  } else if (move === 'impact_shake' && frame < 7) {
-    const decay = (7 - frame) / 7;
-    x += Math.sin(frame * 8.2) * 0.22 * decay;
-    y += Math.cos(frame * 7.4) * 0.18 * decay;
-    zoom += Math.sin(frame * 4) * 0.04 * decay;
+  if (angle === 'low_angle') {
+    azimuth = 0.24;
+    elevation = -0.2;
+  } else if (angle === 'high_aerial') {
+    azimuth = 0.32;
+    elevation = 0.48;
+    distance = 10.2;
+  } else if (angle === 'over_shoulder') {
+    azimuth = -0.25;
+    elevation = 0.06;
+  } else if (angle === 'dutch_tilt') {
+    azimuth = 0.36;
+    elevation = 0.12;
+    roll = -0.085;
   }
 
-  return (
-    <group position={[x, y, 0]} scale={zoom}>
-      {children}
-    </group>
+  if (move === 'aerial_dive') {
+    distance -= 1.7 * progress;
+    elevation += angle === 'high_aerial' ? -0.15 * progress : 0.1 * (1 - progress);
+  } else if (move === 'push_in') {
+    distance -= 1.1 * progress;
+  } else if (move === 'whip_pan') {
+    azimuth += (progress - 0.5) * 0.58;
+    roll += (1 - progress) * 0.04;
+  } else if (move === 'orbit') {
+    azimuth += Math.sin(frame * 0.025) * 0.22;
+  } else if (move === 'impact_shake' && frame < 7) {
+    const decay = (7 - frame) / 7;
+    azimuth += Math.sin(frame * 8.2) * 0.04 * decay;
+    elevation += Math.cos(frame * 7.4) * 0.035 * decay;
+    distance -= Math.sin(frame * 4) * 0.16 * decay;
+  }
+
+  const [focusX, focusY, targetZ] = focusPoint[focus];
+  const targetX = focusX + driftX + (angle === 'over_shoulder' ? 0.38 : 0);
+  const targetY = focusY + driftY;
+  camera.position.set(
+    targetX + Math.sin(azimuth) * Math.cos(elevation) * distance,
+    targetY + Math.sin(elevation) * distance,
+    targetZ + Math.cos(azimuth) * Math.cos(elevation) * distance,
   );
+  camera.up.set(0, 1, 0);
+  camera.lookAt(targetX, targetY, targetZ);
+  camera.rotateZ(roll + Math.sin(frame * 0.031) * 0.006);
+  camera.updateMatrixWorld();
+
+  return null;
 };
