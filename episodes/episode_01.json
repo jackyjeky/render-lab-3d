@@ -1,0 +1,294 @@
+{
+  "episode_id": "ep01_isle_of_silence",
+  "series": "Vexa's Ledger",
+  "title": "Isle 1: The Isle of Silence",
+  "format": {
+    "resolution": "1080x1920",
+    "fps": 30,
+    "target_lufs": -14
+  },
+  "voiceover_config": {
+    "provider": "edge-tts",
+    "fallback": "kokoro-tts",
+    "voice": "en-US-JennyNeural",
+    "rate": "+8%",
+    "pitch": "+2Hz"
+  },
+  "locked_tokens": {
+    "style": "stylized 3D blocky-anime cel-shaded aesthetic, clean low-poly geometry, expressive 2D anime eyes on 3D stylized heads, vibrant warm sunlit pastel palette, soft golden-hour rim lighting, Roblox-meets-Nintendo 3D render, 9:16 vertical, no text, no watermark",
+    "protagonist": "Vexa, stylized 3D blocky-anime young female traveler, short silver-indigo bob hair with twin brass gear-pins, cropped charcoal courier cloak with amber trim, glowing cyan rune-gauntlet on right hand, brass compass satchel, sharp amber eyes"
+  },
+  "bgm_tracks": [
+    {
+      "id": "intro_funk",
+      "file": "assets/bgm/upbeat_intro.mp3",
+      "start_scene": 1,
+      "end_scene": 6,
+      "base_db": -18
+    },
+    {
+      "id": "battle_synth",
+      "file": "assets/bgm/battle_loop.mp3",
+      "start_scene": 7,
+      "end_scene": 10,
+      "base_db": -16
+    },
+    {
+      "id": "eerie_outro",
+      "file": "assets/bgm/eerie_outro.mp3",
+      "start_scene": 11,
+      "end_scene": 12,
+      "base_db": -15
+    }
+  ],
+  "scenes": [
+    {
+      "scene_id": 1,
+      "render_mode": "still",
+      "vo_text": "In this world, I travel from island to island and test each island's law.",
+      "pause_after_ms": 200,
+      "image_prompt": "{protagonist} walking along a floating cobblestone sky-bridge toward a giant floating archipelago of colorful themed islands in sunlit clouds, {style}",
+      "motion": "zoom_in",
+      "vfx": [
+        "none"
+      ],
+      "transition": "whip_pan",
+      "sfx": [
+        {
+          "name": "whoosh_fast",
+          "offset_ms": 0,
+          "db": -8
+        }
+      ]
+    },
+    {
+      "scene_id": 2,
+      "render_mode": "still",
+      "vo_text": "On this island, nobody is allowed to make a sound.",
+      "pause_after_ms": 250,
+      "image_prompt": "Aerial dive-in view of a pastel floating town built around a colossal bronze bell tower, townspeople in padded velvet boots tiptoeing quietly, radial anime speed lines, {style}",
+      "motion": "zoom_punch",
+      "vfx": [
+        "speed_lines"
+      ],
+      "transition": "hard_cut",
+      "sfx": [
+        {
+          "name": "whoosh_fast",
+          "offset_ms": 0,
+          "db": -6
+        }
+      ]
+    },
+    {
+      "scene_id": 3,
+      "render_mode": "still",
+      "vo_text": "The baker kneads in silence.",
+      "pause_after_ms": 120,
+      "image_prompt": "Close-up of a stylized 3D blocky-anime baker wearing puffy velvet gloves gently pressing dough on a sunlit street stall with a finger to his lips, {style}",
+      "motion": "zoom_in",
+      "vfx": [
+        "none"
+      ],
+      "transition": "hard_cut",
+      "sfx": [
+        {
+          "name": "whoosh_fast",
+          "offset_ms": 0,
+          "db": -10
+        }
+      ]
+    },
+    {
+      "scene_id": 4,
+      "render_mode": "still",
+      "vo_text": "The blacksmith uses pillows.",
+      "pause_after_ms": 120,
+      "image_prompt": "Close-up of a blocky-anime blacksmith tapping a glowing sword on an anvil using a hammer wrapped in a fluffy white pillow, sunlit forge street, {style}",
+      "motion": "zoom_punch",
+      "vfx": [
+        "none"
+      ],
+      "transition": "hard_cut",
+      "sfx": [
+        {
+          "name": "whoosh_fast",
+          "offset_ms": 0,
+          "db": -10
+        }
+      ]
+    },
+    {
+      "scene_id": 5,
+      "render_mode": "still",
+      "vo_text": "Even the old sweeper glides on air.",
+      "pause_after_ms": 250,
+      "image_prompt": "Low-angle shot of Old Man Kael, a smiling hunched blocky-anime elder with round glasses and a bamboo broom, hovering two inches above sunlit cobblestones without making a footprint, {style}",
+      "motion": "pan_left",
+      "vfx": [
+        "none"
+      ],
+      "transition": "hard_cut",
+      "sfx": [
+        {
+          "name": "whoosh_fast",
+          "offset_ms": 0,
+          "db": -10
+        }
+      ]
+    },
+    {
+      "scene_id": 6,
+      "render_mode": "video",
+      "vo_text": "Speak above a whisper, and the Bell-Ringer steals your voice until dawn. So naturally, I clapped.",
+      "pause_after_ms": 350,
+      "image_prompt": "Close-up of {protagonist} in the center of the quiet cobblestone square with a mischievous smirk, clapping her hands together to unleash a glowing cyan shockwave ring, shocked townspeople behind her, {style}",
+      "motion": "zoom_punch",
+      "vfx": [
+        "shockwave_ring"
+      ],
+      "transition": "hard_cut",
+      "sfx": [
+        {
+          "name": "impact_heavy",
+          "offset_ms": 2600,
+          "db": -4
+        }
+      ]
+    },
+    {
+      "scene_id": 7,
+      "render_mode": "video",
+      "vo_text": "The entire street froze. Then the bronze tower cracked open.",
+      "pause_after_ms": 300,
+      "image_prompt": "Low-angle dramatic shot of the giant bronze bell tower splitting open at dusk with glowing amber cracks, a tall cloaked Warden with a bronze bell helmet descending through mist, {style}",
+      "motion": "shake",
+      "vfx": [
+        "dark_vignette"
+      ],
+      "transition": "hard_cut",
+      "sfx": [
+        {
+          "name": "bell_chime",
+          "offset_ms": 500,
+          "db": -4
+        },
+        {
+          "name": "riser_tension",
+          "offset_ms": 1000,
+          "db": -8
+        }
+      ]
+    },
+    {
+      "scene_id": 8,
+      "render_mode": "video",
+      "vo_text": "Every chime pinned me to the ground. He tracks sound, not sight.",
+      "pause_after_ms": 250,
+      "image_prompt": "{protagonist} skidding backward across cobblestones dodging glowing golden sound-wave rings fired by the bronze Bell-Ringer Warden in a twilight square, sparks flying, {style}",
+      "motion": "shake",
+      "vfx": [
+        "speed_lines"
+      ],
+      "transition": "whip_pan",
+      "sfx": [
+        {
+          "name": "impact_heavy",
+          "offset_ms": 300,
+          "db": -4
+        }
+      ]
+    },
+    {
+      "scene_id": 9,
+      "render_mode": "video",
+      "vo_text": "He's faster than my footsteps. So I stopped running and smashed every window in the square.",
+      "pause_after_ms": 200,
+      "image_prompt": "{protagonist} slamming her glowing cyan rune-gauntlet into the ground, shattering glass lanterns and shop windows across the twilight plaza in a storm of sparkling shards, {style}",
+      "motion": "zoom_punch",
+      "vfx": [
+        "spark_particles"
+      ],
+      "transition": "hard_cut",
+      "sfx": [
+        {
+          "name": "impact_heavy",
+          "offset_ms": 1800,
+          "db": -3
+        }
+      ]
+    },
+    {
+      "scene_id": 10,
+      "render_mode": "video",
+      "vo_text": "You can't hunt one sound when the whole island is screaming. One strike—bell cracked.",
+      "pause_after_ms": 450,
+      "image_prompt": "Dynamic mid-air anime action shot of {protagonist} leaping through flying glass shards and striking the Bell-Ringer's bronze helmet with her glowing cyan gauntlet, bright amber crack splitting the helmet, {style}",
+      "motion": "shake",
+      "vfx": [
+        "impact_flash"
+      ],
+      "transition": "hard_cut",
+      "sfx": [
+        {
+          "name": "bell_chime",
+          "offset_ms": 1800,
+          "db": -4
+        },
+        {
+          "name": "impact_heavy",
+          "offset_ms": 1900,
+          "db": -3
+        }
+      ]
+    },
+    {
+      "scene_id": 11,
+      "render_mode": "still",
+      "vo_text": "Seal number one bound. Law broken. Next island.",
+      "pause_after_ms": 450,
+      "image_prompt": "{protagonist} walking away across a sunlit sky-bridge at dawn, a glowing miniature bronze bell Warden Seal hanging from her belt, relaxed smirk over her shoulder, {style}",
+      "motion": "zoom_in",
+      "vfx": [
+        "none"
+      ],
+      "transition": "hard_cut",
+      "sfx": [
+        {
+          "name": "whoosh_fast",
+          "offset_ms": 0,
+          "db": -8
+        }
+      ]
+    },
+    {
+      "scene_id": 12,
+      "render_mode": "still",
+      "vo_text": "Wait... I didn't touch my lantern. So why did it just ring?",
+      "pause_after_ms": 600,
+      "image_prompt": "Tight eerie close-up of the miniature bronze bell Warden Seal on the hip of {protagonist} vibrating violently on its own with a sinister red-amber pulse, Vexa's sharp amber eyes widening in the blurred background, {style}",
+      "motion": "zoom_punch",
+      "vfx": [
+        "dark_vignette"
+      ],
+      "transition": "fade_black",
+      "sfx": [
+        {
+          "name": "bell_chime",
+          "offset_ms": 1200,
+          "db": -5
+        },
+        {
+          "name": "bass_drop",
+          "offset_ms": 1400,
+          "db": -3
+        }
+      ]
+    }
+  ],
+  "social_captions": [
+    "In this world i travel from island to island and test each island's law. On this island nobody can make a sound 🤫. Isle 1 #anime #animation #3danimation #worldbuilding #shortstory",
+    "She really clapped in the quietest town on earth 💀. Would you survive Isle 1? #anime #animation #3danimation #animefights #shortstory",
+    "Law broken. Next island. Wait til the last 3 seconds—did you hear it? 🔔 Isle 1 #anime #animation #worldbuilding #3danimation #shortstory"
+  ]
+}

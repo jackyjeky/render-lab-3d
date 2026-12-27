@@ -1,0 +1,8 @@
+.env
+build/
+.venv/
+__pycache__/
+*.pyc
+*.mp4
+assets/sfx/*.wav
+assets/bgm/*.mp3
