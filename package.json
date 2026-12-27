@@ -6,6 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "verify": "tsx scripts/verify-episode.ts episodes/episode_01.json",
+    "assets:wrong-nebula": "node scripts/prepare-wrong-nebula.mjs",
     "fetch:assets": "node scripts/fetch-audio-assets.mjs",
     "render:preview": "tsx scripts/render-preview.ts episodes/episode_01.json",
     "render": "remotion render src/index.ts Episode"
