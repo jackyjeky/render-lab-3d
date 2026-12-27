@@ -22,9 +22,9 @@ const ProceduralTownNpcRig = ({
       position={[0, -2.62 + Math.sin(frame * 0.08) * 0.025, 0]}
       rotation={[0, Math.sin(frame * 0.05) * 0.045, -0.025 + Math.sin(frame * 0.08) * 0.025]}
     >
-      <SoftBox args={[0.8, 1.02, 0.56]} color={clothes} position={[0, 1.5, 0]} />
+      <SoftBox args={[0.8, 1.02, 0.56]} color={clothes} position={[0, 1.5, 0]} surface="fabric" />
       <SoftBox args={[0.23, 0.24, 0.23]} color="#e0ad83" position={[0, 2.13, 0]} />
-      <SoftMesh geometry="sphere" color="#e8bd91" position={[0, 2.52, 0]} scale={[0.7, 0.68, 0.62]} />
+      <SoftMesh geometry="sphere" color="#e8bd91" position={[0, 2.52, 0]} scale={[0.7, 0.68, 0.62]} surface="skin" />
       <AnimeFace expression={expression} eyeColor="#6d8293" />
       <SoftBox args={[0.74, 0.2, 0.68]} color={cap} position={[0, 2.83, 0]} />
       {role === 'baker' && <SoftBox args={[0.42, 0.2, 0.4]} color="#fff8e9" position={[0, 2.94, 0.03]} />}

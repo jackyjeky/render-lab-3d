@@ -22,23 +22,23 @@ const ProceduralVexaRig = ({expression, frame}: {expression: Expression; frame: 
       rotation={[0, Math.sin(frame * 0.04) * 0.08, -0.035 + Math.sin(frame * 0.065) * 0.025]}
       scale={0.98 + entrance * 0.02}
     >
-      <SoftBox args={[0.94, 1.08, 0.55]} color="#3c3a46" position={[0, 1.57, 0]} />
+      <SoftBox args={[0.94, 1.08, 0.55]} color="#3c3a46" position={[0, 1.57, 0]} surface="fabric" />
       <SoftBox args={[1.02, 0.15, 0.59]} color="#d59b3b" position={[0, 2.13, 0.02]} />
       <SoftBox args={[0.18, 0.74, 0.59]} color="#a8742e" position={[-0.42, 1.66, 0.02]} />
       <SoftBox args={[0.18, 0.74, 0.59]} color="#a8742e" position={[0.42, 1.66, 0.02]} />
 
       <SoftBox args={[0.24, 0.29, 0.24]} color="#e8b391" position={[0, 2.25, 0]} />
-      <SoftMesh geometry="sphere" color="#f0c29b" position={[0, 2.65, 0]} scale={[0.82, 0.78, 0.68]} />
+      <SoftMesh geometry="sphere" color="#f0c29b" position={[0, 2.65, 0]} scale={[0.82, 0.78, 0.68]} surface="skin" />
       <AnimeFace expression={expression} />
 
-      <SoftBox args={[0.88, 0.52, 0.62]} color="#514c72" position={[0, 2.78, -0.34]} />
-      <SoftBox args={[0.9, 0.24, 0.72]} color="#5b567c" position={[0, 2.98, -0.01]} />
-      <SoftBox args={[0.17, 0.54, 0.72]} color="#6c668c" position={[-0.38, 2.71, -0.01]} />
-      <SoftBox args={[0.17, 0.54, 0.72]} color="#6c668c" position={[0.38, 2.71, -0.01]} />
-      <SoftBox args={[0.32, 0.19, 0.22]} color="#5b567c" position={[-0.2, 2.91, 0.39]} rotation={[0, 0, 0.22]} />
-      <SoftBox args={[0.32, 0.19, 0.22]} color="#5b567c" position={[0.16, 2.91, 0.39]} rotation={[0, 0, -0.2]} />
-      <SoftBox args={[0.2, 0.5, 0.24]} color="#514c72" position={[-0.48, 2.55, 0.13]} rotation={[0, 0, 0.08]} />
-      <SoftBox args={[0.2, 0.48, 0.24]} color="#514c72" position={[0.48, 2.56, 0.13]} rotation={[0, 0, -0.08]} />
+      <SoftBox args={[0.88, 0.52, 0.62]} color="#514c72" position={[0, 2.78, -0.34]} surface="fabric" />
+      <SoftBox args={[0.9, 0.24, 0.72]} color="#5b567c" position={[0, 2.98, -0.01]} surface="fabric" />
+      <SoftBox args={[0.17, 0.54, 0.72]} color="#6c668c" position={[-0.38, 2.71, -0.01]} surface="fabric" />
+      <SoftBox args={[0.17, 0.54, 0.72]} color="#6c668c" position={[0.38, 2.71, -0.01]} surface="fabric" />
+      <SoftBox args={[0.32, 0.19, 0.22]} color="#5b567c" position={[-0.2, 2.91, 0.39]} rotation={[0, 0, 0.22]} surface="fabric" />
+      <SoftBox args={[0.32, 0.19, 0.22]} color="#5b567c" position={[0.16, 2.91, 0.39]} rotation={[0, 0, -0.2]} surface="fabric" />
+      <SoftBox args={[0.2, 0.5, 0.24]} color="#514c72" position={[-0.48, 2.55, 0.13]} rotation={[0, 0, 0.08]} surface="fabric" />
+      <SoftBox args={[0.2, 0.48, 0.24]} color="#514c72" position={[0.48, 2.56, 0.13]} rotation={[0, 0, -0.08]} surface="fabric" />
 
       {[-0.28, 0.28].map((x) => (
         <mesh key={x} position={[x, 3.02, 0.35]} rotation={[Math.PI / 2, 0, 0]}>
@@ -106,6 +106,7 @@ const ProceduralVexaRig = ({expression, frame}: {expression: Expression; frame: 
 export const VexaRig = ({expression, frame}: {expression: Expression; frame: number}) => (
   <OptionalGltf
     src={staticFile('assets/vexa.glb')}
+    enabled={false}
     targetHeight={3.6}
     animationName={expression === 'shock' ? 'React' : expression === 'determined' ? 'Walk' : 'Idle'}
     fallback={<ProceduralVexaRig expression={expression} frame={frame} />}

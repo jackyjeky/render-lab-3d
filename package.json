@@ -7,6 +7,7 @@
     "typecheck": "tsc --noEmit",
     "verify": "tsx scripts/verify-episode.ts episodes/episode_01.json",
     "assets:inspect": "node scripts/inspect-assets.mjs",
+    "assets:fetch": "node scripts/fetch-cc0-assets.mjs",
     "assets:wrong-nebula": "node scripts/prepare-wrong-nebula.mjs",
     "setup:wrong-nebula": "bash scripts/setup-wrong-nebula.sh",
     "verify:wrong-nebula-mcp": "node scripts/verify-wrong-nebula-mcp.mjs",

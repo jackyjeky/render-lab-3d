@@ -111,14 +111,16 @@ const LoadedGltf = ({model, position}: {model: PreparedModel; position: [number,
 
 export const OptionalGltf = ({
   src,
+  enabled = true,
   fallback,
   targetHeight = 3.5,
   upAxis = 'y',
   rotationY = 0,
-  position = [0, -2.62, 0],
+  position = [0, -2.54, 0],
   animationName,
 }: {
   src?: string;
+  enabled?: boolean;
   fallback: ReactNode;
   targetHeight?: number;
   upAxis?: 'y' | 'z';
@@ -128,10 +130,14 @@ export const OptionalGltf = ({
 }) => {
   const {delayRender, continueRender} = useDelayRender();
   const [model, setModel] = useState<PreparedModel | null>(null);
-  const handle = useMemo(() => (src ? delayRender(`Loading optional model ${src}`) : null), [delayRender, src]);
+  const assetSrc = enabled ? src : undefined;
+  const handle = useMemo(
+    () => (assetSrc ? delayRender(`Loading optional model ${assetSrc}`) : null),
+    [assetSrc, delayRender],
+  );
 
   useEffect(() => {
-    if (!src || handle === null) return;
+    if (!assetSrc || handle === null) return;
 
     let active = true;
     let continued = false;
@@ -141,7 +147,7 @@ export const OptionalGltf = ({
       continueRender(handle);
     };
 
-    void loadGltf(src)
+    void loadGltf(assetSrc)
       .then((gltf) => {
         if (!active) return;
         const preferred = (animationName ?? 'Idle').toLowerCase();
@@ -153,7 +159,7 @@ export const OptionalGltf = ({
         const prepared = prepareModel(
           gltf.scene,
           clip ? [clip] : [],
-          src,
+          assetSrc,
           targetHeight,
           upAxis,
           rotationY,
@@ -164,7 +170,7 @@ export const OptionalGltf = ({
         if (!active) return;
         const message = error instanceof Error ? error.message : String(error);
         if (!/\b404\b|Not Found/i.test(message)) {
-          console.warn(`Optional 3D model "${src}" failed to load; using the procedural rig.`, error);
+          console.warn(`Optional 3D model "${assetSrc}" failed to load; using the procedural rig.`, error);
         }
       })
       .finally(releaseRenderDelay);
@@ -173,8 +179,8 @@ export const OptionalGltf = ({
       active = false;
       releaseRenderDelay();
     };
-  }, [animationName, continueRender, handle, rotationY, src, targetHeight, upAxis]);
+  }, [animationName, assetSrc, continueRender, handle, rotationY, targetHeight, upAxis]);
 
-  if (!src || !model) return fallback;
+  if (!assetSrc || !model) return fallback;
   return <LoadedGltf model={model} position={position} />;
 };

@@ -5,16 +5,16 @@ import {OptionalGltf} from './OptionalGltf';
 import type {Expression} from '../episode';
 
 const ProceduralKaelRig = ({expression, frame}: {expression: Expression; frame: number}) => {
-  const broom = useSoftMaterial('#a67643');
+  const broom = useSoftMaterial('#a67643', {surface: 'wood'});
   const brass = useSoftMaterial('#c99745', {roughness: 0.42, metalness: 0.28});
   const stride = Math.sin(frame * 0.09);
   const lean = Math.sin(frame * 0.055) * 0.04;
 
   return (
     <group position={[0, -2.62 + lean, 0]} rotation={[0, Math.sin(frame * 0.035) * 0.06, -0.085]}>
-      <SoftBox args={[0.94, 1.12, 0.56]} color="#718c65" position={[0, 1.48, 0]} />
+      <SoftBox args={[0.94, 1.12, 0.56]} color="#718c65" position={[0, 1.48, 0]} surface="fabric" />
       <SoftBox args={[0.35, 0.3, 0.28]} color="#a5ae73" position={[0.05, 2.16, 0]} />
-      <SoftMesh geometry="sphere" color="#efc69e" position={[0, 2.57, 0.02]} scale={[0.78, 0.72, 0.66]} />
+      <SoftMesh geometry="sphere" color="#efc69e" position={[0, 2.57, 0.02]} scale={[0.78, 0.72, 0.66]} surface="skin" />
       <AnimeFace expression={expression} />
       <SoftBox args={[0.82, 0.19, 0.7]} color="#d5d1c3" position={[0, 2.9, 0]} />
       <SoftBox args={[0.72, 0.15, 0.62]} color="#d5d1c3" position={[0, 2.99, -0.02]} />

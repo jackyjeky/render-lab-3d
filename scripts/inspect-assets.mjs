@@ -26,11 +26,15 @@ const readGlb = (buffer) => {
 
   let vertices = 0;
   let triangles = 0;
+  let skinnedPrimitives = 0;
   for (const mesh of json.meshes) {
     for (const primitive of mesh.primitives ?? []) {
       const positionAccessor = json.accessors?.[primitive.attributes?.POSITION];
       if (!positionAccessor || !Number.isInteger(positionAccessor.count)) continue;
       vertices += positionAccessor.count;
+      if (Number.isInteger(primitive.attributes?.JOINTS_0) && Number.isInteger(primitive.attributes?.WEIGHTS_0)) {
+        skinnedPrimitives += 1;
+      }
       if (primitive.mode === undefined || primitive.mode === 4) {
         const indexAccessor = json.accessors?.[primitive.indices];
         triangles += Math.floor((indexAccessor?.count ?? positionAccessor.count) / 3);
@@ -38,6 +42,15 @@ const readGlb = (buffer) => {
     }
   }
 
+  const pbrTextureSlots = (json.materials ?? []).reduce((count, material) => {
+    const pbr = material.pbrMetallicRoughness;
+    return (
+      count +
+      Number(Boolean(pbr?.baseColorTexture)) +
+      Number(Boolean(pbr?.metallicRoughnessTexture)) +
+      Number(Boolean(material.normalTexture))
+    );
+  }, 0);
   let embeddedTextureBytes = 0;
   for (const image of json.images ?? []) {
     if (Number.isInteger(image.bufferView)) {
@@ -54,6 +67,9 @@ const readGlb = (buffer) => {
     vertices,
     triangles,
     meshes: json.meshes.length,
+    skins: json.skins?.length ?? 0,
+    skinnedPrimitives,
+    pbrTextureSlots,
     embeddedTextureBytes,
     clips: (json.animations ?? []).map((clip) => clip.name || '(unnamed)'),
   };
@@ -93,6 +109,13 @@ export const inspectAssets = async ({
       if (!info.isFile()) throw new Error('path is not a regular file');
       const summary = readGlb(await readFile(filePath));
       const issues = [];
+      if (/^(vexa|warden|kael|npc_town)\.glb$/i.test(name)) {
+        if (summary.skins === 0 || summary.skinnedPrimitives === 0) issues.push('character is not skinned');
+        if (summary.clips.length === 0) issues.push('character has no animation clips');
+        if (summary.pbrTextureSlots === 0 || summary.embeddedTextureBytes === 0) {
+          issues.push('character has no embedded PBR textures');
+        }
+      }
       if (summary.bytes > bounds.max_file_bytes) issues.push(`file exceeds ${bounds.max_file_bytes} bytes`);
       if (summary.vertices > bounds.max_vertices) issues.push(`vertex count exceeds ${bounds.max_vertices}`);
       if (summary.triangles > bounds.max_triangles) issues.push(`triangle count exceeds ${bounds.max_triangles}`);
@@ -103,6 +126,8 @@ export const inspectAssets = async ({
       console.log(
         `${status}: ${name}: ${(summary.bytes / 1024 / 1024).toFixed(2)} MiB, ` +
           `${summary.vertices} vertices, ${summary.triangles} triangles, ` +
+          `${summary.skins} skins/${summary.skinnedPrimitives} skinned primitives, ` +
+          `${summary.pbrTextureSlots} PBR texture slots, ` +
           `${(summary.embeddedTextureBytes / 1024 / 1024).toFixed(2)} MiB embedded textures, ` +
           `clips=[${summary.clips.join(', ')}]`,
       );

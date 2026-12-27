@@ -35,7 +35,7 @@ const ShotFrame = ({shot, frame}: {shot: Episode['shots'][number]; frame: number
       camera={{position: [0, 0, 9.4], fov: 42, near: 0.1, far: 150}}
     >
       <color attach="background" args={['#edb9a9']} />
-      <fog attach="fog" args={['#d6b2b8', 15, 38]} />
+      <fog attach="fog" args={['#d6b2b8', 12, 34]} />
       <ambientLight intensity={0.28} color="#b8c5e2" />
       <hemisphereLight args={['#ffe1c2', '#665c78', 1.15]} />
       <directionalLight
@@ -57,7 +57,7 @@ const ShotFrame = ({shot, frame}: {shot: Episode['shots'][number]; frame: number
       <directionalLight position={[0, 4, -7]} intensity={2.1} color="#ffd19a" />
       <pointLight position={[1, 2, 2]} intensity={shot.location === 'bell_tower_square' ? 0.62 : 0.45} color="#ffd1a1" />
       {shot.cast.some((member) => member.character === 'bell_ringer') && (
-        <pointLight position={[0, 2.8, -2]} intensity={2.2} color="#a9ddff" distance={9} decay={2} />
+        <pointLight position={[0, 2.8, -2]} intensity={2.6} color="#a9ddff" distance={9} decay={2} />
       )}
       <SkyDome />
       <CameraRig move={shot.camera} angle={shot.camera_angle} focus={shot.camera_focus} frame={frame} />

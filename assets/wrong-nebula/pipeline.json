@@ -16,8 +16,16 @@
       "license": "CC0",
       "formats": ["glTF"],
       "features": ["textured", "humanoid-rig"],
-      "use": ["vexa.glb", "kael.glb", "warden.glb", "npc_town.glb"],
-      "note": "Use as authored source material only; adapt identity/wardrobe and verify each final model before publishing."
+      "use": ["vexa.glb", "warden.glb"],
+      "note": "The free Standard pack has female/male base characters and no embedded clips; the fetcher retargets clips from the separately licensed animation pack."
+    },
+    "quaternius_universal_animation_library": {
+      "url": "https://opengameart.org/content/universal-animation-library",
+      "license": "CC0",
+      "formats": ["glTF"],
+      "features": ["humanoid-animation-clips"],
+      "use": ["vexa.glb", "warden.glb"],
+      "note": "Only Idle_Loop, Walk_Loop, and Hit_Chest are copied and retargeted to the matching Quaternius character skeleton."
     },
     "quaternius_medieval_village_megakit": {
       "url": "https://quaternius.com/packs/medievalvillagemegakit.html",
@@ -35,11 +43,17 @@
     }
   },
   "source_inputs": {
-    "vexa.glb": "assets/external/vexa.glb",
+    "vexa.glb": "Quaternius Universal Base Characters Standard/Superhero_Female_FullBody",
     "kael.glb": "assets/external/kael.glb",
-    "warden.glb": "assets/external/warden.glb",
+    "warden.glb": "Quaternius Universal Base Characters Standard/Superhero_Male_FullBody",
     "npc_town.glb": "assets/external/npc_town.glb",
     "town_corridor.glb": "assets/external/town_corridor.glb"
+  },
+  "asset_fetch": {
+    "script": "scripts/fetch-cc0-assets.mjs",
+    "command": "npm run assets:fetch",
+    "mirror": "https://github.com/EVEngine/EVEngine/tree/29f0a2877f0b2e9b400ce254e58bc938258d5bc0/examples/character-motion-lab/assets/quaternius",
+    "integrity": "The pinned mirror sha256.json is checked before any model is packaged."
   },
   "inspection_limits": {
     "max_file_bytes": 33554432,

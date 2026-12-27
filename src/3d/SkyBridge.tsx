@@ -9,15 +9,15 @@ const lanternGlass = {
 };
 
 export const SkyBridge = ({frame}: {frame: number}) => {
-  const stone = useSoftMaterial('#c9ad85');
+  const stone = useSoftMaterial('#c9ad85', {surface: 'cobblestone'});
   const gold = useSoftMaterial('#d5ae78', polishedMetal);
-  const cobble = useSoftMaterial('#bca27f');
-  const paleCobble = useSoftMaterial('#d7bd96');
+  const cobble = useSoftMaterial('#bca27f', {surface: 'cobblestone'});
+  const paleCobble = useSoftMaterial('#d7bd96', {surface: 'cobblestone'});
 
   return (
     <group>
-      <mesh position={[0, -2.68, -1.5]} receiveShadow castShadow>
-        <boxGeometry args={[15, 0.28, 7]} />
+      <mesh position={[0, -2.68, -19]} receiveShadow castShadow>
+        <boxGeometry args={[120, 0.28, 100]} />
         <primitive object={stone} attach="material" />
       </mesh>
       {Array.from({length: 17}, (_, index) => (
@@ -69,10 +69,22 @@ export const SkyBridge = ({frame}: {frame: number}) => {
               />
             </mesh>
           ))}
-          <mesh position={[0, -0.4, 0]} castShadow>
-            <sphereGeometry args={[0.16, 12, 10]} />
-            <meshStandardMaterial color="#ffd77f" emissive="#dd8d42" emissiveIntensity={0.5} roughness={0.3} metalness={0.08} />
-          </mesh>
+          {[-0.82, 0.82].map((x) => (
+            <group key={x} position={[x, -0.4, 0]}>
+              <mesh position={[0, 0.13, 0]}>
+                <cylinderGeometry args={[0.014, 0.014, 0.25, 6]} />
+                <meshStandardMaterial color="#80604a" roughness={0.58} metalness={0.14} />
+              </mesh>
+              <SoftBox
+                args={[0.19, 0.23, 0.18]}
+                color="#ffd77f"
+                finish={lanternGlass}
+                position={[0, -0.04, 0]}
+              />
+              <SoftBox args={[0.23, 0.035, 0.22]} color="#80604a" position={[0, 0.09, 0]} />
+              <SoftBox args={[0.23, 0.035, 0.22]} color="#80604a" position={[0, -0.17, 0]} />
+            </group>
+          ))}
         </group>
       ))}
 
@@ -109,6 +121,7 @@ export const SkyBridge = ({frame}: {frame: number}) => {
             args={[1.5, 1.9, 0.9]}
             color={index === 1 ? '#d9bc91' : '#b9c3a2'}
             position={[0, 0, 0]}
+            surface="plaster"
           />
           <mesh position={[0, 1.15, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
             <coneGeometry args={[1.08, 0.95, 4]} />
@@ -122,6 +135,42 @@ export const SkyBridge = ({frame}: {frame: number}) => {
           />
         </group>
       ))}
+      {[-1, 1].flatMap((side) =>
+        Array.from({length: 5}, (_, row) => {
+          const z = -12 - row * 4.8;
+          const x = side * (4.2 + (row % 2) * 0.45);
+          const height = 1.8 + ((row * 3 + (side + 1)) % 4) * 0.42;
+          const wall = ['#d7b38f', '#b8c29b', '#d2a58e', '#c8b28b'][(row + (side > 0 ? 1 : 0)) % 4];
+          const roof = ['#81514b', '#566c65', '#65566f', '#816a4f'][(row + 2) % 4];
+          return (
+            <group key={`horizon-house-${side}-${row}`} position={[x, -2.54, z]} scale={1 - row * 0.075}>
+              <SoftBox
+                args={[2.15, height, 1.45]}
+                color={wall}
+                position={[0, height / 2, 0]}
+                surface="plaster"
+              />
+              <mesh position={[0, height + 0.2, 0]} rotation={[0, Math.PI / 4, 0]} castShadow receiveShadow>
+                <coneGeometry args={[1.5, 0.9, 4]} />
+                <meshStandardMaterial color={roof} roughness={0.76} metalness={0.04} />
+              </mesh>
+              {[-0.55, 0.55].map((windowX) => (
+                <SoftBox
+                  key={windowX}
+                  args={[0.24, 0.34, 0.05]}
+                  color="#ffd487"
+                  finish={{
+                    roughness: 0.35,
+                    emissive: '#d88a3c',
+                    emissiveIntensity: 0.25,
+                  }}
+                  position={[windowX, height * 0.65, 0.74]}
+                />
+              ))}
+            </group>
+          );
+        }),
+      )}
       {[-4.8, 4.8].map((x, index) => (
         <group key={`island-lantern-${x}`} position={[x, -1.54, -7.9]}>
           <mesh position={[0, -0.35, 0]} castShadow>
@@ -139,7 +188,17 @@ export const SkyBridge = ({frame}: {frame: number}) => {
           </mesh>
         </group>
       ))}
-      <SoftMesh geometry="sphere" color="#f6d98d" position={[-3.7, 3.4, -3]} scale={[0.5, 0.5, 0.3]} />
+      {Array.from({length: 18}, (_, index) => {
+        const x = Math.sin(index * 12.9898) * 4.1;
+        const y = 0.15 + ((index * 37) % 31) * 0.14 + Math.sin(frame * 0.035 + index) * 0.035;
+        const z = -1.2 - ((index * 19) % 23) * 0.38;
+        return (
+          <mesh key={`dust-${index}`} position={[x, y, z]} scale={0.018 + (index % 3) * 0.009}>
+            <sphereGeometry args={[1, 8, 6]} />
+            <meshBasicMaterial color={index % 4 === 0 ? '#fff1ca' : '#ffd7a3'} transparent opacity={0.24} />
+          </mesh>
+        );
+      })}
     </group>
   );
 };

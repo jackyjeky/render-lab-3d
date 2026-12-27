@@ -29,7 +29,7 @@
       "keywords": ["island's law"],
       "bgm": "upbeat_intro",
       "sfx": [{"name": "whoosh_fast", "offset_frames": 0, "gain_db": -8}],
-      "vfx": ["radial_speed_lines"]
+      "vfx": ["none"]
     },
     {
       "id": 2, "duration_frames": 144, "location": "bell_tower_square", "camera": "push_in", "camera_angle": "low_angle", "camera_focus": "tower",
@@ -156,7 +156,7 @@
       "keywords": ["ringing by itself", "never touched it"],
       "bgm": "eerie_outro",
       "sfx": [{"name": "bell_chime", "offset_frames": 36, "gain_db": -5}, {"name": "bass_drop", "offset_frames": 54, "gain_db": -5}],
-      "vfx": ["impact_flash", "bell_ripple"]
+      "vfx": ["impact_flash"]
     }
   ],
   "social_captions": [

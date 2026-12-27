@@ -25,7 +25,7 @@ const House = ({
   const roofMaterial = useSoftMaterial(roof);
   return (
     <group position={position}>
-      <SoftBox args={[1.88, 2.34, 1.08]} color={wall} position={[0, -1.38, 0]} />
+      <SoftBox args={[1.88, 2.34, 1.08]} color={wall} position={[0, -1.38, 0]} surface="plaster" />
       <mesh position={[0, 0.02, 0]} rotation={[0, Math.PI / 4, 0]} castShadow receiveShadow>
         <coneGeometry args={[1.42, 1.08, 4]} />
         <primitive object={roofMaterial} attach="material" />
@@ -40,7 +40,7 @@ const House = ({
           <SoftBox args={[0.38, 0.06, 0.11]} color="#d5bb83" finish={polishedMetal} position={[x, -0.65, 0.62]} />
         </group>
       ))}
-      <SoftBox args={[0.52, 0.76, 0.1]} color="#795849" position={[0, -2.14, 0.57]} />
+      <SoftBox args={[0.52, 0.76, 0.1]} color="#795849" position={[0, -2.14, 0.57]} surface="wood" />
       <mesh position={[0.42, -0.99 + Math.sin(frame * 0.08) * 0.015, 0.22]}>
         <boxGeometry args={[0.13, 0.13, 0.12]} />
         <meshStandardMaterial
@@ -61,17 +61,17 @@ const ProceduralBellTowerSquare = ({frame}: {frame: number}) => {
     emissive: '#321b08',
     emissiveIntensity: 0.06,
   });
-  const stone = useSoftMaterial('#d6bd94');
-  const cobble = useSoftMaterial('#ad9276');
-  const paleCobble = useSoftMaterial('#d1b89a');
+  const street = useSoftMaterial('#ad9276', {surface: 'cobblestone'});
+  const cobble = useSoftMaterial('#ad9276', {surface: 'cobblestone'});
+  const paleCobble = useSoftMaterial('#d1b89a', {surface: 'cobblestone'});
   const lantern = useSoftMaterial('#ffd77f', lanternGlass);
   const towerRoof = useSoftMaterial('#66555a');
 
   return (
     <group>
-      <mesh position={[0, -2.68, -4]} castShadow receiveShadow>
-        <boxGeometry args={[22, 0.24, 24]} />
-        <primitive object={stone} attach="material" />
+      <mesh position={[0, -2.68, -26]} castShadow receiveShadow>
+        <boxGeometry args={[60, 0.24, 90]} />
+        <primitive object={street} attach="material" />
       </mesh>
       {Array.from({length: 13}, (_, row) =>
         Array.from({length: 13}, (_, column) => {
