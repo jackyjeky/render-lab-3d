@@ -1,0 +1,69 @@
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {spawn} from 'node:child_process';
+import {assertEpisode, episodeDurationInFrames} from '../src/episode';
+import type {Episode} from '../src/episode';
+
+const run = (command: string, args: string[]) =>
+  new Promise<void>((resolve, reject) => {
+    const child = spawn(command, args, {stdio: 'inherit'});
+    child.once('error', reject);
+    child.once('exit', (code) => (code === 0 ? resolve() : reject(new Error(`${command} exited with code ${code}`))));
+  });
+
+const main = async () => {
+  const inputPath = path.resolve(process.argv[2] ?? 'episodes/episode_01.json');
+  const root = process.cwd();
+  const episodesRoot = `${path.resolve(root, 'episodes')}${path.sep}`;
+  if (!inputPath.startsWith(episodesRoot) || !inputPath.endsWith('.json')) throw new Error('Episode must be within episodes/');
+  const data: unknown = JSON.parse(await readFile(inputPath, 'utf8'));
+  assertEpisode(data);
+  const episode: Episode = data;
+  const frameCount = episodeDurationInFrames(episode);
+  const propsPath = path.resolve(root, 'build', episode.episode_id, 'preview-props.json');
+  const outputDir = path.resolve(root, 'build', episode.episode_id, 'preview');
+  await mkdir(outputDir, {recursive: true});
+  await writeFile(propsPath, JSON.stringify({episode, words: []}));
+
+  const frames = Array.from({length: 6}, (_, index) => Math.floor((frameCount - 1) * index / 5));
+  for (const [index, frame] of frames.entries()) {
+    await run('npx', [
+      'remotion',
+      'still',
+      'src/index.ts',
+      'Episode',
+      '--frame',
+      String(frame),
+      '--output',
+      path.join(outputDir, `keyframe-${index + 1}.png`),
+      '--props',
+      propsPath,
+      '--gl=swangle',
+    ]);
+  }
+  await run('ffmpeg', [
+    '-y',
+    '-i',
+    path.join(outputDir, 'keyframe-1.png'),
+    '-i',
+    path.join(outputDir, 'keyframe-2.png'),
+    '-i',
+    path.join(outputDir, 'keyframe-3.png'),
+    '-i',
+    path.join(outputDir, 'keyframe-4.png'),
+    '-i',
+    path.join(outputDir, 'keyframe-5.png'),
+    '-i',
+    path.join(outputDir, 'keyframe-6.png'),
+    '-filter_complex',
+    '[0:v]scale=300:-1[a];[1:v]scale=300:-1[b];[2:v]scale=300:-1[c];[3:v]scale=300:-1[d];[4:v]scale=300:-1[e];[5:v]scale=300:-1[f];[a][b][c]hstack=inputs=3[top];[d][e][f]hstack=inputs=3[bottom];[top][bottom]vstack=inputs=2[out]',
+    '-map',
+    '[out]',
+    path.join(outputDir, 'contact_sheet.png'),
+  ]);
+};
+
+main().catch((error: unknown) => {
+  console.error(`Preview rendering failed: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 1;
+});

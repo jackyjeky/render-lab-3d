@@ -1,45 +1,30 @@
-# Vexa's Ledger — Automated Lore-Short Video Factory
+# Vexa's Ledger — In This Town 3D Animation Factory V2.0
 
-Split-workflow vertical video production pipeline (`1080x1920`, `30fps`, `-14 LUFS`) designed around [`SKILL.md`](SKILL.md) and [`LORE_30DAYS.md`](LORE_30DAYS.md). Coding and episode authoring happen locally; full rendering runs automatically on **GitHub Actions**.
+Code-driven, vertical 3D animation production using Three.js, React Three Fiber, and Remotion. Episode 1 adapts **Isle 1: The Isle of Silence** from [LORE_30DAYS.md](LORE_30DAYS.md).
 
-## Project Layout
+## Stack and output
 
-```text
-video_factory/
-├── .github/workflows/render.yml   # Automated CI renderer + Prerelease uploader
-├── assets/
-│   ├── bgm/                       # Auto-synthesized ambient/synth beds if missing
-│   ├── fonts/                     # Auto-downloaded Montserrat-ExtraBold.ttf
-│   └── sfx/                       # Auto-synthesized SFX WAVs if missing
-├── build/<episode_id>/            # Intermediate cache & final.mp4 (gitignored)
-├── episodes/
-│   └── episode_01.json            # Isle 1: The Isle of Silence
-├── LORE_30DAYS.md                 # 30-day Season 1 roadmap
-├── SKILL.md                       # Production blueprint & locked prompt tokens
-├── produce.py                     # End-to-end rendering engine
-├── requirements.txt
-└── .gitignore
-```
+- Portrait 1080×1920, 30 fps, blocky-anime cel shading.
+- `THREE.MeshToonMaterial` with a 3-step nearest-filtered gradient and an inverted-hull outline.
+- Deterministic frame animation; no R3F `useFrame()`.
+- H.264 (`libx264`, `yuv420p`) video and AAC 192 kbit/s audio, mastered to -14 LUFS / -1.5 dBTP.
+- CC0 sound effects and CC0 anime music loops are committed under `public/audio/`; Montserrat ExtraBold is redistributed under SIL OFL. See [CREDITS.md](CREDITS.md).
 
-## Quick Validation (Local)
+## Local setup
 
 ```bash
-python -m py_compile produce.py
-python -m json.tool episodes/episode_01.json > /dev/null
-python produce.py episodes/episode_01.json --dry-run
+npm ci
+npm run fetch:assets
+npx tsc --noEmit
+npx tsx scripts/verify-episode.ts episodes/episode_01.json
 ```
 
-`--dry-run` validates schema, `{protagonist}`/`{style}` token expansion, expected assets, and FFmpeg availability without downloading fonts/models, calling APIs, or rendering.
+For a full render, install Python 3.11+, FFmpeg, and the requirements in `scripts/requirements.txt`. Optional `FISH_AUDIO_API_KEY` (with `FISH_AUDIO_VOICE_ID`) and `ELEVENLABS_API_KEY` are read from the environment; `edge-tts` and then Kokoro provide the fallback chain. Voiceover and render outputs are generated under the git-ignored `build/` directory.
 
-## Rendering on GitHub Actions
+## GitHub Actions
 
-1. **Auto-render on push:** Commit and push any new or modified `episodes/*.json` to `main`. The workflow detects changed episode JSON files and renders each one.
-2. **Manual render:** Open **Actions → Render Episode Video → Run workflow**, then specify `episode_file` (default: `episodes/episode_01.json`).
-3. **Output:** Each render is uploaded as:
-   - A GitHub Prerelease tagged `render-<episode_id>` (`build/<episode_id>/final.mp4`, overwritten cleanly on re-render via `--clobber`).
-   - A workflow artifact (`rendered-episodes`, retained 14 days).
+- `preview.yml` runs for pushes to `main` and manual dispatch, checks the episode, and uploads six key frames as the `preview-ep01` workflow artifact.
+- `render.yml` is manually dispatched with an `episode_file`, generates voiceover and word timestamps, renders four parallel frame chunks, masters the final video, and uploads `render-<episode_id>` as a workflow artifact.
+- Both artifacts expire after 14 days. **Rendered videos and contact sheets are never published as GitHub Releases.**
 
-## Optional Secret: `GEMINI_API_KEY`
-
-- If `GEMINI_API_KEY` is added in **Settings → Secrets and variables → Actions**, `produce.py` uses **Imagen 3 (`imagen-3.0-generate-002`)** for base stills and attempts **Veo 2 (`veo-2.0-generate-001`)** on `render_mode: "video"` scenes (falling back cleanly to FFmpeg motion if unavailable or out of quota).
-- Without `GEMINI_API_KEY`, the pipeline automatically falls back to **Pollinations.ai** (`1080x1920`, `nologo=true`) + FFmpeg motion/VFX.
+Configure optional `FISH_AUDIO_API_KEY`, `FISH_AUDIO_VOICE_ID`, `ELEVENLABS_API_KEY`, and `ELEVENLABS_VOICE_ID` in GitHub Actions Secrets. Never commit `.env` files, private keys, or credentials.

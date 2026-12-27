@@ -1,0 +1,51 @@
+name: Episode Preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Chromium and FFmpeg dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Ensure headless Chromium
+        run: npx remotion browser ensure
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Verify Episode 1 and required assets
+        run: npx tsx scripts/verify-episode.ts episodes/episode_01.json
+
+      - name: Render six key frames and contact sheet
+        run: npx tsx scripts/render-preview.ts episodes/episode_01.json
+
+      - name: Upload preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-ep01
+          path: build/ep01_isle_of_silence/preview/contact_sheet.png
+          retention-days: 14
+          if-no-files-found: error

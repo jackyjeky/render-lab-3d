@@ -1,13 +1,13 @@
 # LORE_30DAYS.md — 30-Day Season 1 Roadmap (`Vexa's Ledger`)
 
-> **Companion Bible to `SKILL.md`:** A complete 30-episode serialized roadmap structured in **6 Arcs × 5 Episodes** (`3 Isles -> 1 Toll Bridge Arena -> 1 Lore Payoff / Arc Finale`).
+> **Companion Bible to the V2.0 factory skill** at `.agents/skills/in-this-town-3d-factory/SKILL.md`: a complete 30-episode serialized roadmap structured in **6 Arcs × 5 Episodes** (`3 Isles -> 1 Toll Bridge Arena -> 1 Lore Payoff / Arc Finale`).
 >
-> **How `agy` should use this file:** When generating `episodes/episode_XX.json`, combine the global visual/audio specs in `SKILL.md` with the exact Law, Loophole, Seal Status, and Cliffhanger from the corresponding Day below. Maintain 12 scenes per episode, keeping the exact franchise verbal hook (*"In this world, I travel from island to island and test each island's law."* for Isles; *in media res* impact hook for Toll Bridges).
+> **How to use this file:** When generating `episodes/episode_XX.json`, follow the V2.0 shot-list schema and visual/audio rules in `.agents/skills/in-this-town-3d-factory/SKILL.md`, then use the exact Law, Loophole, Seal Status, and Cliffhanger from the corresponding Day below. Keep at least 12 fast cuts and the franchise verbal hook (*"In this world, I travel from island to island and test each island's law."* for Isles; *in media res* impact hook for Toll Bridges).
 
 ---
 
 ## Recurring Character Prompt Tokens (Consistency Lock)
-Use these alongside `{protagonist}` and `{style}` from `SKILL.md`:
+Use these descriptions as design references for the reusable rigs documented in `.agents/skills/in-this-town-3d-factory/SKILL.md`:
 
 - **`{protagonist}` (Vexa):** `Vexa, stylized 3D blocky-anime young female traveler, short silver-indigo bob hair with twin brass gear-pins, cropped charcoal courier cloak with amber trim, glowing cyan rune-gauntlet on right hand, brass compass satchel, sharp amber eyes`
 - **`{kael}` (Old Man Kael):** `Old Man Kael, stylized 3D blocky-anime hunched elder street-sweeper with round brass glasses, warm mischievous smile, simple sage-green tunic, bamboo broom, and floral green tea thermos`
@@ -95,5 +95,5 @@ Use these alongside `{protagonist}` and `{style}` from `SKILL.md`:
 
 ## Quick Batch Prompt for `agy`
 ```text
-Read `SKILL.md` and `LORE_30DAYS.md`. Generate `episodes/episode_02.json` through `episodes/episode_05.json` following the exact 12-scene schema, locked tokens, and pacing rules in `SKILL.md`, then render each episode via `python produce.py`.
+Read `.agents/skills/in-this-town-3d-factory/SKILL.md` and `LORE_30DAYS.md`. Generate `episodes/episode_02.json` through `episodes/episode_05.json` using the V2.0 3D shot-list schema, reusable character rigs, safe-zone subtitles, and pacing rules. Validate each episode with `npx tsx scripts/verify-episode.ts episodes/episode_XX.json`, then render via the Remotion workflow.
 ```
