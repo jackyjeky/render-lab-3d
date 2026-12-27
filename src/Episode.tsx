@@ -66,6 +66,7 @@ const getCastPosition = (
   index: number,
   angle: Episode['shots'][number]['camera_angle'],
 ): [number, number, number] => {
+  if (member.position) return member.position;
   if (angle === 'over_shoulder') {
     return member.character === 'vexa' ? [-0.78, 0, 1.25] : [0.92, 0, -0.55];
   }

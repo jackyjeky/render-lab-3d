@@ -36,6 +36,7 @@ export interface CastMember {
   character: CharacterId;
   expression: Expression;
   role?: 'baker' | 'blacksmith' | 'elder';
+  position?: [number, number, number];
 }
 
 export interface SoundCue {
@@ -226,6 +227,29 @@ export const assertEpisode: (value: unknown) => asserts value is Episode = (valu
       requireEnum(member.expression, expressions, `shots[${index}].cast[${castIndex}].expression`);
       if (member.character === 'npc' && !['baker', 'blacksmith', 'elder'].includes(String(member.role))) {
         throw new Error(`shots[${index}].cast[${castIndex}].role must be baker, blacksmith, or elder`);
+      }
+      if (member.position !== undefined) {
+        if (
+          !Array.isArray(member.position) ||
+          member.position.length !== 3 ||
+          member.position.some((coordinate) => typeof coordinate !== 'number' || !Number.isFinite(coordinate))
+        ) {
+          throw new Error(`shots[${index}].cast[${castIndex}].position must be three finite coordinates`);
+        }
+      }
+    }
+    const positionedCast = shot.cast.filter(
+      (member): member is Record<string, unknown> & {position: [number, number, number]} =>
+        isRecord(member) && Array.isArray(member.position) && member.position.length === 3,
+    );
+    for (let first = 0; first < positionedCast.length; first++) {
+      for (let second = first + 1; second < positionedCast.length; second++) {
+        const a = positionedCast[first].position;
+        const b = positionedCast[second].position;
+        const distance = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+        if (distance < 1.2) {
+          throw new Error(`shots[${index}] positioned cast members must be at least 1.2 units apart`);
+        }
       }
     }
     if (!Array.isArray(shot.keywords) || shot.keywords.length === 0) throw new Error(`shots[${index}].keywords must not be empty`);

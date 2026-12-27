@@ -77,7 +77,10 @@
     },
     {
       "id": 6, "duration_frames": 132, "location": "bell_tower_square", "camera": "impact_shake", "camera_angle": "dutch_tilt", "camera_focus": "vexa",
-      "cast": [{"character": "vexa", "expression": "smirk"}, {"character": "npc", "role": "elder", "expression": "shock"}],
+      "cast": [
+        {"character": "vexa", "expression": "smirk", "position": [-1.0, 0, 0.8]},
+        {"character": "npc", "role": "elder", "expression": "shock", "position": [1.0, 0, -0.5]}
+      ],
       "action": "Vexa claps once; a cyan shockwave ripples across the square.",
       "vo": "I clapped once. My voice vanished, and the whole town froze.",
       "pause_after_ms": 120,

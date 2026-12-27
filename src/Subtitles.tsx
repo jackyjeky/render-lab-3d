@@ -32,18 +32,18 @@ export const Subtitles = ({words}: {words: WordEvent[]}) => {
         pointerEvents: 'none',
         color: '#FFFFFF',
         fontFamily: '"Montserrat ExtraBold", Montserrat, sans-serif',
-        fontSize: 92,
+        fontSize: 120,
         fontWeight: 800,
         lineHeight: 1,
         textAlign: 'center',
         whiteSpace: 'nowrap',
-        WebkitTextStroke: '8px #000000',
+        WebkitTextStroke: '11px #000000',
         paintOrder: 'stroke fill',
         textShadow: '0 4px 4px rgba(0,0,0,0.35)',
         transform: `scale(${scale})`,
       }}
     >
-      {event.word}
+      {event.word.toLocaleUpperCase('en-US')}
     </div>
   );
 };
