@@ -4,7 +4,9 @@ import type {CameraAngle, CameraFocus, CameraMove} from '../episode';
 
 const focusPoint: Record<CameraFocus, [number, number, number]> = {
   vexa: [0, -0.5, 0.35],
+  vexa_closeup: [0, 0.04, 0.35],
   warden: [0.38, -0.05, -0.55],
+  warden_closeup: [0.22, 0.44, -0.45],
   tower: [0, 1, -1.85],
   plaza: [0, -1.12, -0.8],
   kael: [0.18, -0.62, 0.25],
@@ -25,7 +27,8 @@ export const CameraRig = ({
   const progress = spring({frame, fps: 30, config: {damping: 20, stiffness: 72}});
   const driftX = Math.sin(frame * 0.035) * 0.055;
   const driftY = Math.sin(frame * 0.047) * 0.025;
-  let distance = 9.4;
+  const isCloseup = focus === 'vexa_closeup' || focus === 'warden_closeup';
+  let distance = isCloseup ? 6.8 : 9.4;
   let azimuth = 0.28;
   let elevation = 0.11;
   let roll = 0;
@@ -50,10 +53,10 @@ export const CameraRig = ({
 
   if (focus === 'tower') distance += 2.1;
   if (move === 'aerial_dive') {
-    distance -= 1.7 * progress;
+    distance -= (isCloseup ? 0.55 : 1.7) * progress;
     elevation += angle === 'high_aerial' ? -0.15 * progress : 0.1 * (1 - progress);
   } else if (move === 'push_in') {
-    distance -= 1.1 * progress;
+    distance -= (isCloseup ? 0.7 : 1.1) * progress;
   } else if (move === 'whip_pan') {
     azimuth += (progress - 0.5) * 0.58;
     roll += (1 - progress) * 0.04;

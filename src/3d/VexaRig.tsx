@@ -7,8 +7,13 @@ export const VexaRig = ({expression, frame}: {expression: Expression; frame: num
   const entrance = spring({frame, fps: 30, config: {damping: 16, stiffness: 110}});
   const stride = Math.sin(frame * 0.12);
   const bob = Math.sin(frame * 0.075) * 0.045;
-  const cyan = useSoftMaterial('#22e4ef');
-  const brass = useSoftMaterial('#c38c37');
+  const cyan = useSoftMaterial('#35eff5', {
+    roughness: 0.36,
+    metalness: 0.16,
+    emissive: '#079da8',
+    emissiveIntensity: 0.38,
+  });
+  const brass = useSoftMaterial('#c38c37', {roughness: 0.4, metalness: 0.32});
 
   return (
     <group
@@ -16,7 +21,7 @@ export const VexaRig = ({expression, frame}: {expression: Expression; frame: num
       rotation={[0, Math.sin(frame * 0.04) * 0.08, -0.035 + Math.sin(frame * 0.065) * 0.025]}
       scale={0.98 + entrance * 0.02}
     >
-      <SoftBox args={[0.94, 1.08, 0.55]} color="#33313b" position={[0, 1.57, 0]} />
+      <SoftBox args={[0.94, 1.08, 0.55]} color="#3c3a46" position={[0, 1.57, 0]} />
       <SoftBox args={[1.02, 0.15, 0.59]} color="#d59b3b" position={[0, 2.13, 0.02]} />
       <SoftBox args={[0.18, 0.74, 0.59]} color="#a8742e" position={[-0.42, 1.66, 0.02]} />
       <SoftBox args={[0.18, 0.74, 0.59]} color="#a8742e" position={[0.42, 1.66, 0.02]} />
@@ -59,7 +64,7 @@ export const VexaRig = ({expression, frame}: {expression: Expression; frame: num
           />
           <SoftBox
             args={[0.29, 0.5, 0.32]}
-            color={side === 1 ? '#202b35' : '#33313b'}
+            color={side === 1 ? '#293744' : '#3c3a46'}
             position={[side * 0.71, 1.4, 0.02]}
             rotation={[0, 0, side * (0.24 - stride * 0.08)]}
           />
@@ -85,7 +90,7 @@ export const VexaRig = ({expression, frame}: {expression: Expression; frame: num
             position={[side * 0.24, 0.76, 0]}
             rotation={[0, 0, side * stride * 0.16]}
           />
-          <SoftBox args={[0.39, 0.22, 0.56]} color="#292831" position={[side * 0.24, 0.22, 0.08]} />
+          <SoftBox args={[0.39, 0.22, 0.56]} color="#34323d" position={[side * 0.24, 0.22, 0.08]} />
           <SoftBox args={[0.42, 0.11, 0.62]} color="#514658" position={[side * 0.24, 0.13, 0.08]} />
         </group>
       ))}

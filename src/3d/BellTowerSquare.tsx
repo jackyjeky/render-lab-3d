@@ -1,6 +1,14 @@
 import {TownNpcRig} from './TownNpcRig';
 import {SoftBox, SoftMesh, useSoftMaterial} from './toonMaterials';
 
+const polishedMetal = {roughness: 0.38, metalness: 0.28};
+const lanternGlass = {
+  roughness: 0.3,
+  metalness: 0.08,
+  emissive: '#e69a3a',
+  emissiveIntensity: 0.28,
+};
+
 const House = ({
   position,
   wall,
@@ -23,28 +31,38 @@ const House = ({
       {[-0.43, 0.43].map((x) => (
         <group key={x}>
           <SoftBox args={[0.38, 0.52, 0.08]} color="#4b5052" position={[x, -1.48, 0.56]} />
-          <SoftBox args={[0.07, 0.58, 0.1]} color="#d5bb83" position={[x, -1.48, 0.62]} />
-          <SoftBox args={[0.44, 0.06, 0.11]} color="#d5bb83" position={[x, -1.48, 0.62]} />
+          <SoftBox args={[0.07, 0.58, 0.1]} color="#d5bb83" finish={polishedMetal} position={[x, -1.48, 0.62]} />
+          <SoftBox args={[0.44, 0.06, 0.11]} color="#d5bb83" finish={polishedMetal} position={[x, -1.48, 0.62]} />
           <SoftBox args={[0.32, 0.44, 0.08]} color="#4b5052" position={[x, -0.65, 0.56]} />
-          <SoftBox args={[0.06, 0.48, 0.1]} color="#d5bb83" position={[x, -0.65, 0.62]} />
-          <SoftBox args={[0.38, 0.06, 0.11]} color="#d5bb83" position={[x, -0.65, 0.62]} />
+          <SoftBox args={[0.06, 0.48, 0.1]} color="#d5bb83" finish={polishedMetal} position={[x, -0.65, 0.62]} />
+          <SoftBox args={[0.38, 0.06, 0.11]} color="#d5bb83" finish={polishedMetal} position={[x, -0.65, 0.62]} />
         </group>
       ))}
       <SoftBox args={[0.52, 0.76, 0.1]} color="#795849" position={[0, -2.14, 0.57]} />
       <mesh position={[0.42, -0.99 + Math.sin(frame * 0.08) * 0.015, 0.22]}>
         <boxGeometry args={[0.13, 0.13, 0.12]} />
-        <meshBasicMaterial color="#ffd77f" />
+        <meshStandardMaterial
+          color="#ffd77f"
+          emissive="#e69a3a"
+          emissiveIntensity={0.28}
+          roughness={0.3}
+          metalness={0.08}
+        />
       </mesh>
     </group>
   );
 };
 
 export const BellTowerSquare = ({frame}: {frame: number}) => {
-  const bronze = useSoftMaterial('#9a662b');
+  const bronze = useSoftMaterial('#b9823d', {
+    ...polishedMetal,
+    emissive: '#321b08',
+    emissiveIntensity: 0.06,
+  });
   const stone = useSoftMaterial('#d6bd94');
   const cobble = useSoftMaterial('#ad9276');
   const paleCobble = useSoftMaterial('#d1b89a');
-  const lantern = useSoftMaterial('#ffd77f');
+  const lantern = useSoftMaterial('#ffd77f', lanternGlass);
   const towerRoof = useSoftMaterial('#66555a');
 
   return (
@@ -87,10 +105,16 @@ export const BellTowerSquare = ({frame}: {frame: number}) => {
       <group position={[3.3, -0.05, -6]} scale={0.78}>
         <House position={[0, 0, 0]} wall="#d9c18b" roof="#75614b" frame={frame + 6} />
       </group>
+      <group position={[-4.05, -0.15, -9.2]} scale={0.62}>
+        <House position={[0, 0, 0]} wall="#d1a994" roof="#756780" frame={frame + 8} />
+      </group>
+      <group position={[4.05, -0.15, -9.2]} scale={0.62}>
+        <House position={[0, 0, 0]} wall="#b8c29b" roof="#526c62" frame={frame + 10} />
+      </group>
 
       <group position={[0, -0.15, -3.15]}>
         <SoftBox args={[1.55, 5.15, 1.06]} color="#777074" position={[0, -0.02, 0]} />
-        <SoftBox args={[1.82, 0.24, 1.3]} color="#d0aa68" position={[0, 2.62, 0]} />
+        <SoftBox args={[1.82, 0.24, 1.3]} color="#d0aa68" finish={polishedMetal} position={[0, 2.62, 0]} />
         <SoftBox args={[1.25, 0.16, 1.12]} color="#695c5e" position={[0, 2.81, 0]} />
         <SoftBox args={[0.38, 1.65, 0.24]} color="#8b817d" position={[0, 1.35, 0.58]} />
         <SoftBox args={[1.73, 0.1, 0.1]} color="#d7bc82" position={[0, 1.95, 0.58]} />
@@ -164,6 +188,21 @@ export const BellTowerSquare = ({frame}: {frame: number}) => {
             </mesh>
             <pointLight position={[0, -0.2, 0]} color="#ffc779" intensity={0.3} distance={3} />
           </group>
+        </group>
+      ))}
+
+      {[-1, 1].map((side) => (
+        <group key={`foreground-lantern-${side}`} position={[side * 3.2, 1.5, 1.45]} scale={0.78}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.035, 0.035, 0.66, 8]} />
+            <meshStandardMaterial color="#715849" roughness={0.58} metalness={0.14} />
+          </mesh>
+          <mesh position={[0, -0.5, 0]} castShadow>
+            <boxGeometry args={[0.34, 0.48, 0.34]} />
+            <primitive object={lantern} attach="material" />
+          </mesh>
+          <SoftBox args={[0.42, 0.08, 0.42]} color="#bd9558" finish={polishedMetal} position={[0, -0.23, 0]} />
+          <pointLight position={[0, -0.5, 0]} color="#ffc779" intensity={0.18} distance={2.4} />
         </group>
       ))}
 

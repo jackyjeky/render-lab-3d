@@ -4,7 +4,7 @@ import type {Expression} from '../episode';
 
 export const KaelRig = ({expression, frame}: {expression: Expression; frame: number}) => {
   const broom = useSoftMaterial('#a67643');
-  const brass = useSoftMaterial('#c99745');
+  const brass = useSoftMaterial('#c99745', {roughness: 0.42, metalness: 0.28});
   const stride = Math.sin(frame * 0.09);
   const lean = Math.sin(frame * 0.055) * 0.04;
 

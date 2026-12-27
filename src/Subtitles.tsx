@@ -1,12 +1,25 @@
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {WordEvent} from './episode';
 
-export const Subtitles = ({words}: {words: WordEvent[]}) => {
+export const Subtitles = ({
+  words,
+  emphasisWords = [],
+}: {
+  words: WordEvent[];
+  emphasisWords?: string[];
+}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const time = frame / fps;
   const event = words.find((word) => time >= word.start && time <= word.end);
   if (!event) return null;
+  const normalizedWord = event.word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’-]+$/gu, '').toLocaleLowerCase();
+  const isEmphasis = emphasisWords
+    .flatMap((keyword) => keyword.match(/\S+/g) ?? [])
+    .some(
+      (keyword) =>
+        keyword.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’-]+$/gu, '').toLocaleLowerCase() === normalizedWord,
+    );
 
   const wordFrame = Math.max(0, frame - Math.floor(event.start * fps));
   const pop = spring({
@@ -22,9 +35,9 @@ export const Subtitles = ({words}: {words: WordEvent[]}) => {
       style={{
         position: 'absolute',
         left: 120,
-        top: 1344,
+        top: 1352,
         width: 840,
-        height: 128,
+        height: 144,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -32,18 +45,18 @@ export const Subtitles = ({words}: {words: WordEvent[]}) => {
         pointerEvents: 'none',
         color: '#FFFFFF',
         fontFamily: '"Nunito Black", Nunito, sans-serif',
-        fontSize: 108,
+        fontSize: 116,
         fontWeight: 900,
         lineHeight: 1,
         textAlign: 'center',
         whiteSpace: 'nowrap',
-        WebkitTextStroke: '9px #000000',
+        WebkitTextStroke: '10px #000000',
         paintOrder: 'stroke fill',
-        textShadow: '0 6px 14px rgba(35,22,34,0.45)',
+        textShadow: '0 8px 20px rgba(15,12,18,0.72)',
         transform: `scale(${scale})`,
       }}
     >
-      {event.word}
+      {isEmphasis ? event.word.toLocaleUpperCase() : event.word}
     </div>
   );
 };

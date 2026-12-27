@@ -11,8 +11,8 @@ export const TownNpcRig = ({
   expression: Expression;
   frame: number;
 }) => {
-  const clothes = role === 'baker' ? '#d29268' : role === 'blacksmith' ? '#56515a' : '#788d68';
-  const hair = role === 'baker' ? '#6f4938' : role === 'blacksmith' ? '#333139' : '#d6d0bd';
+  const clothes = role === 'baker' ? '#d29268' : role === 'blacksmith' ? '#68616b' : '#788d68';
+  const hair = role === 'baker' ? '#6f4938' : role === 'blacksmith' ? '#49434e' : '#d6d0bd';
   const cap = role === 'baker' ? '#f5f0e4' : hair;
   const stride = Math.sin(frame * 0.11);
   return (
@@ -38,8 +38,8 @@ export const TownNpcRig = ({
           <SoftBox args={[0.31, 0.5, 0.38]} color={clothes} position={[side * 0.55, 1.82, 0]} rotation={[0, 0, side * (-0.2 + stride * 0.06)]} />
           <SoftBox args={[0.28, 0.54, 0.34]} color={clothes} position={[side * 0.61, 1.38, 0.03]} rotation={[0, 0, side * (0.2 - stride * 0.06)]} />
           <SoftBox args={[0.32, 0.29, 0.36]} color="#e8bd91" position={[side * 0.61, 1.02, 0.05]} />
-          <SoftBox args={[0.32, 0.69, 0.38]} color="#514c50" position={[side * 0.22, 0.66, 0]} rotation={[0, 0, side * stride * 0.12]} />
-          <SoftBox args={[0.39, 0.2, 0.52]} color="#514c50" position={[side * 0.22, 0.2, 0.08]} />
+          <SoftBox args={[0.32, 0.69, 0.38]} color="#5d5760" position={[side * 0.22, 0.66, 0]} rotation={[0, 0, side * stride * 0.12]} />
+          <SoftBox args={[0.39, 0.2, 0.52]} color="#5d5760" position={[side * 0.22, 0.2, 0.08]} />
         </group>
       ))}
 

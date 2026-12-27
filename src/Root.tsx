@@ -17,14 +17,19 @@ export const RemotionRoot = () => (
   <Composition
     id="Episode"
     component={EpisodeVideo}
-    width={1080}
-    height={1920}
-    fps={30}
+    width={defaultProps.episode.format.width}
+    height={defaultProps.episode.format.height}
+    fps={defaultProps.episode.format.fps}
     durationInFrames={episodeDurationInFrames(defaultProps.episode)}
     defaultProps={defaultProps}
     calculateMetadata={({props}) => {
       assertEpisode(props.episode);
-      return {durationInFrames: episodeDurationInFrames(props.episode)};
+      return {
+        durationInFrames: episodeDurationInFrames(props.episode),
+        width: props.episode.format.width,
+        height: props.episode.format.height,
+        fps: props.episode.format.fps,
+      };
     }}
   />
 );

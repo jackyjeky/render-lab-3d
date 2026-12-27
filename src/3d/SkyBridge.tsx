@@ -1,9 +1,17 @@
 import {SoftBox, SoftMesh, useSoftMaterial} from './toonMaterials';
 
+const polishedMetal = {roughness: 0.42, metalness: 0.26};
+const lanternGlass = {
+  roughness: 0.3,
+  metalness: 0.08,
+  emissive: '#e69a3a',
+  emissiveIntensity: 0.24,
+};
+
 export const SkyBridge = ({frame}: {frame: number}) => {
   const stone = useSoftMaterial('#c9ad85');
   const cloud = useSoftMaterial('#fff5da');
-  const gold = useSoftMaterial('#d5ae78');
+  const gold = useSoftMaterial('#d5ae78', polishedMetal);
   const cobble = useSoftMaterial('#bca27f');
   const paleCobble = useSoftMaterial('#d7bd96');
 
@@ -45,7 +53,7 @@ export const SkyBridge = ({frame}: {frame: number}) => {
         <group key={z} position={[0, 1.05 - row * 0.15, z]}>
           <mesh rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.018, 0.018, 3.5, 6]} />
-            <meshStandardMaterial color="#80604a" roughness={0.78} metalness={0.05} />
+            <meshStandardMaterial color="#80604a" roughness={0.58} metalness={0.14} />
           </mesh>
           {Array.from({length: 8}, (_, index) => (
             <mesh
@@ -64,17 +72,54 @@ export const SkyBridge = ({frame}: {frame: number}) => {
           ))}
           <mesh position={[0, -0.4, 0]} castShadow>
             <sphereGeometry args={[0.16, 12, 10]} />
+            <meshStandardMaterial color="#ffd77f" emissive="#dd8d42" emissiveIntensity={0.5} roughness={0.3} metalness={0.08} />
+          </mesh>
+        </group>
+      ))}
+
+      {[-1, 1].map((side) => (
+        <group key={`bridge-lantern-${side}`} position={[side * 3.25, 1.25, 1.3]} scale={0.72}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.035, 0.035, 0.66, 8]} />
+            <meshStandardMaterial color="#80604a" roughness={0.58} metalness={0.14} />
+          </mesh>
+          <mesh position={[0, -0.48, 0]} castShadow>
+            <boxGeometry args={[0.34, 0.46, 0.34]} />
             <meshStandardMaterial
               color="#ffd77f"
               emissive="#dd8d42"
-              emissiveIntensity={0.65}
-              roughness={0.78}
+              emissiveIntensity={0.5}
+              roughness={lanternGlass.roughness}
+              metalness={lanternGlass.metalness}
             />
+          </mesh>
+          <mesh position={[0, -0.21, 0]}>
+            <torusGeometry args={[0.21, 0.035, 8, 16]} />
+            <primitive object={gold} attach="material" />
           </mesh>
         </group>
       ))}
 
       <SoftBox args={[1.3, 0.52, 1.1]} color="#ac8b70" position={[0, -2.95, -4.8]} />
+      {[-3.8, 0, 3.8].map((x, index) => (
+        <group key={`far-isle-building-${x}`} position={[x, -0.72, -8.3]} scale={0.62}>
+          <SoftBox
+            args={[1.5, 1.9, 0.9]}
+            color={index === 1 ? '#d9bc91' : '#b9c3a2'}
+            position={[0, 0, 0]}
+          />
+          <mesh position={[0, 1.15, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[1.08, 0.95, 4]} />
+            <meshStandardMaterial color={index === 1 ? '#8a5146' : '#586b63'} roughness={0.72} metalness={0.06} />
+          </mesh>
+          <SoftBox
+            args={[0.15, 0.22, 0.04]}
+            color="#ffd77f"
+            finish={lanternGlass}
+            position={[0, 0.2, 0.48]}
+          />
+        </group>
+      ))}
       {[-3, -1.3, 1.6, 3.2].map((x, index) => (
         <mesh key={x} position={[x, 1.3 + Math.sin(frame * 0.015 + index) * 0.05, -2.8]} scale={[1.7, 0.75, 0.55]}>
           <sphereGeometry args={[0.5, 8, 6]} />

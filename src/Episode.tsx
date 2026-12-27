@@ -44,7 +44,8 @@ const ShotFrame = ({shot, frame}: {shot: Episode['shots'][number]; frame: number
         shadow-camera-bottom={-9}
         shadow-bias={-0.0002}
       />
-      <pointLight position={[1, 2, 2]} intensity={shot.location === 'bell_tower_square' ? 0.65 : 0.45} color="#ffd1a1" />
+      <directionalLight position={[5, 3, -6]} intensity={1.35} color="#b8d7ff" />
+      <pointLight position={[1, 2, 2]} intensity={shot.location === 'bell_tower_square' ? 0.72 : 0.5} color="#ffd1a1" />
       <SkyDome />
       <CameraRig move={shot.camera} angle={shot.camera_angle} focus={shot.camera_focus} frame={frame} />
       {shot.location === 'sky_bridge' ? <SkyBridge frame={frame} /> : <BellTowerSquare frame={frame} />}
@@ -100,7 +101,7 @@ export const EpisodeVideo = ({
     <div style={{width: 1080, height: 1920, backgroundColor: '#a7d5e6'}}>
       <style>{`@font-face{font-family:"Nunito Black";src:url("${staticFile('fonts/Nunito-Black.woff2')}") format("woff2");font-style:normal;font-weight:900;font-display:block}`}</style>
       <ShotFrame key={activeShot.id} shot={activeShot} frame={frame - shotStart} />
-      <Subtitles words={captionWords} />
+      <Subtitles words={captionWords} emphasisWords={activeShot.keywords} />
     </div>
   );
 };

@@ -32,7 +32,7 @@
       "vfx": ["radial_speed_lines"]
     },
     {
-      "id": 2, "duration_frames": 144, "location": "bell_tower_square", "camera": "push_in", "camera_angle": "three_quarter", "camera_focus": "tower",
+      "id": 2, "duration_frames": 144, "location": "bell_tower_square", "camera": "push_in", "camera_angle": "low_angle", "camera_focus": "tower",
       "cast": [{"character": "vexa", "expression": "smirk"}, {"character": "npc", "role": "baker", "expression": "blink"}],
       "action": "The baker and silent townsfolk tiptoe around a huge bronze bell tower.",
       "vo": "Speak above a whisper, and the Bell-Ringer steals your voice until dawn.",
@@ -123,8 +123,11 @@
       "vfx": ["glass_shards", "cyan_shockwave"]
     },
     {
-      "id": 10, "duration_frames": 180, "location": "bell_tower_square", "camera": "impact_shake", "camera_angle": "dutch_tilt", "camera_focus": "warden",
-      "cast": [{"character": "vexa", "expression": "determined"}, {"character": "bell_ringer", "expression": "shock"}],
+      "id": 10, "duration_frames": 180, "location": "bell_tower_square", "camera": "impact_shake", "camera_angle": "low_angle", "camera_focus": "warden_closeup",
+      "cast": [
+        {"character": "vexa", "expression": "determined", "position": [-0.55, 0, 0.35]},
+        {"character": "bell_ringer", "expression": "shock", "position": [0.55, 0, -0.45]}
+      ],
       "action": "Vexa leaps through glass shards and strikes the bell mask with her glowing right gauntlet.",
       "vo": "The island screamed. One strike cracked his bronze bell mask.",
       "pause_after_ms": 1500,
@@ -145,7 +148,7 @@
       "vfx": ["none"]
     },
     {
-      "id": 12, "duration_frames": 174, "location": "sky_bridge", "camera": "push_in", "camera_angle": "dutch_tilt", "camera_focus": "vexa",
+      "id": 12, "duration_frames": 174, "location": "sky_bridge", "camera": "push_in", "camera_angle": "dutch_tilt", "camera_focus": "vexa_closeup",
       "cast": [{"character": "vexa", "expression": "shock"}],
       "action": "The Echo Bell Seal on Vexa's hip vibrates and rings by itself.",
       "vo": "Wait. My Echo Bell is ringing by itself. I never touched it.",

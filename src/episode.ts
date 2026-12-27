@@ -3,7 +3,14 @@ export type CharacterId = 'vexa' | 'kael' | 'bell_ringer' | 'npc';
 export type LocationId = 'sky_bridge' | 'bell_tower_square';
 export type CameraMove = 'aerial_dive' | 'push_in' | 'impact_shake' | 'whip_pan' | 'orbit';
 export type CameraAngle = 'three_quarter' | 'low_angle' | 'high_aerial' | 'over_shoulder' | 'dutch_tilt';
-export type CameraFocus = 'vexa' | 'warden' | 'tower' | 'plaza' | 'kael';
+export type CameraFocus =
+  | 'vexa'
+  | 'vexa_closeup'
+  | 'warden'
+  | 'warden_closeup'
+  | 'tower'
+  | 'plaza'
+  | 'kael';
 export type VfxId =
   | 'cyan_shockwave'
   | 'glass_shards'
@@ -90,7 +97,15 @@ const characters = new Set<CharacterId>(['vexa', 'kael', 'bell_ringer', 'npc']);
 const expressions = new Set<Expression>(['smirk', 'shock', 'determined', 'blink']);
 const cameraMoves = new Set<CameraMove>(['aerial_dive', 'push_in', 'impact_shake', 'whip_pan', 'orbit']);
 const cameraAngles = new Set<CameraAngle>(['three_quarter', 'low_angle', 'high_aerial', 'over_shoulder', 'dutch_tilt']);
-const cameraFoci = new Set<CameraFocus>(['vexa', 'warden', 'tower', 'plaza', 'kael']);
+const cameraFoci = new Set<CameraFocus>([
+  'vexa',
+  'vexa_closeup',
+  'warden',
+  'warden_closeup',
+  'tower',
+  'plaza',
+  'kael',
+]);
 const locations = new Set<LocationId>(['sky_bridge', 'bell_tower_square']);
 const vfxIds = new Set<VfxId>([
   'cyan_shockwave',
