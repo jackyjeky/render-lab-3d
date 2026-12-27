@@ -35,7 +35,11 @@ const prepareModel = (
   model.traverse((object) => {
     if (object instanceof THREE.Mesh) {
       object.castShadow = true;
-      object.receiveShadow = true;
+      object.receiveShadow = false;
+      if (object.name.startsWith('UCX_')) {
+        object.visible = false;
+        return;
+      }
     }
   });
 
@@ -44,7 +48,18 @@ const prepareModel = (
   oriented.add(model);
   oriented.updateMatrixWorld(true);
 
-  const bounds = new THREE.Box3().setFromObject(oriented);
+  const bounds = new THREE.Box3();
+  oriented.traverse((object) => {
+    if (
+      object instanceof THREE.Mesh &&
+      object.visible &&
+      !object.name.startsWith('UCX_') &&
+      !object.name.startsWith('cloth_')
+    ) {
+      bounds.union(new THREE.Box3().setFromObject(object));
+    }
+  });
+  if (bounds.isEmpty()) bounds.setFromObject(oriented);
   const size = bounds.getSize(new THREE.Vector3());
   if (bounds.isEmpty() || size.y <= 0 || !Number.isFinite(size.y)) {
     throw new Error(`Optional 3D model "${src}" has no measurable height`);
