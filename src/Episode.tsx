@@ -30,8 +30,8 @@ const ShotFrame = ({shot, frame}: {shot: Episode['shots'][number]; frame: number
     >
       <color attach="background" args={['#edb9a9']} />
       <fog attach="fog" args={['#d9b8ad', 13, 33]} />
-      <ambientLight intensity={0.42} />
-      <hemisphereLight args={['#ffd4b2', '#65566d', 1.15]} />
+      <ambientLight intensity={0.5} />
+      <hemisphereLight args={['#ffd4b2', '#756478', 1.25]} />
       <directionalLight
         position={[-7, 4.5, 6]}
         intensity={2.7}
@@ -44,8 +44,11 @@ const ShotFrame = ({shot, frame}: {shot: Episode['shots'][number]; frame: number
         shadow-camera-bottom={-9}
         shadow-bias={-0.0002}
       />
-      <directionalLight position={[5, 3, -6]} intensity={1.35} color="#b8d7ff" />
+      <directionalLight position={[5, 3, -6]} intensity={1.85} color="#b8d7ff" />
       <pointLight position={[1, 2, 2]} intensity={shot.location === 'bell_tower_square' ? 0.72 : 0.5} color="#ffd1a1" />
+      {shot.cast.some((member) => member.character === 'bell_ringer') && (
+        <pointLight position={[0, 2.8, 1.7]} intensity={1.8} color="#ffe0b6" distance={8} decay={2} />
+      )}
       <SkyDome />
       <CameraRig move={shot.camera} angle={shot.camera_angle} focus={shot.camera_focus} frame={frame} />
       {shot.location === 'sky_bridge' ? <SkyBridge frame={frame} /> : <BellTowerSquare frame={frame} />}
