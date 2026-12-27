@@ -1,8 +1,10 @@
+import {staticFile} from 'remotion';
 import {AnimeFace} from './AnimeFace';
 import {SoftBox, SoftMesh} from './toonMaterials';
+import {OptionalGltf} from './OptionalGltf';
 import type {Expression} from '../episode';
 
-export const TownNpcRig = ({
+const ProceduralTownNpcRig = ({
   role,
   expression,
   frame,
@@ -61,3 +63,19 @@ export const TownNpcRig = ({
     </group>
   );
 };
+
+export const TownNpcRig = ({
+  role,
+  expression,
+  frame,
+}: {
+  role: 'baker' | 'blacksmith' | 'elder';
+  expression: Expression;
+  frame: number;
+}) => (
+  <OptionalGltf
+    src={staticFile('assets/npc_town.glb')}
+    targetHeight={3.2}
+    fallback={<ProceduralTownNpcRig role={role} expression={expression} frame={frame} />}
+  />
+);

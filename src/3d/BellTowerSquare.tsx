@@ -1,5 +1,7 @@
+import {staticFile} from 'remotion';
 import {TownNpcRig} from './TownNpcRig';
 import {SoftBox, SoftMesh, useSoftMaterial} from './toonMaterials';
+import {OptionalGltf} from './OptionalGltf';
 
 const polishedMetal = {roughness: 0.38, metalness: 0.28};
 const lanternGlass = {
@@ -53,7 +55,7 @@ const House = ({
   );
 };
 
-export const BellTowerSquare = ({frame}: {frame: number}) => {
+const ProceduralBellTowerSquare = ({frame}: {frame: number}) => {
   const bronze = useSoftMaterial('#b9823d', {
     ...polishedMetal,
     emissive: '#321b08',
@@ -235,3 +237,12 @@ export const BellTowerSquare = ({frame}: {frame: number}) => {
     </group>
   );
 };
+
+export const BellTowerSquare = ({frame}: {frame: number}) => (
+  <OptionalGltf
+    src={staticFile('assets/town_corridor.glb')}
+    targetHeight={8.2}
+    position={[0, -2.68, 0]}
+    fallback={<ProceduralBellTowerSquare frame={frame} />}
+  />
+);

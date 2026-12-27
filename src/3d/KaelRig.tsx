@@ -1,8 +1,10 @@
+import {staticFile} from 'remotion';
 import {AnimeFace} from './AnimeFace';
 import {SoftBox, SoftMesh, useSoftMaterial} from './toonMaterials';
+import {OptionalGltf} from './OptionalGltf';
 import type {Expression} from '../episode';
 
-export const KaelRig = ({expression, frame}: {expression: Expression; frame: number}) => {
+const ProceduralKaelRig = ({expression, frame}: {expression: Expression; frame: number}) => {
   const broom = useSoftMaterial('#a67643');
   const brass = useSoftMaterial('#c99745', {roughness: 0.42, metalness: 0.28});
   const stride = Math.sin(frame * 0.09);
@@ -50,3 +52,11 @@ export const KaelRig = ({expression, frame}: {expression: Expression; frame: num
     </group>
   );
 };
+
+export const KaelRig = ({expression, frame}: {expression: Expression; frame: number}) => (
+  <OptionalGltf
+    src={staticFile('assets/kael.glb')}
+    targetHeight={3.45}
+    fallback={<ProceduralKaelRig expression={expression} frame={frame} />}
+  />
+);

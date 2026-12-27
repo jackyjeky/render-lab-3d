@@ -72,7 +72,12 @@ the focal action.
 
 ## Optional authored models
 
-`src/3d/OptionalGltf.tsx` can render an optional `.glb`/`.gltf` URL inside a
-Three.js scene. Pass the existing procedural character rig as `fallback`;
-omit `src` when no authored model is installed. Loading or parse errors emit a
-warning and use the procedural rig instead.
+`src/3d/OptionalGltf.tsx` loads optional models from `public/assets/`:
+`vexa.glb`, `kael.glb`, `warden.glb`, `npc_town.glb`, and
+`town_corridor.glb`. Character and location components retain their V2.4
+procedural scene as the fallback when the corresponding file is missing or
+cannot be parsed. Models are normalized to their configured target height,
+centered, grounded at local `y=0`, and oriented Y-up (Z-up sources can opt into
+axis correction). The first embedded animation clip, when present, is sampled
+from Remotion frame time so output remains deterministic. Only add models that
+are CC0 or otherwise freely redistributable.

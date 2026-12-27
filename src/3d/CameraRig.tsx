@@ -39,8 +39,8 @@ export const CameraRig = ({
     elevation = -0.2;
   } else if (angle === 'high_aerial') {
     azimuth = 0.42;
-    elevation = 0.48;
-    distance = 11.2;
+    elevation = 0.62;
+    distance = 15;
   } else if (angle === 'over_shoulder') {
     azimuth = -0.42;
     elevation = 0.06;
@@ -54,8 +54,8 @@ export const CameraRig = ({
 
   if (focus === 'tower') distance += 2.1;
   if (move === 'aerial_dive') {
-    distance -= (isCloseup ? 0.55 : 1.7) * progress;
-    elevation += angle === 'high_aerial' ? -0.15 * progress : 0.1 * (1 - progress);
+    distance -= (isCloseup ? 0.55 : angle === 'high_aerial' ? 5.2 : 1.7) * progress;
+    elevation += angle === 'high_aerial' ? -0.25 * progress : 0.1 * (1 - progress);
   } else if (move === 'push_in') {
     distance -= (isCloseup ? 0.35 : 1.1) * progress;
   } else if (move === 'whip_pan') {

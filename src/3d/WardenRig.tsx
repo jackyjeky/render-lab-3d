@@ -1,7 +1,9 @@
+import {staticFile} from 'remotion';
 import {SoftBox, SoftMesh, useSoftMaterial} from './toonMaterials';
+import {OptionalGltf} from './OptionalGltf';
 import type {Expression} from '../episode';
 
-export const WardenRig = ({expression, frame}: {expression: Expression; frame: number}) => {
+const ProceduralWardenRig = ({expression, frame}: {expression: Expression; frame: number}) => {
   const bronze = useSoftMaterial('#bd843b', {
     roughness: 0.4,
     metalness: 0.34,
@@ -62,3 +64,11 @@ export const WardenRig = ({expression, frame}: {expression: Expression; frame: n
     </group>
   );
 };
+
+export const WardenRig = ({expression, frame}: {expression: Expression; frame: number}) => (
+  <OptionalGltf
+    src={staticFile('assets/warden.glb')}
+    targetHeight={3.75}
+    fallback={<ProceduralWardenRig expression={expression} frame={frame} />}
+  />
+);

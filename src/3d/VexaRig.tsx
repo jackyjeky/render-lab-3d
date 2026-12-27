@@ -1,9 +1,10 @@
-import {spring} from 'remotion';
+import {spring, staticFile} from 'remotion';
 import {AnimeFace} from './AnimeFace';
 import {SoftBox, SoftMesh, useSoftMaterial} from './toonMaterials';
+import {OptionalGltf} from './OptionalGltf';
 import type {Expression} from '../episode';
 
-export const VexaRig = ({expression, frame}: {expression: Expression; frame: number}) => {
+const ProceduralVexaRig = ({expression, frame}: {expression: Expression; frame: number}) => {
   const entrance = spring({frame, fps: 30, config: {damping: 16, stiffness: 110}});
   const stride = Math.sin(frame * 0.12);
   const bob = Math.sin(frame * 0.075) * 0.045;
@@ -101,3 +102,11 @@ export const VexaRig = ({expression, frame}: {expression: Expression; frame: num
     </group>
   );
 };
+
+export const VexaRig = ({expression, frame}: {expression: Expression; frame: number}) => (
+  <OptionalGltf
+    src={staticFile('assets/vexa.glb')}
+    targetHeight={3.6}
+    fallback={<ProceduralVexaRig expression={expression} frame={frame} />}
+  />
+);
