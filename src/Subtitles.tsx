@@ -3,24 +3,14 @@ import type {WordEvent} from './episode';
 
 export const Subtitles = ({
   words,
-  emphasisWords = [],
 }: {
   words: WordEvent[];
-  emphasisWords?: string[];
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const time = frame / fps;
   const event = words.find((word) => time >= word.start && time <= word.end);
   if (!event) return null;
-  const normalizedWord = event.word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’-]+$/gu, '').toLocaleLowerCase();
-  const isEmphasis = emphasisWords
-    .flatMap((keyword) => keyword.match(/\S+/g) ?? [])
-    .some(
-      (keyword) =>
-        keyword.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’-]+$/gu, '').toLocaleLowerCase() === normalizedWord,
-    );
-
   const wordFrame = Math.max(0, frame - Math.floor(event.start * fps));
   const pop = spring({
     frame: wordFrame,
@@ -56,7 +46,7 @@ export const Subtitles = ({
         transform: `scale(${scale})`,
       }}
     >
-      {isEmphasis ? event.word.toLocaleUpperCase() : event.word}
+      {event.word.toUpperCase()}
     </div>
   );
 };

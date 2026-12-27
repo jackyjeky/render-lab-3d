@@ -148,7 +148,7 @@
       "vfx": ["none"]
     },
     {
-      "id": 12, "duration_frames": 174, "location": "sky_bridge", "camera": "push_in", "camera_angle": "three_quarter", "camera_focus": "vexa_closeup",
+      "id": 12, "duration_frames": 174, "location": "sky_bridge", "camera": "push_in", "camera_angle": "dutch_tilt", "camera_focus": "vexa_closeup",
       "cast": [{"character": "vexa", "expression": "shock"}],
       "action": "The Echo Bell Seal on Vexa's hip vibrates and rings by itself.",
       "vo": "Wait. My Echo Bell is ringing by itself. I never touched it.",

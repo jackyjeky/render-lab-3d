@@ -76,6 +76,7 @@ export const TownNpcRig = ({
   <OptionalGltf
     src={staticFile('assets/npc_town.glb')}
     targetHeight={3.2}
+    animationName={expression === 'shock' ? 'React' : expression === 'determined' ? 'Walk' : 'Idle'}
     fallback={<ProceduralTownNpcRig role={role} expression={expression} frame={frame} />}
   />
 );

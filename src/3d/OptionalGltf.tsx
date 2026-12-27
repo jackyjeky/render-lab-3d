@@ -19,6 +19,9 @@ const loadGltf = (src: string) => {
   if (!request) {
     request = new GLTFLoader().loadAsync(src);
     gltfCache.set(src, request);
+    void request.catch(() => {
+      if (gltfCache.get(src) === request) gltfCache.delete(src);
+    });
   }
   return request;
 };
@@ -35,7 +38,7 @@ const prepareModel = (
   model.traverse((object) => {
     if (object instanceof THREE.Mesh) {
       object.castShadow = true;
-      object.receiveShadow = false;
+      object.receiveShadow = true;
       if (object.name.startsWith('UCX_')) {
         object.visible = false;
         return;
@@ -84,8 +87,11 @@ const LoadedGltf = ({model, position}: {model: PreparedModel; position: [number,
     if (model.action) {
       model.action.reset();
       model.action.play();
-      model.mixer.setTime(frame / fps);
     }
+  }, [model]);
+
+  useLayoutEffect(() => {
+    model.mixer.setTime(frame / fps);
   }, [fps, frame, model]);
 
   useLayoutEffect(
@@ -110,6 +116,7 @@ export const OptionalGltf = ({
   upAxis = 'y',
   rotationY = 0,
   position = [0, -2.62, 0],
+  animationName,
 }: {
   src?: string;
   fallback: ReactNode;
@@ -117,6 +124,7 @@ export const OptionalGltf = ({
   upAxis?: 'y' | 'z';
   rotationY?: number;
   position?: [number, number, number];
+  animationName?: 'Idle' | 'Walk' | 'Run' | 'React';
 }) => {
   const {delayRender, continueRender} = useDelayRender();
   const [model, setModel] = useState<PreparedModel | null>(null);
@@ -126,38 +134,46 @@ export const OptionalGltf = ({
     if (!src || handle === null) return;
 
     let active = true;
-    loadGltf(src).then(
-      (gltf) => {
-        try {
-          const prepared = prepareModel(
-            gltf.scene,
-            gltf.animations,
-            src,
-            targetHeight,
-            upAxis,
-            rotationY,
-          );
-          if (active) setModel(prepared);
-        } catch (error) {
-          console.warn(`Optional 3D model "${src}" could not be prepared; using the procedural rig.`, error);
-        } finally {
-          if (active) continueRender(handle);
-        }
-      },
-      (error: unknown) => {
+    let continued = false;
+    const releaseRenderDelay = () => {
+      if (continued) return;
+      continued = true;
+      continueRender(handle);
+    };
+
+    void loadGltf(src)
+      .then((gltf) => {
+        if (!active) return;
+        const preferred = (animationName ?? 'Idle').toLowerCase();
+        const normalizeName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const clip =
+          gltf.animations.find((candidate) => normalizeName(candidate.name) === normalizeName(preferred)) ??
+          gltf.animations.find((candidate) => normalizeName(candidate.name).includes(normalizeName(preferred))) ??
+          gltf.animations[0];
+        const prepared = prepareModel(
+          gltf.scene,
+          clip ? [clip] : [],
+          src,
+          targetHeight,
+          upAxis,
+          rotationY,
+        );
+        setModel(prepared);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
         const message = error instanceof Error ? error.message : String(error);
         if (!/\b404\b|Not Found/i.test(message)) {
           console.warn(`Optional 3D model "${src}" failed to load; using the procedural rig.`, error);
         }
-        if (active) continueRender(handle);
-      },
-    );
+      })
+      .finally(releaseRenderDelay);
 
     return () => {
       active = false;
-      continueRender(handle);
+      releaseRenderDelay();
     };
-  }, [continueRender, handle, rotationY, src, targetHeight, upAxis]);
+  }, [animationName, continueRender, handle, rotationY, src, targetHeight, upAxis]);
 
   if (!src || !model) return fallback;
   return <LoadedGltf model={model} position={position} />;

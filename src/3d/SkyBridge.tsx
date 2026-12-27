@@ -10,7 +10,6 @@ const lanternGlass = {
 
 export const SkyBridge = ({frame}: {frame: number}) => {
   const stone = useSoftMaterial('#c9ad85');
-  const cloud = useSoftMaterial('#fff5da');
   const gold = useSoftMaterial('#d5ae78', polishedMetal);
   const cobble = useSoftMaterial('#bca27f');
   const paleCobble = useSoftMaterial('#d7bd96');
@@ -100,9 +99,12 @@ export const SkyBridge = ({frame}: {frame: number}) => {
         </group>
       ))}
 
-      <SoftBox args={[1.3, 0.52, 1.1]} color="#ac8b70" position={[0, -2.95, -4.8]} />
+      <mesh position={[0, -2.68, -7.15]} receiveShadow castShadow>
+        <boxGeometry args={[13, 0.28, 5]} />
+        <primitive object={stone} attach="material" />
+      </mesh>
       {[-3.8, 0, 3.8].map((x, index) => (
-        <group key={`far-isle-building-${x}`} position={[x, -0.72, -8.3]} scale={0.62}>
+        <group key={`far-isle-building-${x}`} position={[x, -1.95, -8.3]} scale={index === 1 ? 0.72 : 0.62}>
           <SoftBox
             args={[1.5, 1.9, 0.9]}
             color={index === 1 ? '#d9bc91' : '#b9c3a2'}
@@ -120,11 +122,22 @@ export const SkyBridge = ({frame}: {frame: number}) => {
           />
         </group>
       ))}
-      {[-3, -1.3, 1.6, 3.2].map((x, index) => (
-        <mesh key={x} position={[x, 1.3 + Math.sin(frame * 0.015 + index) * 0.05, -2.8]} scale={[1.7, 0.75, 0.55]}>
-          <sphereGeometry args={[0.5, 8, 6]} />
-          <primitive object={cloud} attach="material" />
-        </mesh>
+      {[-4.8, 4.8].map((x, index) => (
+        <group key={`island-lantern-${x}`} position={[x, -1.54, -7.9]}>
+          <mesh position={[0, -0.35, 0]} castShadow>
+            <cylinderGeometry args={[0.045, 0.065, 1.3, 8]} />
+            <meshStandardMaterial color="#715849" roughness={0.62} metalness={0.12} />
+          </mesh>
+          <mesh position={[0, 0.38, 0]}>
+            <boxGeometry args={[0.27, 0.36, 0.27]} />
+            <meshStandardMaterial
+              color="#ffd77f"
+              emissive="#e69a3a"
+              emissiveIntensity={0.42 + Math.sin(frame * 0.04 + index) * 0.035}
+              roughness={0.32}
+            />
+          </mesh>
+        </group>
       ))}
       <SoftMesh geometry="sphere" color="#f6d98d" position={[-3.7, 3.4, -3]} scale={[0.5, 0.5, 0.3]} />
     </group>

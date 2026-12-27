@@ -69,6 +69,7 @@ export const WardenRig = ({expression, frame}: {expression: Expression; frame: n
   <OptionalGltf
     src={staticFile('assets/warden.glb')}
     targetHeight={3.75}
+    animationName={expression === 'shock' ? 'React' : expression === 'determined' ? 'Walk' : 'Idle'}
     fallback={<ProceduralWardenRig expression={expression} frame={frame} />}
   />
 );

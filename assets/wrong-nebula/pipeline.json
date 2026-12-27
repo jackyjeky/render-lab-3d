@@ -1,13 +1,51 @@
 {
   "pipeline": "wrong-nebula",
-  "description": "Headless Rust asset pipeline preflight and handoff manifest.",
+  "description": "CC0 external GLB intake, validation, conditioning, and handoff manifest.",
   "output_directory": "public/assets",
-  "license_policy": "Only CC0 or otherwise freely redistributable assets may be committed.",
+  "source_directory": "assets/external",
+  "license_policy": "Commit only assets with verified CC0 licenses and source records. Do not commit unlicensed, restricted, or primitive character stand-ins.",
   "normalization": {
     "up_axis": "Y",
     "ground_plane": "y=0",
     "character_height_units": 3.5,
     "animation_time_source": "Remotion frame time"
+  },
+  "asset_sources": {
+    "quaternius_universal_base_characters": {
+      "url": "https://quaternius.com/packs/universalbasecharacters.html",
+      "license": "CC0",
+      "formats": ["glTF"],
+      "features": ["textured", "humanoid-rig"],
+      "use": ["vexa.glb", "kael.glb", "warden.glb", "npc_town.glb"],
+      "note": "Use as authored source material only; adapt identity/wardrobe and verify each final model before publishing."
+    },
+    "quaternius_medieval_village_megakit": {
+      "url": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "license": "CC0",
+      "formats": ["glTF"],
+      "features": ["textured", "modular-environment"],
+      "use": ["town_corridor.glb"],
+      "note": "Assemble the corridor from the modular town kit; do not treat an arbitrary single building as the final corridor."
+    },
+    "kenney_animated_characters_survivors": {
+      "url": "https://kenney.nl/assets/animated-characters-survivors",
+      "license": "CC0",
+      "use": ["npc_town.glb"],
+      "note": "Optional source for background NPCs only; inspect supplied formats and materials before conversion."
+    }
+  },
+  "source_inputs": {
+    "vexa.glb": "assets/external/vexa.glb",
+    "kael.glb": "assets/external/kael.glb",
+    "warden.glb": "assets/external/warden.glb",
+    "npc_town.glb": "assets/external/npc_town.glb",
+    "town_corridor.glb": "assets/external/town_corridor.glb"
+  },
+  "inspection_limits": {
+    "max_file_bytes": 33554432,
+    "max_vertices": 250000,
+    "max_triangles": 500000,
+    "max_embedded_texture_bytes": 16777216
   },
   "expected_assets": [
     "vexa.glb",
@@ -61,27 +99,28 @@
       "order": 1,
       "tool": "sculta",
       "alternates": ["sculta-mcp"],
-      "purpose": "Create rigid character blockouts, props, and environment geometry.",
-      "outputs": ["character and town source geometry"]
+      "optional": true,
+      "purpose": "Create supplementary rigid props or environment geometry only; never replace textured CC0 character sources with plain primitive boxes.",
+      "outputs": ["supplementary prop geometry"]
     },
     {
       "order": 2,
       "tool": "hullyeah",
-      "purpose": "Retopologize, create UV atlases, bake PBR materials, and generate collision hulls.",
-      "outputs": ["optimized meshes and material textures"]
+      "purpose": "Condition externally sourced CC0 GLBs, optimize geometry conservatively, preserve/validate UVs and PBR textures, and generate collision hulls where useful.",
+      "outputs": ["conditioned external meshes and material textures"]
     },
     {
       "order": 3,
       "tool": "bonedry",
-      "purpose": "Rig characters and author deterministic animation clips.",
-      "outputs": ["rigged character GLBs with optional animation clips"]
+      "purpose": "Re-rig compatible external character meshes and author deterministic clips only when the source rig/mesh requires it.",
+      "outputs": ["validated character GLBs with animation clips"]
     },
     {
       "order": 4,
       "tool": "jolteon",
-      "purpose": "Apply lighting/look-dev and export final assets.",
-      "outputs": ["normalized GLBs in public/assets"]
+      "purpose": "Preview conditioned external models under cinematic lighting before approval.",
+      "outputs": ["headless look-dev previews"]
     }
   ],
-  "execution_note": "Run npm run setup:wrong-nebula to install pinned upstream tools. This setup installs the toolchain only and never fabricates or writes episode GLBs."
+  "execution_note": "Run npm run setup:wrong-nebula to install pinned upstream tools and npm run assets:inspect to audit public GLBs. Download/acquire source packs only from their official pages, verify CC0 license records, and stage models in assets/external/. The pipeline never fabricates missing GLBs; absent or invalid optional outputs use the procedural fallback."
 }

@@ -107,6 +107,7 @@ export const VexaRig = ({expression, frame}: {expression: Expression; frame: num
   <OptionalGltf
     src={staticFile('assets/vexa.glb')}
     targetHeight={3.6}
+    animationName={expression === 'shock' ? 'React' : expression === 'determined' ? 'Walk' : 'Idle'}
     fallback={<ProceduralVexaRig expression={expression} frame={frame} />}
   />
 );

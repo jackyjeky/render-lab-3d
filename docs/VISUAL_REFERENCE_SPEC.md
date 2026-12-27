@@ -76,8 +76,42 @@ the focal action.
 `vexa.glb`, `kael.glb`, `warden.glb`, `npc_town.glb`, and
 `town_corridor.glb`. Character and location components retain their V2.4
 procedural scene as the fallback when the corresponding file is missing or
-cannot be parsed. Models are normalized to their configured target height,
-centered, grounded at local `y=0`, and oriented Y-up (Z-up sources can opt into
-axis correction). The first embedded animation clip, when present, is sampled
-from Remotion frame time so output remains deterministic. Only add models that
-are CC0 or otherwise freely redistributable.
+cannot be parsed. Prefer textured, UV-mapped, PBR and rigged CC0 glTF sources;
+never substitute plain primitive blockouts for a final character. Verified
+starting points are Quaternius [Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html)
+for humanoid source meshes and [Medieval Village MegaKit](https://quaternius.com/packs/medievalvillagemegakit.html)
+for modular town assets. Both pages identify the packs as CC0. Kenney's
+[Animated Characters Survivors](https://kenney.nl/assets/animated-characters-survivors)
+is an optional CC0 source for background NPCs. Record the specific source pack
+and license in the asset manifest/credits; do not infer a model's license from
+its file format or download location.
+
+Run `npm run assets:inspect` to audit GLB structure, byte size, vertex/triangle
+counts, embedded texture bytes, and animation clip names. Review assets against
+the configured SwiftShader limits before placing them in `public/assets/`.
+Wrong-nebula conditioning applies to these external sources: Hullyeah is for
+conservative conditioning/optimization and UV/PBR work; BoneDry is for
+compatible re-rigging/animation; Jolteon is for headless lighting previews.
+Sculta is reserved for supplementary rigid props/environment geometry.
+Conditioning must not silently discard source textures, rigs, or animation.
+
+Models are normalized to their configured target height, centered, grounded
+at local `y=0`, and oriented Y-up (Z-up sources can opt into axis correction).
+The selected built-in clip is sampled deterministically from Remotion frame
+time. Preserve glTF PBR materials and sRGB color handling; scene fill and rim
+lights must keep dark characters legible. Missing or invalid optional files
+release Remotion's render delay and use the procedural fallback.
+
+## Cinematic look-dev
+
+- Render with ACES filmic tone mapping, a calibrated exposure near `1.1`, and
+  sRGB output. Preserve authored base colors and glTF PBR maps.
+- Use warm directional key light with soft, biased shadows, cool hemisphere
+  fill, and a defined rear rim/accent. The Warden's mask, eyes, and silhouette
+  must stay readable in the darkest composition.
+- Blend warm horizon fog with the peach/lavender sunset sky. Separate foreground
+  lanterns/bunting, mid-ground cast and cobbles, and distant town architecture.
+- Keep the opening aerial shot grounded in a continuous bridge/island/city
+  composition; do not place buildings or clouds as unsupported floating props.
+- Use ALL-CAPS subtitles consistently with a bold white fill, clean black
+  outline/shadow, and the lower portrait safe band.

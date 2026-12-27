@@ -57,6 +57,7 @@ export const KaelRig = ({expression, frame}: {expression: Expression; frame: num
   <OptionalGltf
     src={staticFile('assets/kael.glb')}
     targetHeight={3.45}
+    animationName={expression === 'shock' ? 'React' : expression === 'determined' ? 'Walk' : 'Idle'}
     fallback={<ProceduralKaelRig expression={expression} frame={frame} />}
   />
 );

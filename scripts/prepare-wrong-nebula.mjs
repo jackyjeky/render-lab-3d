@@ -1,7 +1,8 @@
-import {access, readFile, stat} from 'node:fs/promises';
+import {access, readFile} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {inspectAssets} from './inspect-assets.mjs';
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, '..');
@@ -48,27 +49,11 @@ for (const stage of manifest.stages) {
   }
 }
 
-let missingAssets = 0;
-for (const asset of manifest.expected_assets) {
-  const assetPath = path.join(repositoryRoot, manifest.output_directory, asset);
-  let info;
-  try {
-    info = await stat(assetPath);
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-    missingAssets += 1;
-    console.warn(`WARNING: ${asset} is absent; its procedural V2.4 fallback will be used.`);
-    continue;
-  }
-
-  if (!info.isFile() || info.size === 0) {
-    missingAssets += 1;
-    console.warn(`WARNING: ${asset} is not a non-empty file; its procedural V2.4 fallback will be used.`);
-    continue;
-  }
-
-  console.log(`Found optional model: ${asset}`);
-}
+const {failures} = await inspectAssets({
+  root: repositoryRoot,
+  expectedAssets: manifest.expected_assets,
+  limits: manifest.inspection_limits,
+});
 
 if (unavailableStages > 0) {
   console.warn(
@@ -81,5 +66,6 @@ if (unavailableStages > 0) {
 }
 
 console.log(
-  `Preflight complete: ${unavailableStages} unavailable stage(s), ${missingAssets} missing optional asset(s).`,
+  `Preflight complete: ${unavailableStages} unavailable stage(s), ${failures} invalid/oversized GLB(s).`,
 );
+if (failures > 0) process.exitCode = 1;
