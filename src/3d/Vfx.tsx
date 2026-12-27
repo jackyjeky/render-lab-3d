@@ -1,5 +1,5 @@
 import {spring} from 'remotion';
-import {ToonMesh, useToonMaterial} from './toonMaterials';
+import {SoftMesh, useSoftMaterial} from './toonMaterials';
 import type {Shot} from '../episode';
 
 const ImpactFlash = ({visible}: {visible: boolean}) =>
@@ -11,9 +11,9 @@ const ImpactFlash = ({visible}: {visible: boolean}) =>
   ) : null;
 
 export const Vfx = ({shot, frame}: {shot: Shot; frame: number}) => {
-  const cyan = useToonMaterial('#28e8ef');
-  const glass = useToonMaterial('#9deaf0');
-  const gold = useToonMaterial('#f7db9a');
+  const cyan = useSoftMaterial('#28e8ef');
+  const glass = useSoftMaterial('#9deaf0');
+  const gold = useSoftMaterial('#f7db9a');
   const popFrame = shot.id === 10 ? 60 : Math.floor(shot.duration_frames / 2);
   const ringProgress = spring({frame: Math.max(0, frame), fps: 30, config: {damping: 24, stiffness: 90}});
   const flashActive = shot.vfx.includes('impact_flash') && frame === popFrame;
@@ -57,7 +57,7 @@ export const Vfx = ({shot, frame}: {shot: Shot; frame: number}) => {
         );
       })}
       {shot.vfx.includes('seal_glow') && (
-        <ToonMesh geometry="torus" color="#e8b44e" position={[0.72, -0.9, 0.8]} scale={[0.48, 0.48, 0.12]} />
+        <SoftMesh geometry="torus" color="#e8b44e" position={[0.72, -0.9, 0.8]} scale={[0.48, 0.48, 0.12]} />
       )}
       <ImpactFlash visible={flashActive} />
     </group>

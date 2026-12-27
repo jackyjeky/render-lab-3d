@@ -93,16 +93,16 @@ try {
     console.log(`Saved ${path.relative(root, output)} (${(await stat(output)).size} bytes, ${record.license})`);
   }
 
-  const fontSource = path.join(root, 'node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2');
-  const fontLicenseSource = path.join(root, 'node_modules/@fontsource/montserrat/LICENSE');
-  const fontTarget = path.join(fontDirectory, 'Montserrat-ExtraBold.woff2');
+  const fontSource = path.join(root, 'node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2');
+  const fontLicenseSource = path.join(root, 'node_modules/@fontsource/nunito/LICENSE');
+  const fontTarget = path.join(fontDirectory, 'Nunito-Black.woff2');
   try {
     await Promise.all([readFile(fontSource), readFile(fontLicenseSource)]);
   } catch (error) {
-    throw new Error('Montserrat font or license is missing; run npm install before fetching assets', {cause: error});
+    throw new Error('Nunito font or license is missing; run npm install before fetching assets', {cause: error});
   }
   await copyFile(fontSource, fontTarget);
-  await copyFile(fontLicenseSource, path.join(fontDirectory, 'OFL.txt'));
+  await copyFile(fontLicenseSource, path.join(fontDirectory, 'Nunito-OFL.txt'));
   console.log(`Saved ${path.relative(root, fontTarget)}`);
 } finally {
   await rm(tempDirectory, {recursive: true, force: true});

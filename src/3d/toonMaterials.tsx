@@ -1,25 +1,14 @@
 import {useMemo} from 'react';
-import {Outlines} from '@react-three/drei';
+import {RoundedBox} from '@react-three/drei';
 import * as THREE from 'three';
 
-const gradientMap = (() => {
-  const data = new Uint8Array([
-    70, 70, 70, 255,
-    150, 150, 150, 255,
-    255, 255, 255, 255,
-  ]);
-  const texture = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
-  texture.magFilter = THREE.NearestFilter;
-  texture.minFilter = THREE.NearestFilter;
-  texture.generateMipmaps = false;
-  texture.needsUpdate = true;
-  return texture;
-})();
+export const useSoftMaterial = (color: THREE.ColorRepresentation) =>
+  useMemo(
+    () => new THREE.MeshStandardMaterial({color, roughness: 0.78, metalness: 0.05}),
+    [color],
+  );
 
-export const useToonMaterial = (color: THREE.ColorRepresentation) =>
-  useMemo(() => new THREE.MeshToonMaterial({color, gradientMap}), [color]);
-
-export const OutlinedBox = ({
+export const SoftBox = ({
   args,
   color,
   position,
@@ -30,19 +19,18 @@ export const OutlinedBox = ({
   position?: [number, number, number];
   rotation?: [number, number, number];
 }) => {
-  const toon = useToonMaterial(color);
+  const material = useSoftMaterial(color);
+  const radius = Math.min(0.075, Math.min(...args) * 0.18);
   return (
     <group position={position} rotation={rotation}>
-      <mesh castShadow receiveShadow>
-        <boxGeometry args={args} />
-        <primitive object={toon} attach="material" />
-        <Outlines thickness={0.03} color="#111111" />
-      </mesh>
+      <RoundedBox args={args} radius={radius} smoothness={3} bevelSegments={2} castShadow receiveShadow>
+        <primitive object={material} attach="material" />
+      </RoundedBox>
     </group>
   );
 };
 
-export const ToonMesh = ({
+export const SoftMesh = ({
   geometry,
   color,
   position,
@@ -55,14 +43,13 @@ export const ToonMesh = ({
   scale?: [number, number, number];
   rotation?: [number, number, number];
 }) => {
-  const material = useToonMaterial(color);
+  const material = useSoftMaterial(color);
   return (
     <mesh position={position} scale={scale} rotation={rotation} castShadow receiveShadow>
-      {geometry === 'sphere' && <sphereGeometry args={[0.5, 10, 8]} />}
-      {geometry === 'cylinder' && <cylinderGeometry args={[0.5, 0.5, 1, 8]} />}
-      {geometry === 'torus' && <torusGeometry args={[0.5, 0.12, 6, 12]} />}
+      {geometry === 'sphere' && <sphereGeometry args={[0.5, 24, 18]} />}
+      {geometry === 'cylinder' && <cylinderGeometry args={[0.5, 0.5, 1, 16]} />}
+      {geometry === 'torus' && <torusGeometry args={[0.5, 0.12, 12, 24]} />}
       <primitive object={material} attach="material" />
-      <Outlines thickness={0.025} color="#111111" />
     </mesh>
   );
 };

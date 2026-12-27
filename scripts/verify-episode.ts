@@ -27,7 +27,7 @@ const main = () => {
   const requiredAssets = [
     ...requiredSfx.map((name) => `public/audio/sfx/${name}.wav`),
     ...Object.values(episode.music).map((track) => `public/audio/bgm/${track.file}`),
-    'public/fonts/Montserrat-ExtraBold.woff2',
+    'public/fonts/Nunito-Black.woff2',
   ];
   const missing = requiredAssets.filter((asset) => !existsSync(path.join(root, asset)));
   if (missing.length > 0) {

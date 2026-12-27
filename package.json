@@ -11,7 +11,7 @@
     "render": "remotion render src/index.ts Episode"
   },
   "dependencies": {
-    "@fontsource/montserrat": "^5.2.6",
+    "@fontsource/nunito": "^6.0.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.3.0",
     "@remotion/cli": "^4.0.0",

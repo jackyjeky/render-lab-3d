@@ -22,28 +22,28 @@ export const Subtitles = ({words}: {words: WordEvent[]}) => {
       style={{
         position: 'absolute',
         left: 120,
-        top: 1080,
-        width: 660,
-        height: 160,
+        top: 1344,
+        width: 840,
+        height: 128,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 10,
         pointerEvents: 'none',
         color: '#FFFFFF',
-        fontFamily: '"Montserrat ExtraBold", Montserrat, sans-serif',
-        fontSize: 120,
-        fontWeight: 800,
+        fontFamily: '"Nunito Black", Nunito, sans-serif',
+        fontSize: 108,
+        fontWeight: 900,
         lineHeight: 1,
         textAlign: 'center',
         whiteSpace: 'nowrap',
-        WebkitTextStroke: '11px #000000',
+        WebkitTextStroke: '9px #000000',
         paintOrder: 'stroke fill',
-        textShadow: '0 4px 4px rgba(0,0,0,0.35)',
+        textShadow: '0 6px 14px rgba(35,22,34,0.45)',
         transform: `scale(${scale})`,
       }}
     >
-      {event.word.toLocaleUpperCase('en-US')}
+      {event.word}
     </div>
   );
 };

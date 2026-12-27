@@ -1,30 +1,38 @@
 import {spring} from 'remotion';
 import {AnimeFace} from './AnimeFace';
-import {OutlinedBox, ToonMesh, useToonMaterial} from './toonMaterials';
+import {SoftBox, SoftMesh, useSoftMaterial} from './toonMaterials';
 import type {Expression} from '../episode';
 
 export const VexaRig = ({expression, frame}: {expression: Expression; frame: number}) => {
   const entrance = spring({frame, fps: 30, config: {damping: 16, stiffness: 110}});
-  const bob = Math.sin(frame * 0.075) * 0.018;
-  const cyan = useToonMaterial('#22e4ef');
-  const brass = useToonMaterial('#c38c37');
+  const stride = Math.sin(frame * 0.12);
+  const bob = Math.sin(frame * 0.075) * 0.045;
+  const cyan = useSoftMaterial('#22e4ef');
+  const brass = useSoftMaterial('#c38c37');
 
   return (
-    <group position={[0, -2.62 + bob - (1 - entrance) * 0.12, 0]} scale={0.98 + entrance * 0.02}>
-      <OutlinedBox args={[0.94, 1.08, 0.55]} color="#33313b" position={[0, 1.57, 0]} />
-      <OutlinedBox args={[1.02, 0.15, 0.59]} color="#d59b3b" position={[0, 2.13, 0.02]} />
-      <OutlinedBox args={[0.18, 0.74, 0.59]} color="#a8742e" position={[-0.42, 1.66, 0.02]} />
-      <OutlinedBox args={[0.18, 0.74, 0.59]} color="#a8742e" position={[0.42, 1.66, 0.02]} />
+    <group
+      position={[0, -2.62 + bob - (1 - entrance) * 0.12, 0]}
+      rotation={[0, Math.sin(frame * 0.04) * 0.08, -0.035 + Math.sin(frame * 0.065) * 0.025]}
+      scale={0.98 + entrance * 0.02}
+    >
+      <SoftBox args={[0.94, 1.08, 0.55]} color="#33313b" position={[0, 1.57, 0]} />
+      <SoftBox args={[1.02, 0.15, 0.59]} color="#d59b3b" position={[0, 2.13, 0.02]} />
+      <SoftBox args={[0.18, 0.74, 0.59]} color="#a8742e" position={[-0.42, 1.66, 0.02]} />
+      <SoftBox args={[0.18, 0.74, 0.59]} color="#a8742e" position={[0.42, 1.66, 0.02]} />
 
-      <OutlinedBox args={[0.24, 0.29, 0.24]} color="#e8b391" position={[0, 2.25, 0]} />
-      <OutlinedBox args={[0.82, 0.82, 0.68]} color="#f0c29b" position={[0, 2.65, 0]} />
+      <SoftBox args={[0.24, 0.29, 0.24]} color="#e8b391" position={[0, 2.25, 0]} />
+      <SoftMesh geometry="sphere" color="#f0c29b" position={[0, 2.65, 0]} scale={[0.82, 0.78, 0.68]} />
       <AnimeFace expression={expression} />
 
-      <OutlinedBox args={[0.9, 0.24, 0.72]} color="#5b567c" position={[0, 2.98, -0.01]} />
-      <OutlinedBox args={[0.17, 0.54, 0.72]} color="#6c668c" position={[-0.38, 2.71, -0.01]} />
-      <OutlinedBox args={[0.17, 0.54, 0.72]} color="#6c668c" position={[0.38, 2.71, -0.01]} />
-      <OutlinedBox args={[0.32, 0.19, 0.22]} color="#5b567c" position={[-0.2, 2.91, 0.39]} rotation={[0, 0, 0.22]} />
-      <OutlinedBox args={[0.32, 0.19, 0.22]} color="#5b567c" position={[0.16, 2.91, 0.39]} rotation={[0, 0, -0.2]} />
+      <SoftBox args={[0.88, 0.52, 0.62]} color="#514c72" position={[0, 2.78, -0.34]} />
+      <SoftBox args={[0.9, 0.24, 0.72]} color="#5b567c" position={[0, 2.98, -0.01]} />
+      <SoftBox args={[0.17, 0.54, 0.72]} color="#6c668c" position={[-0.38, 2.71, -0.01]} />
+      <SoftBox args={[0.17, 0.54, 0.72]} color="#6c668c" position={[0.38, 2.71, -0.01]} />
+      <SoftBox args={[0.32, 0.19, 0.22]} color="#5b567c" position={[-0.2, 2.91, 0.39]} rotation={[0, 0, 0.22]} />
+      <SoftBox args={[0.32, 0.19, 0.22]} color="#5b567c" position={[0.16, 2.91, 0.39]} rotation={[0, 0, -0.2]} />
+      <SoftBox args={[0.2, 0.5, 0.24]} color="#514c72" position={[-0.48, 2.55, 0.13]} rotation={[0, 0, 0.08]} />
+      <SoftBox args={[0.2, 0.48, 0.24]} color="#514c72" position={[0.48, 2.56, 0.13]} rotation={[0, 0, -0.08]} />
 
       {[-0.28, 0.28].map((x) => (
         <mesh key={x} position={[x, 3.02, 0.35]} rotation={[Math.PI / 2, 0, 0]}>
@@ -33,9 +41,9 @@ export const VexaRig = ({expression, frame}: {expression: Expression; frame: num
         </mesh>
       ))}
 
-      <OutlinedBox args={[0.35, 0.12, 0.12]} color="#26232e" position={[-0.35, 2.12, 0.31]} rotation={[0, 0, 0.62]} />
-      <OutlinedBox args={[0.27, 0.12, 0.12]} color="#d0b788" position={[0.31, 2.1, 0.31]} rotation={[0, 0, -0.62]} />
-      <OutlinedBox args={[0.5, 0.61, 0.38]} color="#976c38" position={[-0.65, 1.12, 0.03]} />
+      <SoftBox args={[0.35, 0.12, 0.12]} color="#26232e" position={[-0.35, 2.12, 0.31]} rotation={[0, 0, 0.62]} />
+      <SoftBox args={[0.27, 0.12, 0.12]} color="#d0b788" position={[0.31, 2.1, 0.31]} rotation={[0, 0, -0.62]} />
+      <SoftBox args={[0.5, 0.61, 0.38]} color="#976c38" position={[-0.65, 1.12, 0.03]} />
       <mesh position={[-0.65, 1.12, 0.24]}>
         <torusGeometry args={[0.17, 0.035, 6, 12]} />
         <primitive object={brass} attach="material" />
@@ -43,19 +51,19 @@ export const VexaRig = ({expression, frame}: {expression: Expression; frame: num
 
       {[-1, 1].map((side) => (
         <group key={side}>
-          <OutlinedBox
+          <SoftBox
             args={[0.32, 0.58, 0.34]}
             color="#33313b"
             position={[side * 0.64, 1.88, 0]}
-            rotation={[0, 0, side * -0.12]}
+            rotation={[0, 0, side * (-0.24 + stride * 0.09)]}
           />
-          <OutlinedBox
+          <SoftBox
             args={[0.29, 0.5, 0.32]}
             color={side === 1 ? '#202b35' : '#33313b'}
             position={[side * 0.71, 1.4, 0.02]}
-            rotation={[0, 0, side * 0.13]}
+            rotation={[0, 0, side * (0.24 - stride * 0.08)]}
           />
-          <OutlinedBox
+          <SoftBox
             args={[0.31, 0.3, 0.35]}
             color={side === 1 ? '#20d8e8' : '#f0c29b'}
             position={[side * 0.73, 1.02, 0.04]}
@@ -71,9 +79,14 @@ export const VexaRig = ({expression, frame}: {expression: Expression; frame: num
 
       {[-1, 1].map((side) => (
         <group key={side}>
-          <OutlinedBox args={[0.34, 0.74, 0.38]} color="#30303a" position={[side * 0.24, 0.76, 0]} />
-          <OutlinedBox args={[0.39, 0.22, 0.56]} color="#292831" position={[side * 0.24, 0.22, 0.08]} />
-          <OutlinedBox args={[0.42, 0.11, 0.62]} color="#514658" position={[side * 0.24, 0.13, 0.08]} />
+          <SoftBox
+            args={[0.34, 0.74, 0.38]}
+            color="#30303a"
+            position={[side * 0.24, 0.76, 0]}
+            rotation={[0, 0, side * stride * 0.16]}
+          />
+          <SoftBox args={[0.39, 0.22, 0.56]} color="#292831" position={[side * 0.24, 0.22, 0.08]} />
+          <SoftBox args={[0.42, 0.11, 0.62]} color="#514658" position={[side * 0.24, 0.13, 0.08]} />
         </group>
       ))}
       <mesh position={[0.22, 1.56, 0.295]}>

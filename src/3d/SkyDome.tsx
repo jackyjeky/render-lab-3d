@@ -2,22 +2,20 @@ import {useMemo} from 'react';
 import * as THREE from 'three';
 
 const vertexShader = `
-  varying float worldHeight;
   void main() {
-    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
-    worldHeight = normalize(worldPosition.xyz - cameraPosition).y;
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
 const fragmentShader = `
-  varying float worldHeight;
+  uniform vec2 resolution;
   void main() {
-    vec3 horizon = vec3(0.91, 0.81, 0.67);
-    vec3 paleSky = vec3(0.63, 0.81, 0.90);
-    vec3 zenith = vec3(0.23, 0.55, 0.79);
-    float horizonBlend = smoothstep(-0.28, 0.25, worldHeight);
-    float zenithBlend = smoothstep(0.18, 0.92, worldHeight);
+    vec3 horizon = vec3(0.78, 0.55, 0.67);
+    vec3 paleSky = vec3(0.98, 0.73, 0.64);
+    vec3 zenith = vec3(0.35, 0.59, 0.75);
+    float screenHeight = gl_FragCoord.y / resolution.y;
+    float horizonBlend = smoothstep(0.2, 0.58, screenHeight);
+    float zenithBlend = smoothstep(0.55, 0.98, screenHeight);
     vec3 color = mix(horizon, paleSky, horizonBlend);
     color = mix(color, zenith, zenithBlend * 0.82);
     gl_FragColor = vec4(color, 1.0);
@@ -30,6 +28,7 @@ export const SkyDome = () => {
       new THREE.ShaderMaterial({
         vertexShader,
         fragmentShader,
+        uniforms: {resolution: {value: new THREE.Vector2(1080, 1920)}},
         side: THREE.BackSide,
         depthWrite: false,
         fog: false,

@@ -28,13 +28,13 @@ const ShotFrame = ({shot, frame}: {shot: Episode['shots'][number]; frame: number
       shadows
       camera={{position: [0, 0, 9.4], fov: 42, near: 0.1, far: 150}}
     >
-      <color attach="background" args={['#80b9db']} />
-      <fog attach="fog" args={['#d9dfd9', 15, 34]} />
-      <ambientLight intensity={0.75} />
-      <hemisphereLight args={['#d7edff', '#77604e', 1.05]} />
+      <color attach="background" args={['#edb9a9']} />
+      <fog attach="fog" args={['#d9b8ad', 13, 33]} />
+      <ambientLight intensity={0.42} />
+      <hemisphereLight args={['#ffd4b2', '#65566d', 1.15]} />
       <directionalLight
-        position={[-6, 8, 7]}
-        intensity={3.1}
+        position={[-7, 4.5, 6]}
+        intensity={2.7}
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
@@ -44,7 +44,7 @@ const ShotFrame = ({shot, frame}: {shot: Episode['shots'][number]; frame: number
         shadow-camera-bottom={-9}
         shadow-bias={-0.0002}
       />
-      <pointLight position={[1, 2, 2]} intensity={shot.location === 'bell_tower_square' ? 0.8 : 0.5} color="#fff0c4" />
+      <pointLight position={[1, 2, 2]} intensity={shot.location === 'bell_tower_square' ? 0.65 : 0.45} color="#ffd1a1" />
       <SkyDome />
       <CameraRig move={shot.camera} angle={shot.camera_angle} focus={shot.camera_focus} frame={frame} />
       {shot.location === 'sky_bridge' ? <SkyBridge frame={frame} /> : <BellTowerSquare frame={frame} />}
@@ -98,7 +98,7 @@ export const EpisodeVideo = ({
 
   return (
     <div style={{width: 1080, height: 1920, backgroundColor: '#a7d5e6'}}>
-      <style>{`@font-face{font-family:"Montserrat ExtraBold";src:url("${staticFile('fonts/Montserrat-ExtraBold.woff2')}") format("woff2");font-style:normal;font-weight:800;font-display:block}`}</style>
+      <style>{`@font-face{font-family:"Nunito Black";src:url("${staticFile('fonts/Nunito-Black.woff2')}") format("woff2");font-style:normal;font-weight:900;font-display:block}`}</style>
       <ShotFrame key={activeShot.id} shot={activeShot} frame={frame - shotStart} />
       <Subtitles words={captionWords} />
     </div>
