@@ -1,6 +1,7 @@
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
+import {PNG} from 'pngjs';
 import {assertEpisode, episodeDurationInFrames} from '../src/episode';
 import type {Episode, WordEvent} from '../src/episode';
 
@@ -41,6 +42,7 @@ const main = async () => {
       propsPath,
       '--gl=swangle',
     ]);
+    warnIfDarkCharacterRegion(await readFile(path.join(outputDir, `keyframe-${index + 1}.png`)), index + 1);
   }
   await run('ffmpeg', [
     '-y',
@@ -62,6 +64,36 @@ const main = async () => {
     '[out]',
     path.join(outputDir, 'contact_sheet.png'),
   ]);
+};
+
+const warnIfDarkCharacterRegion = (buffer: Buffer, keyframe: number) => {
+  const image = PNG.sync.read(buffer);
+  const left = Math.floor(image.width * 0.25);
+  const right = Math.ceil(image.width * 0.75);
+  const top = Math.floor(image.height * 0.25);
+  const bottom = Math.ceil(image.height * 0.75);
+  let luminanceTotal = 0;
+  let samples = 0;
+
+  for (let y = top; y < bottom; y += 1) {
+    for (let x = left; x < right; x += 1) {
+      const offset = (y * image.width + x) * 4;
+      const alpha = image.data[offset + 3] / 255;
+      luminanceTotal +=
+        (0.2126 * image.data[offset] +
+          0.7152 * image.data[offset + 1] +
+          0.0722 * image.data[offset + 2]) *
+        alpha;
+      samples += 1;
+    }
+  }
+
+  const averageLuminance = luminanceTotal / samples;
+  if (averageLuminance < 72) {
+    console.warn(
+      `WARNING: keyframe ${keyframe} central character-region luminance is dark (average ${averageLuminance.toFixed(1)}/255); preview artifact upload will continue.`,
+    );
+  }
 };
 
 const previewWordsAtFrames = (episode: Episode, frames: number[]): WordEvent[] =>

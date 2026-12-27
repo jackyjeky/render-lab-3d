@@ -21,7 +21,7 @@
   },
   "shots": [
     {
-      "id": 1, "duration_frames": 168, "location": "sky_bridge", "camera": "aerial_dive", "camera_angle": "high_aerial", "camera_focus": "plaza",
+      "id": 1, "duration_frames": 168, "location": "sky_bridge", "camera": "aerial_dive", "camera_angle": "high_aerial", "camera_focus": "bridge",
       "cast": [{"character": "vexa", "expression": "determined"}],
       "action": "Vexa crosses a cloud-wrapped sky bridge toward the silent island.",
       "vo": "In this world, I travel from island to island and test each island's law.",
@@ -148,7 +148,7 @@
       "vfx": ["none"]
     },
     {
-      "id": 12, "duration_frames": 174, "location": "sky_bridge", "camera": "push_in", "camera_angle": "dutch_tilt", "camera_focus": "vexa_closeup",
+      "id": 12, "duration_frames": 174, "location": "sky_bridge", "camera": "push_in", "camera_angle": "three_quarter", "camera_focus": "vexa_closeup",
       "cast": [{"character": "vexa", "expression": "shock"}],
       "action": "The Echo Bell Seal on Vexa's hip vibrates and rings by itself.",
       "vo": "Wait. My Echo Bell is ringing by itself. I never touched it.",

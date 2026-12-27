@@ -23,6 +23,7 @@ export const WardenRig = ({expression, frame}: {expression: Expression; frame: n
       position={[0, -2.62 + Math.sin(frame * 0.09) * 0.035, 0]}
       rotation={[0, Math.sin(frame * 0.045) * 0.08, -0.025 + Math.sin(frame * 0.07) * 0.025]}
     >
+      <pointLight position={[0, 2.85, 1.25]} intensity={1.15} color="#ffd8aa" distance={5.5} decay={2} />
       <SoftBox args={[1.08, 1.55, 0.58]} color={cloak} position={[0, 1.27, -0.02]} />
       <SoftBox args={[0.1, 1.26, 0.08]} color="#967042" finish={{roughness: 0.42, metalness: 0.28}} position={[-0.51, 1.23, 0.29]} />
       <SoftBox args={[0.1, 1.26, 0.08]} color="#967042" finish={{roughness: 0.42, metalness: 0.28}} position={[0.51, 1.23, 0.29]} />

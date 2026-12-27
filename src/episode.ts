@@ -10,6 +10,7 @@ export type CameraFocus =
   | 'warden_closeup'
   | 'tower'
   | 'plaza'
+  | 'bridge'
   | 'kael';
 export type VfxId =
   | 'cyan_shockwave'
@@ -104,6 +105,7 @@ const cameraFoci = new Set<CameraFocus>([
   'warden_closeup',
   'tower',
   'plaza',
+  'bridge',
   'kael',
 ]);
 const locations = new Set<LocationId>(['sky_bridge', 'bell_tower_square']);
