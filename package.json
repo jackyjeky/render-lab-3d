@@ -7,6 +7,8 @@
     "typecheck": "tsc --noEmit",
     "verify": "tsx scripts/verify-episode.ts episodes/episode_01.json",
     "assets:wrong-nebula": "node scripts/prepare-wrong-nebula.mjs",
+    "setup:wrong-nebula": "bash scripts/setup-wrong-nebula.sh",
+    "verify:wrong-nebula-mcp": "node scripts/verify-wrong-nebula-mcp.mjs",
     "fetch:assets": "node scripts/fetch-audio-assets.mjs",
     "render:preview": "tsx scripts/render-preview.ts episodes/episode_01.json",
     "render": "remotion render src/index.ts Episode"

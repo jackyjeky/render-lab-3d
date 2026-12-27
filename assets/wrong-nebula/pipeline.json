@@ -16,6 +16,46 @@
     "npc_town.glb",
     "town_corridor.glb"
   ],
+  "verified_sources": {
+    "sculta": {
+      "repository": "https://github.com/wrong-nebula/sculta",
+      "version": "v0.5.1",
+      "license": "GPL-3.0-or-later",
+      "install": "checksummed Linux x86_64 musl release archive"
+    },
+    "hullyeah": {
+      "repository": "https://github.com/wrong-nebula/hullyeah",
+      "version": "v0.4.0",
+      "license": "MIT OR Apache-2.0",
+      "install": "checksummed Linux x86_64 release archive"
+    },
+    "bonedry": {
+      "repository": "https://github.com/wrong-nebula/bonedry",
+      "version": "v0.2.0",
+      "license": "MIT OR Apache-2.0",
+      "install": "checksummed Linux x86_64 release archive"
+    },
+    "jolteon": {
+      "repository": "https://github.com/wrong-nebula/jolteon",
+      "revision": "69f0825a118a519257e09b38261cd80d39f4ec34",
+      "license": "MIT",
+      "install": "pinned Cargo source build"
+    },
+    "rootcause": {
+      "repository": "https://github.com/wrong-nebula/rootcause",
+      "revision": "3c993c50bb1ac86576d937660b1fc7a65131b9a1",
+      "license": "MIT",
+      "optional": true,
+      "install": "pinned Cargo source build"
+    },
+    "clipen": {
+      "repository": "https://github.com/wrong-nebula/clipen",
+      "version": "v0.6.0",
+      "license": "MIT OR Apache-2.0",
+      "optional": true,
+      "install": "checksummed Linux x86_64 musl release archive"
+    }
+  },
   "stages": [
     {
       "order": 1,
@@ -43,5 +83,5 @@
       "outputs": ["normalized GLBs in public/assets"]
     }
   ],
-  "execution_note": "Tool-specific command syntax is intentionally not guessed. Configure the installed tools' documented invocations before executing stages."
+  "execution_note": "Run npm run setup:wrong-nebula to install pinned upstream tools. This setup installs the toolchain only and never fabricates or writes episode GLBs."
 }

@@ -73,13 +73,11 @@ for (const asset of manifest.expected_assets) {
 if (unavailableStages > 0) {
   console.warn(
     `Asset generation skipped: ${unavailableStages} wrong-nebula stage(s) are unavailable. ` +
+    'Run npm run setup:wrong-nebula to install pinned tools. ' +
     'No placeholder models were created; OptionalGltf keeps procedural fallbacks active.',
   );
 } else {
-  console.warn(
-    'All stage tools are present, but documented invocation commands are not configured in the manifest; ' +
-    'no stage was launched.',
-  );
+  console.log('All required stage tools are available. This preflight does not generate or replace assets.');
 }
 
 console.log(
