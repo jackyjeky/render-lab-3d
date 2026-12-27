@@ -2,7 +2,7 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {assertEpisode, episodeDurationInFrames} from '../src/episode';
-import type {Episode} from '../src/episode';
+import type {Episode, WordEvent} from '../src/episode';
 
 const run = (command: string, args: string[]) =>
   new Promise<void>((resolve, reject) => {
@@ -23,9 +23,10 @@ const main = async () => {
   const propsPath = path.resolve(root, 'build', episode.episode_id, 'preview-props.json');
   const outputDir = path.resolve(root, 'build', episode.episode_id, 'preview');
   await mkdir(outputDir, {recursive: true});
-  await writeFile(propsPath, JSON.stringify({episode, words: []}));
 
   const frames = Array.from({length: 6}, (_, index) => Math.floor((frameCount - 1) * index / 5));
+  const words = previewWordsAtFrames(episode, frames);
+  await writeFile(propsPath, JSON.stringify({episode, words}));
   for (const [index, frame] of frames.entries()) {
     await run('npx', [
       'remotion',
@@ -62,6 +63,30 @@ const main = async () => {
     path.join(outputDir, 'contact_sheet.png'),
   ]);
 };
+
+const previewWordsAtFrames = (episode: Episode, frames: number[]): WordEvent[] =>
+  frames.map((frame) => {
+    let shotStart = 0;
+    const shot = episode.shots.find((candidate) => {
+      const containsFrame = frame < shotStart + candidate.duration_frames;
+      if (!containsFrame) shotStart += candidate.duration_frames;
+      return containsFrame;
+    });
+    if (!shot) throw new Error(`Preview frame ${frame} is outside the episode`);
+    const tokens = shot.vo.match(/\S+/g) ?? [];
+    if (tokens.length === 0) throw new Error(`Shot ${shot.id} has no narration for a preview subtitle`);
+    const shotFrame = frame - shotStart;
+    const tokenIndex = Math.min(
+      tokens.length - 1,
+      Math.floor((shotFrame / shot.duration_frames) * tokens.length),
+    );
+    const start = frame / episode.format.fps;
+    return {
+      word: tokens[tokenIndex].replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’-]+$/gu, ''),
+      start,
+      end: start + 0.5,
+    };
+  });
 
 main().catch((error: unknown) => {
   console.error(`Preview rendering failed: ${error instanceof Error ? error.message : String(error)}`);

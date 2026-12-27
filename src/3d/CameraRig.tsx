@@ -31,21 +31,24 @@ export const CameraRig = ({
   let roll = 0;
 
   if (angle === 'low_angle') {
-    azimuth = 0.24;
+    azimuth = 0.34;
     elevation = -0.2;
   } else if (angle === 'high_aerial') {
-    azimuth = 0.32;
+    azimuth = 0.42;
     elevation = 0.48;
     distance = 10.2;
   } else if (angle === 'over_shoulder') {
-    azimuth = -0.25;
+    azimuth = -0.42;
     elevation = 0.06;
   } else if (angle === 'dutch_tilt') {
-    azimuth = 0.36;
+    azimuth = 0.48;
     elevation = 0.12;
-    roll = -0.085;
+    roll = -0.11;
+  } else if (angle === 'three_quarter') {
+    azimuth = 0.5;
   }
 
+  if (focus === 'tower') distance += 2.1;
   if (move === 'aerial_dive') {
     distance -= 1.7 * progress;
     elevation += angle === 'high_aerial' ? -0.15 * progress : 0.1 * (1 - progress);
