@@ -1,0 +1,84 @@
+{
+  "id": "ep001",
+  "seed": "ledger-001",
+  "fps": 30,
+  "captionCase": "upper",
+  "audio": null,
+  "shots": [
+    {
+      "id": "s01", "from": 0, "to": 72, "set": "town", "preset": "sunset", "type": "aerial", "focus": "vexa", "action": "travel",
+      "actors": [{"who": "vexa", "pos": [0, 0, -20], "yaw": 0.1, "action": "walk", "face": "determined"}],
+      "vo": "In this world, I travel from island to island and test each island's law."
+    },
+    {
+      "id": "s02", "from": 72, "to": 132, "set": "town", "preset": "sunset", "type": "wide", "focus": "vexa", "action": "approach",
+      "actors": [
+        {"who": "vexa", "pos": [-1, 0, 1.1], "yaw": 0.08, "action": "walk", "face": "smirk"},
+        {"who": "npc", "pos": [1, 0, -0.5], "yaw": -0.1, "action": "tiptoe", "face": "blink"}
+      ],
+      "vo": "Speak above a whisper and the Bell-Ringer steals your voice until dawn."
+    },
+    {
+      "id": "s03", "from": 132, "to": 172, "set": "town", "preset": "sunset", "type": "whip", "focus": "npc", "action": "knead",
+      "actors": [{"who": "npc", "pos": [0.8, 0, -0.6], "yaw": 0.15, "action": "idle", "face": "neutral"}],
+      "vo": "The baker kneads in padded gloves."
+    },
+    {
+      "id": "s04", "from": 172, "to": 214, "set": "town", "preset": "sunset", "type": "medium", "focus": "npc", "action": "hammer",
+      "actors": [{"who": "npc", "pos": [-0.4, 0, -0.8], "yaw": -0.12, "action": "react", "face": "determined"}],
+      "vo": "The blacksmith wraps every hammer in a pillow."
+    },
+    {
+      "id": "s05", "from": 214, "to": 254, "set": "town", "preset": "day", "type": "medium", "focus": "kael", "action": "sweep",
+      "actors": [{"who": "kael", "pos": [0.35, 0, -0.65], "yaw": 0.18, "action": "sweep", "face": "smirk"}],
+      "vo": "Old Man Kael sweeps without leaving a footprint."
+    },
+    {
+      "id": "s06", "from": 254, "to": 314, "set": "town", "preset": "sunset", "type": "whip", "focus": "vexa", "action": "impact",
+      "actors": [
+        {"who": "vexa", "pos": [-1, 0, 0.7], "yaw": 0.1, "action": "clap", "face": "shock"},
+        {"who": "npc", "pos": [1, 0, -0.6], "yaw": -0.1, "action": "react", "face": "shock"}
+      ],
+      "vo": "I clapped once. My voice vanished, and the whole town froze."
+    },
+    {
+      "id": "s07", "from": 314, "to": 364, "set": "town", "preset": "night", "type": "wide", "focus": "warden", "action": "descend",
+      "actors": [{"who": "warden", "pos": [0.7, 0, -1.2], "yaw": -0.16, "action": "react", "face": "angry", "scale": 1.08}],
+      "vo": "The tower cracked; the masked Bell-Ringer dropped into the square."
+    },
+    {
+      "id": "s08", "from": 364, "to": 414, "set": "town", "preset": "night", "type": "ots", "focus": "warden", "action": "confront",
+      "actors": [
+        {"who": "vexa", "pos": [-0.75, 0, -1.2], "yaw": 0.2, "action": "idle", "face": "shock"},
+        {"who": "warden", "pos": [0.8, 0, 1.1], "yaw": 3.04, "action": "walk", "face": "angry", "scale": 1.08}
+      ],
+      "vo": "Each chime pinned me down. He tracks sound, not sight."
+    },
+    {
+      "id": "s09", "from": 414, "to": 479, "set": "town", "preset": "night", "type": "whip", "focus": "vexa", "action": "shatter",
+      "actors": [
+        {"who": "vexa", "pos": [-0.65, 0, 0.5], "yaw": 0.12, "action": "run", "face": "angry"},
+        {"who": "warden", "pos": [0.8, 0, -1.2], "yaw": -0.1, "action": "run", "face": "angry", "scale": 1.08}
+      ],
+      "vo": "He outran my footsteps, so I shattered every glass window in the square."
+    },
+    {
+      "id": "s10", "from": 479, "to": 529, "set": "town", "preset": "night", "type": "punch", "focus": "warden", "action": "impact",
+      "actors": [
+        {"who": "vexa", "pos": [-0.6, 0, 0.25], "yaw": 0.2, "action": "attack", "face": "determined"},
+        {"who": "warden", "pos": [0.55, 0, -0.4], "yaw": -0.1, "action": "react", "face": "shock", "scale": 1.08}
+      ],
+      "vo": "The island screamed. One strike cracked his bronze bell mask."
+    },
+    {
+      "id": "s11", "from": 529, "to": 584, "set": "town", "preset": "sunset", "type": "wide", "focus": "vexa", "action": "leave",
+      "actors": [{"who": "vexa", "pos": [0.1, 0, 1.2], "yaw": -0.15, "action": "walk", "face": "smirk"}],
+      "vo": "Echo Bell Seal secured. Law broken. On to the next island."
+    },
+    {
+      "id": "s12", "from": 584, "to": 644, "set": "town", "preset": "night", "type": "close", "focus": "vexa", "action": "surprise",
+      "actors": [{"who": "vexa", "pos": [0, 0, 0.2], "yaw": 0.05, "action": "idle", "face": "shock"}],
+      "vo": "Wait. My Echo Bell is ringing by itself. I never touched it."
+    }
+  ]
+}

@@ -5,27 +5,24 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "verify": "tsx scripts/verify-episode.ts episodes/episode_01.json",
-    "assets:inspect": "node scripts/inspect-assets.mjs",
-    "assets:fetch": "node scripts/fetch-cc0-assets.mjs",
-    "assets:wrong-nebula": "node scripts/prepare-wrong-nebula.mjs",
-    "setup:wrong-nebula": "bash scripts/setup-wrong-nebula.sh",
-    "verify:wrong-nebula-mcp": "node scripts/verify-wrong-nebula-mcp.mjs",
-    "fetch:assets": "node scripts/fetch-audio-assets.mjs",
-    "render:preview": "tsx scripts/render-preview.ts episodes/episode_01.json",
-    "render": "remotion render src/index.ts Episode"
+    "render:preview": "node render.mjs --episode episodes/ep001.json --sheet",
+    "render": "node render.mjs --episode episodes/ep001.json",
+    "render:v4": "node render.mjs"
   },
   "dependencies": {
     "@fontsource/nunito": "^6.0.1",
+    "@fontsource/poppins": "^5.2.6",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.3.0",
     "@remotion/cli": "^4.0.0",
     "@remotion/three": "^4.0.0",
+    "ffmpeg-static": "^5.2.0",
+    "playwright": "^1.63.0",
     "pngjs": "^7.0.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "remotion": "^4.0.0",
-    "three": "^0.179.1"
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
@@ -35,5 +32,8 @@
     "@types/three": "^0.179.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3"
+  },
+  "allowScripts": {
+    "ffmpeg-static@5.2.0": true
   }
 }

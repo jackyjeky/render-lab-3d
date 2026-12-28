@@ -1,0 +1,279 @@
+import http from 'node:http';
+import path from 'node:path';
+import {mkdir, readFile, rename, rm, writeFile} from 'node:fs/promises';
+import {spawn, spawnSync} from 'node:child_process';
+import {once} from 'node:events';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+import ffmpegStatic from 'ffmpeg-static';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(ROOT, 'out');
+const FPS = 30;
+const WIDTH = 1080;
+const HEIGHT = 1920;
+const ALLOWED_TYPES = new Set(['aerial', 'wide', 'medium', 'ots', 'close', 'punch', 'whip']);
+const PRESETS = new Set(['day', 'sunset', 'night']);
+const ACTORS = new Set(['vexa', 'warden', 'kael', 'npc']);
+const ACTIONS = new Set(['idle', 'walk', 'run', 'react', 'attack', 'sweep', 'tiptoe', 'clap']);
+const FACES = new Set(['neutral', 'smirk', 'angry', 'shock', 'closed', 'happy', 'determined', 'blink']);
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.woff2': 'font/woff2',
+};
+const FFMPEG = process.env.FFMPEG_PATH || ffmpegStatic || 'ffmpeg';
+
+const argument = (name, fallback = null) => {
+  const index = process.argv.indexOf(name);
+  if (index < 0) return fallback;
+  const value = process.argv[index + 1];
+  if (!value || value.startsWith('--')) throw new Error(`${name} requires a value`);
+  return value;
+};
+
+const validateEpisode = (episode) => {
+  if (!episode || typeof episode !== 'object' || Array.isArray(episode)) throw new Error('Episode must be a JSON object');
+  if (typeof episode.id !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/i.test(episode.id)) throw new Error('Episode id is invalid');
+  if (typeof episode.seed !== 'string' || episode.seed.length === 0) throw new Error('Episode seed is required');
+  if (episode.fps !== FPS) throw new Error(`Episode fps must be ${FPS}`);
+  if (!['upper', 'asis'].includes(episode.captionCase)) throw new Error('captionCase must be upper or asis');
+  if (episode.audio !== null && typeof episode.audio !== 'string') throw new Error('audio must be null or a relative file path');
+  if (!Array.isArray(episode.shots) || episode.shots.length === 0) throw new Error('Episode must contain at least one shot');
+  let nextFrame = 0;
+  const ids = new Set();
+  for (const shot of episode.shots) {
+    if (typeof shot.id !== 'string' || ids.has(shot.id)) throw new Error(`Shot id is missing or duplicated: ${shot.id}`);
+    ids.add(shot.id);
+    if (shot.from !== nextFrame || !Number.isInteger(shot.to) || shot.to <= shot.from) {
+      throw new Error(`Shots must be contiguous, non-overlapping frame ranges; invalid shot ${shot.id}`);
+    }
+    if (shot.set !== 'town') throw new Error(`Unsupported set on shot ${shot.id}: ${shot.set}`);
+    if (!PRESETS.has(shot.preset)) throw new Error(`Unsupported lighting preset on shot ${shot.id}: ${shot.preset}`);
+    if (!ALLOWED_TYPES.has(shot.type)) throw new Error(`Unsupported camera type on shot ${shot.id}: ${shot.type}`);
+    if (!Array.isArray(shot.actors)) throw new Error(`Shot ${shot.id} actors must be an array`);
+    const narrationWords = shot.vo?.match(/\S+/g) ?? [];
+    if (narrationWords.length === 0 || Math.floor((shot.to - shot.from) / narrationWords.length) < 5) {
+      throw new Error(`Shot ${shot.id} does not leave five frames per narration word`);
+    }
+    for (const actor of shot.actors) {
+      if (!ACTORS.has(actor.who)) throw new Error(`Unsupported actor ${actor.who} in shot ${shot.id}`);
+      if (!Array.isArray(actor.pos) || actor.pos.length !== 3 || !actor.pos.every(Number.isFinite)) {
+        throw new Error(`Actor position is invalid in shot ${shot.id}`);
+      }
+      if (!Number.isFinite(actor.yaw) || !ACTIONS.has(actor.action) || !FACES.has(actor.face)) {
+        throw new Error(`Actor pose is invalid in shot ${shot.id}`);
+      }
+    }
+    if (shot.focus && !ACTORS.has(shot.focus)) throw new Error(`Unknown focus actor on shot ${shot.id}`);
+    if (typeof shot.vo !== 'string') throw new Error(`Shot ${shot.id} must include narration`);
+    nextFrame = shot.to;
+  }
+  if (episode.audio) {
+    const audio = path.resolve(ROOT, episode.audio);
+    if (!audio.startsWith(`${ROOT}${path.sep}`)) throw new Error('Audio path must stay inside the repository');
+    return readFile(audio).then(() => nextFrame);
+  }
+  return Promise.resolve(nextFrame);
+};
+
+const validateEnginePatterns = async () => {
+  const modules = ['textures.js', 'kit.js', 'characters.js', 'world.js', 'camera.js', 'post.js', 'captions.js', 'main.js'];
+  const forbidden = [
+    [/\bMath\.random\s*\(/, 'Math.random'],
+    [/\bDate\.now\s*\(/, 'Date.now'],
+    [/\bperformance\.now\s*\(/, 'performance.now'],
+    [/\bTHREE\.Clock\b/, 'THREE.Clock'],
+    [/\b(?:THREE\.)?BoxGeometry\b/, 'sharp BoxGeometry'],
+  ];
+  for (const module of modules) {
+    const source = await readFile(path.join(ROOT, 'src', module), 'utf8');
+    for (const [pattern, name] of forbidden) {
+      if (pattern.test(source)) throw new Error(`V4 anti-pattern ${name} found in src/${module}`);
+    }
+  }
+};
+
+const safePath = (requestUrl) => {
+  const pathname = decodeURIComponent(new URL(requestUrl, 'http://localhost').pathname);
+  const file = path.resolve(ROOT, `.${pathname}`);
+  if (file !== ROOT && !file.startsWith(`${ROOT}${path.sep}`)) return null;
+  return file;
+};
+
+const serve = () => {
+  const server = http.createServer(async (request, response) => {
+    const file = safePath(request.url ?? '/');
+    if (!file) {
+      response.writeHead(403).end();
+      return;
+    }
+    try {
+      const content = await readFile(file);
+      response.writeHead(200, {
+        'content-type': TYPES[path.extname(file)] || 'application/octet-stream',
+        'cache-control': 'no-store',
+      });
+      response.end(content);
+    } catch (error) {
+      if (error.code !== 'ENOENT') console.error(`Static server read failed: ${error.message}`);
+      response.writeHead(error.code === 'ENOENT' ? 404 : 500).end();
+    }
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => resolve(server));
+  });
+};
+
+const captureFrame = async (page, frame) => {
+  const dataUrl = await page.evaluate((number) => window.renderFrame(number), frame);
+  const comma = dataUrl.indexOf(',');
+  if (comma < 0) throw new Error(`Frame ${frame} returned invalid image data`);
+  return Buffer.from(dataUrl.slice(comma + 1), 'base64');
+};
+
+const writeContactSheet = (files, outputPath) => {
+  if (files.length !== 6) throw new Error('A contact sheet requires exactly six frame images');
+  const scaled = files.map((_, index) =>
+    `[${index}:v]scale=540:960,pad=556:976:8:8:color=0x140a16[v${index}]`,
+  ).join(';');
+  const layout = '0_0|556_0|1112_0|0_976|556_976|1112_976';
+  const result = spawnSync(FFMPEG, [
+    '-hide_banner', '-loglevel', 'error', '-y',
+    ...files.flatMap((file) => ['-i', file]),
+    '-filter_complex', `${scaled};${files.map((_, index) => `[v${index}]`).join('')}xstack=inputs=6:layout=${layout}`,
+    '-frames:v', '1', '-q:v', '2', outputPath,
+  ], {stdio: 'inherit'});
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`FFmpeg failed to create the contact sheet (${result.status})`);
+};
+
+const encodeFrames = async (page, frames, outputPath, onFrame = () => {}) => {
+  const tempPath = `${outputPath}.tmp.mp4`;
+  const child = spawn(FFMPEG, [
+    '-hide_banner', '-loglevel', 'error', '-y',
+    '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', 'pipe:0',
+    '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '17',
+    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+    '-movflags', '+faststart', tempPath,
+  ], {stdio: ['pipe', 'inherit', 'inherit']});
+  child.stdin.on('error', (error) => {
+    if (error.code !== 'EPIPE') console.error(`FFmpeg input error: ${error.message}`);
+  });
+  let childError;
+  child.once('error', (error) => { childError = error; });
+  for (const frame of frames) {
+    const jpg = await captureFrame(page, frame);
+    await onFrame(frame, jpg);
+    if (!child.stdin.write(jpg)) await once(child.stdin, 'drain');
+  }
+  child.stdin.end();
+  const [code] = await once(child, 'close');
+  if (childError) throw childError;
+  if (code !== 0) {
+    await rm(tempPath, {force: true});
+    throw new Error(`FFmpeg video encode failed with code ${code}`);
+  }
+  await rename(tempPath, outputPath);
+};
+
+const main = async () => {
+  const episodePath = argument('--episode');
+  if (!episodePath)   throw new Error('Usage: node render.mjs --episode episodes/ep001.json [--frames 0,15,... | --sheet | --shard 0/8]');
+  const resolvedEpisode = path.resolve(ROOT, episodePath);
+  if (!resolvedEpisode.startsWith(`${path.join(ROOT, 'episodes')}${path.sep}`)) throw new Error('Episode must be inside episodes/');
+  const episode = JSON.parse(await readFile(resolvedEpisode, 'utf8'));
+  await validateEnginePatterns();
+  const totalFrames = await validateEpisode(episode);
+  const requestedFrames = argument('--frames');
+  const shardArg = argument('--shard');
+  const sheetOnly = process.argv.includes('--sheet');
+  if ([Boolean(requestedFrames), Boolean(shardArg), sheetOnly].filter(Boolean).length > 1) {
+    throw new Error('--frames, --sheet, and --shard cannot be combined');
+  }
+  await mkdir(path.join(OUT, 'frames'), {recursive: true});
+  const server = await serve();
+  let browser;
+  try {
+    browser = await chromium.launch({
+      executablePath: process.env.CHROME_PATH || undefined,
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    });
+    const page = await browser.newPage({viewport: {width: 360, height: 640}});
+    const pageErrors = [];
+    const consoleErrors = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error' && !message.text().includes('GPU stall')) consoleErrors.push(message.text());
+    });
+    await page.goto(`http://127.0.0.1:${server.address().port}/src/index.html`);
+    await page.evaluate((data) => window.loadEpisode(data), episode);
+    await page.waitForFunction(() => window.ready === true, null, {timeout: 300000});
+
+    if (requestedFrames || sheetOnly) {
+      const frames = requestedFrames
+        ? requestedFrames.split(',').map((value) => Number(value))
+        : Array.from({length: 6}, (_, index) => Math.round(((totalFrames - 1) * index) / 5));
+      if (frames.length !== 6 || frames.some((frame) => !Number.isInteger(frame) || frame < 0 || frame >= totalFrames)) {
+        throw new Error('--frames must provide exactly six valid frame numbers for a six-panel sheet');
+      }
+      const files = [];
+      for (const frame of frames) {
+        const outputPath = path.join(OUT, 'frames', `${episode.id}-f${String(frame).padStart(4, '0')}.jpg`);
+        await writeFile(outputPath, await captureFrame(page, frame));
+        files.push(outputPath);
+        console.log(`Rendered frame ${frame}/${totalFrames - 1}`);
+      }
+      writeContactSheet(files, path.join(OUT, 'contact_sheet.jpg'));
+      console.log('Created out/contact_sheet.jpg');
+    } else {
+      let start = 0;
+      let end = totalFrames;
+      if (shardArg) {
+        const match = /^(\d+)\/(\d+)$/.exec(shardArg);
+        if (!match) throw new Error('--shard must use index/count format, for example 0/8');
+        const index = Number(match[1]);
+        const count = Number(match[2]);
+        if (count < 1 || index >= count) throw new Error('Shard index must be smaller than its positive shard count');
+        start = Math.floor((totalFrames * index) / count);
+        end = Math.floor((totalFrames * (index + 1)) / count);
+      }
+      const frames = Array.from({length: end - start}, (_, index) => start + index);
+      if (frames.length === 0) throw new Error('Selected shard contains no frames');
+      const outputPath = path.join(OUT, shardArg ? `part-${String(shardArg.split('/')[0]).padStart(2, '0')}.mp4` : `${episode.id}.mp4`);
+
+      const sheetFrames = Array.from({length: 6}, (_, index) => Math.round(((totalFrames - 1) * index) / 5));
+      const sheetPaths = new Map(sheetFrames.map((frame, index) => [
+        frame,
+        path.join(OUT, 'frames', `${episode.id}-sheet-${index}.jpg`),
+      ]));
+      if (shardArg && sheetFrames.some((frame) => frame < start || frame >= end)) {
+        console.warn('This shard does not contain every contact-sheet sample; skip sheet assembly for this shard.');
+      }
+      const saveSamples = !shardArg || sheetFrames.every((frame) => frame >= start && frame < end);
+      await encodeFrames(page, frames, outputPath, async (frame, jpg) => {
+        if (saveSamples && sheetPaths.has(frame)) await writeFile(sheetPaths.get(frame), jpg);
+      });
+      if (saveSamples) {
+        const sampleFiles = sheetFrames.map((frame) => sheetPaths.get(frame));
+        writeContactSheet(sampleFiles, path.join(OUT, 'contact_sheet.jpg'));
+      }
+      console.log(`Rendered ${frames.length} frames to ${outputPath}`);
+    }
+    if (pageErrors.length || consoleErrors.length) {
+      throw new Error([...pageErrors, ...consoleErrors].join('\n'));
+    }
+  } finally {
+    await browser?.close();
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
+};
+
+main().catch((error) => {
+  console.error(`Render failed: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+  process.exitCode = 1;
+});

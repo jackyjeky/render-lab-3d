@@ -30,22 +30,19 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm ci
 
-      - name: Ensure headless Chromium
-        run: npx remotion browser ensure
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Type-check
         run: npx tsc --noEmit
 
-      - name: Verify Episode 1 and required assets
-        run: npx tsx scripts/verify-episode.ts episodes/episode_01.json
-
       - name: Render six key frames and contact sheet
-        run: npx tsx scripts/render-preview.ts episodes/episode_01.json
+        run: node render.mjs --episode episodes/ep001.json --sheet
 
       - name: Upload preview artifact
         uses: actions/upload-artifact@v4
         with:
           name: preview-ep01
-          path: build/ep01_isle_of_silence/preview/contact_sheet.png
+          path: out/contact_sheet.jpg
           retention-days: 14
           if-no-files-found: error
