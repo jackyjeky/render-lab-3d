@@ -37,7 +37,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Render six key frames and contact sheet
-        run: node render.mjs --episode episodes/ep001.json --sheet
+        run: node render.mjs --episode episodes/ep001.json --frames 75,175,325,2225,2425,2710
 
       - name: Upload preview artifact
         uses: actions/upload-artifact@v4

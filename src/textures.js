@@ -286,14 +286,15 @@ export function skin() {
   return tex(c);
 }
 
-export function hair(seed) {
+export function hair(seed, palette = ['#2c1248', '#57288a', '#43206e', '#1d0b33']) {
   const r = rng(seed), S = 512;
   const [c, g] = canvas(S);
   const gr = g.createLinearGradient(0, 0, 0, S);
-  gr.addColorStop(0, '#2c1248'); gr.addColorStop(0.35, '#57288a'); gr.addColorStop(0.5, '#43206e'); gr.addColorStop(1, '#1d0b33');
+  gr.addColorStop(0, palette[0]); gr.addColorStop(0.35, palette[1]); gr.addColorStop(0.5, palette[2]); gr.addColorStop(1, palette[3]);
   g.fillStyle = gr; g.fillRect(0, 0, S, S);
   for (let i = 0; i < 420; i++) {
-    g.strokeStyle = r() > 0.55 ? `rgba(190,140,255,${0.12 + r() * 0.3})` : `rgba(10,2,22,${0.2 + r() * 0.35})`;
+    const highlight = palette[4] ?? '#BE8CFF';
+    g.strokeStyle = r() > 0.55 ? `${highlight}${Math.round((0.12 + r() * 0.3) * 255).toString(16).padStart(2, '0')}` : `rgba(10,2,22,${0.2 + r() * 0.35})`;
     g.lineWidth = 1 + r() * 3;
     const x = r() * S;
     g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + (r() - 0.5) * 30, S / 2, x + (r() - 0.5) * 20, S); g.stroke();
@@ -302,7 +303,7 @@ export function hair(seed) {
 }
 
 // Wajah anime (transparan, ditempel di depan kepala) + emissive untuk iris
-export function face(expression = 'neutral') {
+export function face(expression = 'neutral', iris = ['#24063f', '#7a2bd8', '#ffb347']) {
   const S = 1024;
   const [c, g] = canvas(S), [e, eg] = canvas(S);
   eg.fillStyle = '#000'; eg.fillRect(0, 0, S, S);
@@ -316,12 +317,12 @@ export function face(expression = 'neutral') {
       g.bezierCurveTo(-80, 108, -130, 50, -140, -30);
       g.closePath();
     };
-    shape(); g.fillStyle = '#fff6f0'; g.fill();
+    shape(); g.fillStyle = '#FFF8F4'; g.fill();
     g.save(); g.clip();
-    g.fillStyle = 'rgba(120,70,120,0.35)'; g.fillRect(-160, -130, 320, 75);
+    g.fillStyle = 'rgba(90,60,100,0.30)'; g.fillRect(-160, -130, 320, 75);
     if (expression !== 'closed' && expression !== 'blink') {
       const ir = g.createLinearGradient(0, -90, 0, 110);
-      ir.addColorStop(0, '#24063f'); ir.addColorStop(0.45, '#7a2bd8'); ir.addColorStop(1, '#ffb347');
+      ir.addColorStop(0, iris[0]); ir.addColorStop(0.45, iris[1]); ir.addColorStop(1, iris[2]);
       g.fillStyle = ir; g.beginPath(); g.ellipse(0, 10, 80, 105, 0, 0, 7); g.fill();
       g.lineWidth = 10; g.strokeStyle = '#1b0430'; g.stroke();
       g.fillStyle = '#12021f'; g.beginPath(); g.ellipse(0, 6, 33, 55, 0, 0, 7); g.fill();
@@ -332,6 +333,7 @@ export function face(expression = 'neutral') {
       g.fillStyle = '#fff';
       g.beginPath(); g.ellipse(-30 * m, -30, 25, 32, -0.4, 0, 7); g.fill();
       g.beginPath(); g.arc(34 * m, 52, 12, 0, 7); g.fill();
+      g.beginPath(); g.arc(-76 * m, 16, 7, 0, 7); g.fill();
     }
     g.restore();
     // bulu mata
@@ -346,6 +348,10 @@ export function face(expression = 'neutral') {
       g.lineTo(188, -96); g.lineTo(150, -40);
       g.bezierCurveTo(80, -100, -70, -98, -152, -22);
       g.fill();
+      g.lineWidth = 15;
+      g.beginPath(); g.moveTo(-112, -78); g.quadraticCurveTo(-74, -144, -28, -136); g.stroke();
+      g.beginPath(); g.moveTo(8, -136); g.quadraticCurveTo(70, -151, 118, -102); g.stroke();
+      g.beginPath(); g.moveTo(112, -75); g.quadraticCurveTo(148, -104, 174, -119); g.stroke();
     }
     g.strokeStyle = '#5a2a35'; g.lineWidth = 8;
     g.beginPath(); g.moveTo(-60, 112); g.quadraticCurveTo(20, 130, 90, 96); g.stroke();

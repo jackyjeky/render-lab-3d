@@ -9,6 +9,7 @@ credentials.json
 service-account*.json
 node_modules/
 build/
+out/
 .venv/
 __pycache__/
 *.pyc

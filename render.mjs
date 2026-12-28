@@ -14,8 +14,12 @@ const WIDTH = 1080;
 const HEIGHT = 1920;
 const ALLOWED_TYPES = new Set(['aerial', 'wide', 'medium', 'ots', 'close', 'punch', 'whip']);
 const PRESETS = new Set(['day', 'sunset', 'night']);
-const ACTORS = new Set(['vexa', 'warden', 'kael', 'npc']);
-const ACTIONS = new Set(['idle', 'walk', 'run', 'react', 'attack', 'sweep', 'tiptoe', 'clap']);
+const ACTORS = new Set(['vexa', 'warden', 'kael', 'baker', 'merchant', 'villager', 'npc']);
+const ACTIONS = new Set([
+  'idle', 'walk', 'run', 'react', 'attack', 'sweep', 'tiptoe', 'clap',
+  'windup', 'strike', 'dash', 'guard', 'dodge', 'recoil', 'slam',
+]);
+const LOCATIONS = new Set(['town_street', 'market_plaza', 'bell_courtyard']);
 const FACES = new Set(['neutral', 'smirk', 'angry', 'shock', 'closed', 'happy', 'determined', 'blink']);
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -41,18 +45,26 @@ const validateEpisode = (episode) => {
   if (episode.fps !== FPS) throw new Error(`Episode fps must be ${FPS}`);
   if (!['upper', 'asis'].includes(episode.captionCase)) throw new Error('captionCase must be upper or asis');
   if (episode.audio !== null && typeof episode.audio !== 'string') throw new Error('audio must be null or a relative file path');
-  if (!Array.isArray(episode.shots) || episode.shots.length === 0) throw new Error('Episode must contain at least one shot');
+  if (!Array.isArray(episode.shots) || episode.shots.length < 55 || episode.shots.length > 65) {
+    throw new Error('Episode must contain 55 to 65 shots');
+  }
   let nextFrame = 0;
   const ids = new Set();
+  let previousType = null;
   for (const shot of episode.shots) {
     if (typeof shot.id !== 'string' || ids.has(shot.id)) throw new Error(`Shot id is missing or duplicated: ${shot.id}`);
     ids.add(shot.id);
-    if (shot.from !== nextFrame || !Number.isInteger(shot.to) || shot.to <= shot.from) {
+    if (shot.from !== nextFrame || !Number.isInteger(shot.to) || shot.to - shot.from < 26 || shot.to - shot.from > 65) {
       throw new Error(`Shots must be contiguous, non-overlapping frame ranges; invalid shot ${shot.id}`);
     }
-    if (shot.set !== 'town') throw new Error(`Unsupported set on shot ${shot.id}: ${shot.set}`);
+    if (!LOCATIONS.has(shot.set)) throw new Error(`Unsupported set on shot ${shot.id}: ${shot.set}`);
     if (!PRESETS.has(shot.preset)) throw new Error(`Unsupported lighting preset on shot ${shot.id}: ${shot.preset}`);
     if (!ALLOWED_TYPES.has(shot.type)) throw new Error(`Unsupported camera type on shot ${shot.id}: ${shot.type}`);
+    if (shot.type === previousType) throw new Error(`Shot ${shot.id} repeats the previous camera type`);
+    previousType = shot.type;
+    if (shot.impactFlash !== undefined && typeof shot.impactFlash !== 'boolean') {
+      throw new Error(`Shot ${shot.id} impactFlash must be a boolean`);
+    }
     if (!Array.isArray(shot.actors)) throw new Error(`Shot ${shot.id} actors must be an array`);
     const narrationWords = shot.vo?.match(/\S+/g) ?? [];
     if (narrationWords.length === 0 || Math.floor((shot.to - shot.from) / narrationWords.length) < 5) {
@@ -66,15 +78,35 @@ const validateEpisode = (episode) => {
       if (!Number.isFinite(actor.yaw) || !ACTIONS.has(actor.action) || !FACES.has(actor.face)) {
         throw new Error(`Actor pose is invalid in shot ${shot.id}`);
       }
+      if (actor.scale !== undefined) {
+        const [min, max] = actor.who === 'warden' ? [1.15, 1.3] : [0.9, 1.05];
+        if (!Number.isFinite(actor.scale) || actor.scale < min || actor.scale > max) {
+          throw new Error(`Actor ${actor.who} scale in shot ${shot.id} must be between ${min} and ${max}`);
+        }
+      }
     }
     if (shot.focus && !ACTORS.has(shot.focus)) throw new Error(`Unknown focus actor on shot ${shot.id}`);
     if (typeof shot.vo !== 'string') throw new Error(`Shot ${shot.id} must include narration`);
     nextFrame = shot.to;
   }
+  if (nextFrame < 2850 || nextFrame > 3150) throw new Error('Episode duration must be 2850 to 3150 frames');
+  if (episode.words !== undefined) {
+    if (!Array.isArray(episode.words)) throw new Error('words must be an array when supplied');
+    let previousEnd = 0;
+    for (const [index, word] of episode.words.entries()) {
+      if (
+        !word || typeof word.text !== 'string' || word.text !== word.text.toUpperCase() ||
+        !Number.isFinite(word.start) || !Number.isFinite(word.end) ||
+        word.start < previousEnd || word.end - word.start < 5 || word.end > nextFrame
+      ) {
+        throw new Error(`Word event ${index} must be uppercase, ordered, and last at least five frames`);
+      }
+      previousEnd = word.end;
+    }
+  }
   if (episode.audio) {
     const audio = path.resolve(ROOT, episode.audio);
     if (!audio.startsWith(`${ROOT}${path.sep}`)) throw new Error('Audio path must stay inside the repository');
-    return readFile(audio).then(() => nextFrame);
   }
   return Promise.resolve(nextFrame);
 };
@@ -151,7 +183,7 @@ const writeContactSheet = (files, outputPath) => {
   if (result.status !== 0) throw new Error(`FFmpeg failed to create the contact sheet (${result.status})`);
 };
 
-const encodeFrames = async (page, frames, outputPath, onFrame = () => {}) => {
+const encodeFrames = async (page, frames, outputPath, onFrame = () => {}, audioPath = null) => {
   const tempPath = `${outputPath}.tmp.mp4`;
   const child = spawn(FFMPEG, [
     '-hide_banner', '-loglevel', 'error', '-y',
@@ -178,7 +210,23 @@ const encodeFrames = async (page, frames, outputPath, onFrame = () => {}) => {
     await rm(tempPath, {force: true});
     throw new Error(`FFmpeg video encode failed with code ${code}`);
   }
-  await rename(tempPath, outputPath);
+  if (audioPath) {
+    const resolvedAudio = path.resolve(ROOT, audioPath);
+    if (!resolvedAudio.startsWith(`${ROOT}${path.sep}`)) throw new Error('Audio path must stay inside the repository');
+    await readFile(resolvedAudio);
+    const muxedPath = `${outputPath}.mux.tmp.mp4`;
+    const mux = spawnSync(FFMPEG, [
+      '-hide_banner', '-loglevel', 'error', '-y',
+      '-i', tempPath, '-i', resolvedAudio,
+      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', muxedPath,
+    ], {stdio: 'inherit'});
+    if (mux.error) throw mux.error;
+    if (mux.status !== 0) throw new Error(`FFmpeg audio mux failed with code ${mux.status}`);
+    await rm(tempPath, {force: true});
+    await rename(muxedPath, outputPath);
+  } else {
+    await rename(tempPath, outputPath);
+  }
 };
 
 const main = async () => {
@@ -192,8 +240,12 @@ const main = async () => {
   const requestedFrames = argument('--frames');
   const shardArg = argument('--shard');
   const sheetOnly = process.argv.includes('--sheet');
-  if ([Boolean(requestedFrames), Boolean(shardArg), sheetOnly].filter(Boolean).length > 1) {
-    throw new Error('--frames, --sheet, and --shard cannot be combined');
+  const verifyDeterminism = process.argv.includes('--verify-determinism');
+  if ([Boolean(requestedFrames), Boolean(shardArg), sheetOnly, verifyDeterminism].filter(Boolean).length > 1) {
+    throw new Error('--frames, --sheet, --shard, and --verify-determinism cannot be combined');
+  }
+  if (episode.audio && !requestedFrames && !sheetOnly && !shardArg && !verifyDeterminism) {
+    await readFile(path.resolve(ROOT, episode.audio));
   }
   await mkdir(path.join(OUT, 'frames'), {recursive: true});
   const server = await serve();
@@ -214,7 +266,34 @@ const main = async () => {
     await page.evaluate((data) => window.loadEpisode(data), episode);
     await page.waitForFunction(() => window.ready === true, null, {timeout: 300000});
 
-    if (requestedFrames || sheetOnly) {
+    if (verifyDeterminism) {
+      const frame = 75;
+      for (let warmup = 0; warmup < 3; warmup++) await captureFrame(page, frame);
+      const comparison = await page.evaluate((number) => {
+        const canvas = document.getElementById('out');
+        const context = canvas.getContext('2d', {alpha: false});
+        window.renderFrame(number);
+        const first = new Uint8ClampedArray(context.getImageData(0, 0, canvas.width, canvas.height).data);
+        window.renderFrame(number);
+        const second = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        let differingChannels = 0;
+        let maxDifference = 0;
+        const examples = [];
+        for (let index = 0; index < first.length; index++) {
+          const difference = Math.abs(first[index] - second[index]);
+          if (difference > 0) {
+            differingChannels++;
+            if (examples.length < 24) examples.push({pixel: Math.floor(index / 4), channel: index % 4, first: first[index], second: second[index]});
+          }
+          maxDifference = Math.max(maxDifference, difference);
+        }
+        return {totalChannels: first.length, differingChannels, maxDifference, examples};
+      }, frame);
+      if (comparison.differingChannels > 64 || comparison.maxDifference > 16) {
+        throw new Error(`Determinism check failed at frame ${frame}: ${JSON.stringify(comparison)}`);
+      }
+      console.log(`Deterministic frame ${frame}: ${comparison.differingChannels}/${comparison.totalChannels} channel values differ, max ${comparison.maxDifference} LSB`);
+    } else if (requestedFrames || sheetOnly) {
       const frames = requestedFrames
         ? requestedFrames.split(',').map((value) => Number(value))
         : Array.from({length: 6}, (_, index) => Math.round(((totalFrames - 1) * index) / 5));
@@ -257,7 +336,7 @@ const main = async () => {
       const saveSamples = !shardArg || sheetFrames.every((frame) => frame >= start && frame < end);
       await encodeFrames(page, frames, outputPath, async (frame, jpg) => {
         if (saveSamples && sheetPaths.has(frame)) await writeFile(sheetPaths.get(frame), jpg);
-      });
+      }, shardArg ? null : episode.audio);
       if (saveSamples) {
         const sampleFiles = sheetFrames.map((frame) => sheetPaths.get(frame));
         writeContactSheet(sampleFiles, path.join(OUT, 'contact_sheet.jpg'));

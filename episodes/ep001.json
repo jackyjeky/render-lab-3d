@@ -1,84 +1,4195 @@
 {
   "id": "ep001",
+  "title": "Isle of Silence",
   "seed": "ledger-001",
   "fps": 30,
   "captionCase": "upper",
-  "audio": null,
+  "audio": "out/ep001_audio.wav",
+  "words": [
+    {
+      "start": 0,
+      "end": 6,
+      "text": "ONE",
+      "accent": false
+    },
+    {
+      "start": 6,
+      "end": 11,
+      "text": "CLAP",
+      "accent": false
+    },
+    {
+      "start": 11,
+      "end": 16,
+      "text": "SILENCED",
+      "accent": false
+    },
+    {
+      "start": 16,
+      "end": 23,
+      "text": "EVERY",
+      "accent": false
+    },
+    {
+      "start": 23,
+      "end": 29,
+      "text": "VOICE",
+      "accent": false
+    },
+    {
+      "start": 29,
+      "end": 34,
+      "text": "ACROSS",
+      "accent": false
+    },
+    {
+      "start": 34,
+      "end": 39,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 39,
+      "end": 44,
+      "text": "ISLAND.",
+      "accent": false
+    },
+    {
+      "start": 51,
+      "end": 56,
+      "text": "BELOW,",
+      "accent": false
+    },
+    {
+      "start": 64,
+      "end": 69,
+      "text": "ROOFTOPS",
+      "accent": false
+    },
+    {
+      "start": 69,
+      "end": 74,
+      "text": "CROWD",
+      "accent": false
+    },
+    {
+      "start": 74,
+      "end": 79,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 79,
+      "end": 84,
+      "text": "STREETS",
+      "accent": false
+    },
+    {
+      "start": 84,
+      "end": 89,
+      "text": "BENEATH",
+      "accent": false
+    },
+    {
+      "start": 89,
+      "end": 94,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 94,
+      "end": 99,
+      "text": "PEAKS.",
+      "accent": false
+    },
+    {
+      "start": 105,
+      "end": 110,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 110,
+      "end": 115,
+      "text": "CAME",
+      "accent": false
+    },
+    {
+      "start": 115,
+      "end": 120,
+      "text": "TO",
+      "accent": false
+    },
+    {
+      "start": 120,
+      "end": 125,
+      "text": "TEST",
+      "accent": false
+    },
+    {
+      "start": 125,
+      "end": 130,
+      "text": "THIS",
+      "accent": false
+    },
+    {
+      "start": 130,
+      "end": 135,
+      "text": "ISLAND'S",
+      "accent": false
+    },
+    {
+      "start": 135,
+      "end": 140,
+      "text": "STRANGEST",
+      "accent": false
+    },
+    {
+      "start": 140,
+      "end": 145,
+      "text": "LAW.",
+      "accent": false
+    },
+    {
+      "start": 154,
+      "end": 159,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 159,
+      "end": 164,
+      "text": "BAKER",
+      "accent": false
+    },
+    {
+      "start": 164,
+      "end": 169,
+      "text": "NEEDS",
+      "accent": false
+    },
+    {
+      "start": 169,
+      "end": 174,
+      "text": "DOUGH",
+      "accent": false
+    },
+    {
+      "start": 174,
+      "end": 179,
+      "text": "AND",
+      "accent": false
+    },
+    {
+      "start": 179,
+      "end": 184,
+      "text": "PADDED",
+      "accent": false
+    },
+    {
+      "start": 184,
+      "end": 189,
+      "text": "GLOVES.",
+      "accent": false
+    },
+    {
+      "start": 203,
+      "end": 208,
+      "text": "EVEN",
+      "accent": false
+    },
+    {
+      "start": 208,
+      "end": 213,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 213,
+      "end": 218,
+      "text": "WHISPER",
+      "accent": false
+    },
+    {
+      "start": 218,
+      "end": 223,
+      "text": "COULD",
+      "accent": false
+    },
+    {
+      "start": 223,
+      "end": 228,
+      "text": "SUMMON",
+      "accent": false
+    },
+    {
+      "start": 228,
+      "end": 233,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 233,
+      "end": 238,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 238,
+      "end": 243,
+      "text": "-RINGER.",
+      "accent": false
+    },
+    {
+      "start": 256,
+      "end": 261,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 261,
+      "end": 266,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 266,
+      "end": 271,
+      "text": "STOLE",
+      "accent": false
+    },
+    {
+      "start": 271,
+      "end": 276,
+      "text": "EVERY",
+      "accent": false
+    },
+    {
+      "start": 276,
+      "end": 281,
+      "text": "VOICE",
+      "accent": false
+    },
+    {
+      "start": 281,
+      "end": 286,
+      "text": "UNTIL",
+      "accent": false
+    },
+    {
+      "start": 286,
+      "end": 291,
+      "text": "DAWN.",
+      "accent": false
+    },
+    {
+      "start": 307,
+      "end": 312,
+      "text": "OLD",
+      "accent": false
+    },
+    {
+      "start": 312,
+      "end": 317,
+      "text": "KALE",
+      "accent": false
+    },
+    {
+      "start": 317,
+      "end": 322,
+      "text": "SWEPT",
+      "accent": false
+    },
+    {
+      "start": 322,
+      "end": 327,
+      "text": "WITHOUT",
+      "accent": false
+    },
+    {
+      "start": 327,
+      "end": 332,
+      "text": "TOUCHING",
+      "accent": false
+    },
+    {
+      "start": 332,
+      "end": 337,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 337,
+      "end": 342,
+      "text": "STONES.",
+      "accent": false
+    },
+    {
+      "start": 354,
+      "end": 359,
+      "text": "HE",
+      "accent": false
+    },
+    {
+      "start": 359,
+      "end": 364,
+      "text": "WARNED",
+      "accent": false
+    },
+    {
+      "start": 364,
+      "end": 369,
+      "text": "ME,",
+      "accent": false
+    },
+    {
+      "start": 369,
+      "end": 374,
+      "text": "SILENCE",
+      "accent": true
+    },
+    {
+      "start": 374,
+      "end": 379,
+      "text": "KEEPS",
+      "accent": false
+    },
+    {
+      "start": 379,
+      "end": 384,
+      "text": "EVERYONE",
+      "accent": false
+    },
+    {
+      "start": 384,
+      "end": 391,
+      "text": "SAFE.",
+      "accent": false
+    },
+    {
+      "start": 405,
+      "end": 410,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 410,
+      "end": 415,
+      "text": "VILLAGER",
+      "accent": false
+    },
+    {
+      "start": 415,
+      "end": 420,
+      "text": "FROZE",
+      "accent": false
+    },
+    {
+      "start": 420,
+      "end": 425,
+      "text": "BENEATH",
+      "accent": false
+    },
+    {
+      "start": 425,
+      "end": 430,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 430,
+      "end": 435,
+      "text": "HANGING",
+      "accent": false
+    },
+    {
+      "start": 435,
+      "end": 443,
+      "text": "LANTERNS.",
+      "accent": false
+    },
+    {
+      "start": 457,
+      "end": 462,
+      "text": "FRUIT",
+      "accent": false
+    },
+    {
+      "start": 462,
+      "end": 467,
+      "text": "ROLLED",
+      "accent": false
+    },
+    {
+      "start": 467,
+      "end": 472,
+      "text": "SILENTLY",
+      "accent": false
+    },
+    {
+      "start": 472,
+      "end": 480,
+      "text": "ACROSS",
+      "accent": false
+    },
+    {
+      "start": 480,
+      "end": 485,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 485,
+      "end": 490,
+      "text": "PLAZA.",
+      "accent": false
+    },
+    {
+      "start": 506,
+      "end": 511,
+      "text": "NO",
+      "accent": false
+    },
+    {
+      "start": 511,
+      "end": 516,
+      "text": "ONE",
+      "accent": false
+    },
+    {
+      "start": 516,
+      "end": 521,
+      "text": "DARED",
+      "accent": false
+    },
+    {
+      "start": 521,
+      "end": 526,
+      "text": "CALL",
+      "accent": false
+    },
+    {
+      "start": 526,
+      "end": 533,
+      "text": "FOR",
+      "accent": false
+    },
+    {
+      "start": 533,
+      "end": 538,
+      "text": "HELP.",
+      "accent": false
+    },
+    {
+      "start": 553,
+      "end": 558,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 558,
+      "end": 563,
+      "text": "DOUGH",
+      "accent": false
+    },
+    {
+      "start": 563,
+      "end": 568,
+      "text": "STILL",
+      "accent": false
+    },
+    {
+      "start": 568,
+      "end": 573,
+      "text": "ROSE,",
+      "accent": false
+    },
+    {
+      "start": 575,
+      "end": 580,
+      "text": "WARM",
+      "accent": false
+    },
+    {
+      "start": 580,
+      "end": 585,
+      "text": "AND",
+      "accent": false
+    },
+    {
+      "start": 585,
+      "end": 591,
+      "text": "FRAGRANT.",
+      "accent": false
+    },
+    {
+      "start": 605,
+      "end": 610,
+      "text": "SHE",
+      "accent": false
+    },
+    {
+      "start": 610,
+      "end": 615,
+      "text": "OFFERED",
+      "accent": false
+    },
+    {
+      "start": 615,
+      "end": 620,
+      "text": "BREAD",
+      "accent": false
+    },
+    {
+      "start": 620,
+      "end": 625,
+      "text": "WITH",
+      "accent": false
+    },
+    {
+      "start": 625,
+      "end": 630,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 630,
+      "end": 635,
+      "text": "TREMBLING",
+      "accent": false
+    },
+    {
+      "start": 635,
+      "end": 640,
+      "text": "SMILE.",
+      "accent": false
+    },
+    {
+      "start": 655,
+      "end": 660,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 660,
+      "end": 665,
+      "text": "TRACED",
+      "accent": false
+    },
+    {
+      "start": 665,
+      "end": 670,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 670,
+      "end": 675,
+      "text": "RULE",
+      "accent": false
+    },
+    {
+      "start": 675,
+      "end": 680,
+      "text": "THROUGH",
+      "accent": false
+    },
+    {
+      "start": 680,
+      "end": 685,
+      "text": "EVERY",
+      "accent": false
+    },
+    {
+      "start": 685,
+      "end": 690,
+      "text": "CROWDED",
+      "accent": false
+    },
+    {
+      "start": 690,
+      "end": 695,
+      "text": "STALL.",
+      "accent": false
+    },
+    {
+      "start": 707,
+      "end": 712,
+      "text": "COINS",
+      "accent": false
+    },
+    {
+      "start": 712,
+      "end": 717,
+      "text": "CHANGED",
+      "accent": false
+    },
+    {
+      "start": 717,
+      "end": 722,
+      "text": "HANDS",
+      "accent": false
+    },
+    {
+      "start": 722,
+      "end": 727,
+      "text": "WITHOUT",
+      "accent": false
+    },
+    {
+      "start": 727,
+      "end": 732,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 732,
+      "end": 737,
+      "text": "SINGLE",
+      "accent": false
+    },
+    {
+      "start": 737,
+      "end": 742,
+      "text": "SOUND.",
+      "accent": false
+    },
+    {
+      "start": 755,
+      "end": 760,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 760,
+      "end": 765,
+      "text": "MERCHANT",
+      "accent": false
+    },
+    {
+      "start": 765,
+      "end": 770,
+      "text": "POINTED",
+      "accent": false
+    },
+    {
+      "start": 770,
+      "end": 776,
+      "text": "TOWARD",
+      "accent": false
+    },
+    {
+      "start": 776,
+      "end": 781,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 781,
+      "end": 786,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 786,
+      "end": 791,
+      "text": "TOWER.",
+      "accent": false
+    },
+    {
+      "start": 805,
+      "end": 810,
+      "text": "ITS",
+      "accent": false
+    },
+    {
+      "start": 810,
+      "end": 815,
+      "text": "BRONZE",
+      "accent": false
+    },
+    {
+      "start": 815,
+      "end": 820,
+      "text": "SHADOW",
+      "accent": false
+    },
+    {
+      "start": 820,
+      "end": 825,
+      "text": "CROSSED",
+      "accent": false
+    },
+    {
+      "start": 825,
+      "end": 830,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 830,
+      "end": 835,
+      "text": "RED",
+      "accent": false
+    },
+    {
+      "start": 835,
+      "end": 840,
+      "text": "ROOFTOPS.",
+      "accent": false
+    },
+    {
+      "start": 840,
+      "end": 857,
+      "text": "KALE",
+      "accent": false
+    },
+    {
+      "start": 857,
+      "end": 862,
+      "text": "SWEPT",
+      "accent": false
+    },
+    {
+      "start": 862,
+      "end": 867,
+      "text": "FASTER,",
+      "accent": false
+    },
+    {
+      "start": 878,
+      "end": 883,
+      "text": "HIDING",
+      "accent": false
+    },
+    {
+      "start": 883,
+      "end": 888,
+      "text": "EVERY",
+      "accent": false
+    },
+    {
+      "start": 888,
+      "end": 893,
+      "text": "FOOTPRINT.",
+      "accent": false
+    },
+    {
+      "start": 904,
+      "end": 909,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 909,
+      "end": 914,
+      "text": "SCARF",
+      "accent": false
+    },
+    {
+      "start": 914,
+      "end": 919,
+      "text": "CONCEALED",
+      "accent": false
+    },
+    {
+      "start": 919,
+      "end": 924,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 924,
+      "end": 929,
+      "text": "TINY",
+      "accent": false
+    },
+    {
+      "start": 929,
+      "end": 934,
+      "text": "BRASS",
+      "accent": false
+    },
+    {
+      "start": 934,
+      "end": 939,
+      "text": "LANTERN.",
+      "accent": false
+    },
+    {
+      "start": 952,
+      "end": 957,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 957,
+      "end": 962,
+      "text": "LAW",
+      "accent": false
+    },
+    {
+      "start": 962,
+      "end": 967,
+      "text": "-PUNCHED",
+      "accent": false
+    },
+    {
+      "start": 967,
+      "end": 972,
+      "text": "VOLUME,",
+      "accent": false
+    },
+    {
+      "start": 977,
+      "end": 982,
+      "text": "NOT",
+      "accent": false
+    },
+    {
+      "start": 982,
+      "end": 987,
+      "text": "VIBRATION.",
+      "accent": false
+    },
+    {
+      "start": 1003,
+      "end": 1008,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 1008,
+      "end": 1013,
+      "text": "FALLING",
+      "accent": false
+    },
+    {
+      "start": 1013,
+      "end": 1018,
+      "text": "BASKET",
+      "accent": false
+    },
+    {
+      "start": 1018,
+      "end": 1025,
+      "text": "RATTLED",
+      "accent": false
+    },
+    {
+      "start": 1025,
+      "end": 1033,
+      "text": "AGAINST",
+      "accent": false
+    },
+    {
+      "start": 1033,
+      "end": 1038,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1038,
+      "end": 1043,
+      "text": "PAVING.",
+      "accent": false
+    },
+    {
+      "start": 1054,
+      "end": 1059,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 1059,
+      "end": 1064,
+      "text": "CLAPPED",
+      "accent": false
+    },
+    {
+      "start": 1064,
+      "end": 1069,
+      "text": "ONCE.",
+      "accent": false
+    },
+    {
+      "start": 1073,
+      "end": 1078,
+      "text": "MY",
+      "accent": false
+    },
+    {
+      "start": 1078,
+      "end": 1083,
+      "text": "OWN",
+      "accent": false
+    },
+    {
+      "start": 1083,
+      "end": 1088,
+      "text": "VOICE",
+      "accent": false
+    },
+    {
+      "start": 1088,
+      "end": 1093,
+      "text": "DISAPPEARED.",
+      "accent": false
+    },
+    {
+      "start": 1103,
+      "end": 1108,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1108,
+      "end": 1113,
+      "text": "ENTIRE",
+      "accent": false
+    },
+    {
+      "start": 1113,
+      "end": 1122,
+      "text": "STREET",
+      "accent": false
+    },
+    {
+      "start": 1122,
+      "end": 1129,
+      "text": "HELD",
+      "accent": false
+    },
+    {
+      "start": 1129,
+      "end": 1134,
+      "text": "ITS",
+      "accent": false
+    },
+    {
+      "start": 1134,
+      "end": 1139,
+      "text": "BREATH.",
+      "accent": false
+    },
+    {
+      "start": 1156,
+      "end": 1161,
+      "text": "THEN",
+      "accent": false
+    },
+    {
+      "start": 1161,
+      "end": 1166,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 1166,
+      "end": 1171,
+      "text": "UNDERSTOOD",
+      "accent": false
+    },
+    {
+      "start": 1171,
+      "end": 1176,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1176,
+      "end": 1181,
+      "text": "LOOPHOLE.",
+      "accent": false
+    },
+    {
+      "start": 1202,
+      "end": 1208,
+      "text": "SILENCE",
+      "accent": true
+    },
+    {
+      "start": 1208,
+      "end": 1213,
+      "text": "MEANT",
+      "accent": false
+    },
+    {
+      "start": 1213,
+      "end": 1218,
+      "text": "NO",
+      "accent": false
+    },
+    {
+      "start": 1218,
+      "end": 1223,
+      "text": "VOICES,",
+      "accent": false
+    },
+    {
+      "start": 1230,
+      "end": 1235,
+      "text": "NOT",
+      "accent": false
+    },
+    {
+      "start": 1235,
+      "end": 1240,
+      "text": "NO",
+      "accent": false
+    },
+    {
+      "start": 1240,
+      "end": 1245,
+      "text": "MUSIC.",
+      "accent": false
+    },
+    {
+      "start": 1253,
+      "end": 1258,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 1258,
+      "end": 1263,
+      "text": "STUDIED",
+      "accent": false
+    },
+    {
+      "start": 1263,
+      "end": 1268,
+      "text": "EACH",
+      "accent": false
+    },
+    {
+      "start": 1268,
+      "end": 1273,
+      "text": "ROOF,",
+      "accent": false
+    },
+    {
+      "start": 1273,
+      "end": 1278,
+      "text": "CHAIN",
+      "accent": false
+    },
+    {
+      "start": 1278,
+      "end": 1288,
+      "text": "AND",
+      "accent": false
+    },
+    {
+      "start": 1288,
+      "end": 1293,
+      "text": "WINDOW.",
+      "accent": false
+    },
+    {
+      "start": 1304,
+      "end": 1309,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1309,
+      "end": 1314,
+      "text": "BAKER",
+      "accent": false
+    },
+    {
+      "start": 1314,
+      "end": 1319,
+      "text": "NODDED,",
+      "accent": false
+    },
+    {
+      "start": 1324,
+      "end": 1329,
+      "text": "THEN",
+      "accent": false
+    },
+    {
+      "start": 1329,
+      "end": 1334,
+      "text": "LIFTED",
+      "accent": false
+    },
+    {
+      "start": 1334,
+      "end": 1339,
+      "text": "HER",
+      "accent": false
+    },
+    {
+      "start": 1339,
+      "end": 1344,
+      "text": "TRAY.",
+      "accent": false
+    },
+    {
+      "start": 1356,
+      "end": 1361,
+      "text": "ONE",
+      "accent": false
+    },
+    {
+      "start": 1361,
+      "end": 1366,
+      "text": "WOODEN",
+      "accent": false
+    },
+    {
+      "start": 1366,
+      "end": 1371,
+      "text": "TAP",
+      "accent": false
+    },
+    {
+      "start": 1371,
+      "end": 1376,
+      "text": "RANG",
+      "accent": false
+    },
+    {
+      "start": 1376,
+      "end": 1381,
+      "text": "THROUGH",
+      "accent": false
+    },
+    {
+      "start": 1381,
+      "end": 1386,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1386,
+      "end": 1391,
+      "text": "MARKET.",
+      "accent": false
+    },
+    {
+      "start": 1405,
+      "end": 1410,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 1410,
+      "end": 1415,
+      "text": "MOVED",
+      "accent": false
+    },
+    {
+      "start": 1415,
+      "end": 1420,
+      "text": "BEFORE",
+      "accent": false
+    },
+    {
+      "start": 1420,
+      "end": 1425,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1425,
+      "end": 1430,
+      "text": "ECHO",
+      "accent": false
+    },
+    {
+      "start": 1430,
+      "end": 1435,
+      "text": "COULD",
+      "accent": false
+    },
+    {
+      "start": 1435,
+      "end": 1440,
+      "text": "FADE.",
+      "accent": false
+    },
+    {
+      "start": 1454,
+      "end": 1459,
+      "text": "KALE",
+      "accent": false
+    },
+    {
+      "start": 1459,
+      "end": 1464,
+      "text": "RAISED",
+      "accent": false
+    },
+    {
+      "start": 1464,
+      "end": 1469,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 1469,
+      "end": 1474,
+      "text": "LANTERN",
+      "accent": false
+    },
+    {
+      "start": 1474,
+      "end": 1481,
+      "text": "TOWARD",
+      "accent": false
+    },
+    {
+      "start": 1481,
+      "end": 1486,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1486,
+      "end": 1491,
+      "text": "TOWER.",
+      "accent": false
+    },
+    {
+      "start": 1504,
+      "end": 1509,
+      "text": "ITS",
+      "accent": false
+    },
+    {
+      "start": 1509,
+      "end": 1514,
+      "text": "FLAME",
+      "accent": false
+    },
+    {
+      "start": 1514,
+      "end": 1521,
+      "text": "FLICKERED",
+      "accent": false
+    },
+    {
+      "start": 1521,
+      "end": 1526,
+      "text": "IN",
+      "accent": false
+    },
+    {
+      "start": 1526,
+      "end": 1531,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 1531,
+      "end": 1536,
+      "text": "PERFECT",
+      "accent": false
+    },
+    {
+      "start": 1536,
+      "end": 1541,
+      "text": "RHYTHM.",
+      "accent": false
+    },
+    {
+      "start": 1553,
+      "end": 1558,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1558,
+      "end": 1563,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 1563,
+      "end": 1568,
+      "text": "ANSWERED",
+      "accent": false
+    },
+    {
+      "start": 1568,
+      "end": 1573,
+      "text": "EVERY",
+      "accent": false
+    },
+    {
+      "start": 1573,
+      "end": 1579,
+      "text": "SOUND",
+      "accent": false
+    },
+    {
+      "start": 1579,
+      "end": 1584,
+      "text": "WITH",
+      "accent": false
+    },
+    {
+      "start": 1584,
+      "end": 1589,
+      "text": "FORCE.",
+      "accent": false
+    },
+    {
+      "start": 1602,
+      "end": 1607,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 1607,
+      "end": 1612,
+      "text": "APPROACHED",
+      "accent": false
+    },
+    {
+      "start": 1612,
+      "end": 1617,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1617,
+      "end": 1622,
+      "text": "TOWER",
+      "accent": false
+    },
+    {
+      "start": 1622,
+      "end": 1627,
+      "text": "BENEATH",
+      "accent": false
+    },
+    {
+      "start": 1627,
+      "end": 1633,
+      "text": "DARKENING",
+      "accent": false
+    },
+    {
+      "start": 1633,
+      "end": 1638,
+      "text": "CLOUDS.",
+      "accent": false
+    },
+    {
+      "start": 1653,
+      "end": 1658,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1658,
+      "end": 1663,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 1663,
+      "end": 1668,
+      "text": "-RINGER",
+      "accent": false
+    },
+    {
+      "start": 1668,
+      "end": 1673,
+      "text": "STRUCK",
+      "accent": false
+    },
+    {
+      "start": 1673,
+      "end": 1678,
+      "text": "BRONZE",
+      "accent": false
+    },
+    {
+      "start": 1678,
+      "end": 1683,
+      "text": "ABOVE",
+      "accent": false
+    },
+    {
+      "start": 1683,
+      "end": 1688,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1688,
+      "end": 1693,
+      "text": "COURTYARD.",
+      "accent": false
+    },
+    {
+      "start": 1693,
+      "end": 1700,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 1700,
+      "end": 1715,
+      "text": "SHOCKWAVE",
+      "accent": false
+    },
+    {
+      "start": 1715,
+      "end": 1720,
+      "text": "FLATTENED",
+      "accent": false
+    },
+    {
+      "start": 1720,
+      "end": 1727,
+      "text": "DUST",
+      "accent": false
+    },
+    {
+      "start": 1727,
+      "end": 1732,
+      "text": "AROUND",
+      "accent": false
+    },
+    {
+      "start": 1732,
+      "end": 1737,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 1737,
+      "end": 1742,
+      "text": "BOOTS.",
+      "accent": false
+    },
+    {
+      "start": 1754,
+      "end": 1759,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 1759,
+      "end": 1764,
+      "text": "MASS",
+      "accent": false
+    },
+    {
+      "start": 1764,
+      "end": 1769,
+      "text": "-TRACKED",
+      "accent": false
+    },
+    {
+      "start": 1769,
+      "end": 1774,
+      "text": "MOVEMENT,",
+      "accent": false
+    },
+    {
+      "start": 1780,
+      "end": 1785,
+      "text": "NEVER",
+      "accent": false
+    },
+    {
+      "start": 1785,
+      "end": 1791,
+      "text": "SIGHT.",
+      "accent": false
+    },
+    {
+      "start": 1804,
+      "end": 1809,
+      "text": "THREE",
+      "accent": false
+    },
+    {
+      "start": 1809,
+      "end": 1814,
+      "text": "HORNS",
+      "accent": false
+    },
+    {
+      "start": 1814,
+      "end": 1819,
+      "text": "FRAMED,",
+      "accent": false
+    },
+    {
+      "start": 1824,
+      "end": 1829,
+      "text": "TWO",
+      "accent": false
+    },
+    {
+      "start": 1829,
+      "end": 1834,
+      "text": "BURNING",
+      "accent": false
+    },
+    {
+      "start": 1834,
+      "end": 1839,
+      "text": "EYES.",
+      "accent": false
+    },
+    {
+      "start": 1852,
+      "end": 1857,
+      "text": "WE",
+      "accent": false
+    },
+    {
+      "start": 1857,
+      "end": 1862,
+      "text": "CIRCLED",
+      "accent": false
+    },
+    {
+      "start": 1862,
+      "end": 1867,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1867,
+      "end": 1872,
+      "text": "CLEAR,",
+      "accent": false
+    },
+    {
+      "start": 1877,
+      "end": 1882,
+      "text": "LANTERN",
+      "accent": false
+    },
+    {
+      "start": 1882,
+      "end": 1887,
+      "text": "-LIKE",
+      "accent": false
+    },
+    {
+      "start": 1887,
+      "end": 1892,
+      "text": "COURTYARD.",
+      "accent": false
+    },
+    {
+      "start": 1903,
+      "end": 1908,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 1908,
+      "end": 1913,
+      "text": "CHAIN",
+      "accent": false
+    },
+    {
+      "start": 1913,
+      "end": 1918,
+      "text": "-STRACKED,",
+      "accent": false
+    },
+    {
+      "start": 1922,
+      "end": 1927,
+      "text": "BRONZE",
+      "accent": false
+    },
+    {
+      "start": 1927,
+      "end": 1932,
+      "text": "-LINK'S",
+      "accent": false
+    },
+    {
+      "start": 1932,
+      "end": 1937,
+      "text": "CATCHING",
+      "accent": false
+    },
+    {
+      "start": 1937,
+      "end": 1944,
+      "text": "FIRELIGHT.",
+      "accent": false
+    },
+    {
+      "start": 1952,
+      "end": 1957,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 1957,
+      "end": 1962,
+      "text": "PULLED",
+      "accent": false
+    },
+    {
+      "start": 1962,
+      "end": 1967,
+      "text": "MY",
+      "accent": false
+    },
+    {
+      "start": 1967,
+      "end": 1972,
+      "text": "SHOULDER",
+      "accent": false
+    },
+    {
+      "start": 1972,
+      "end": 1978,
+      "text": "BACK,",
+      "accent": false
+    },
+    {
+      "start": 1984,
+      "end": 1989,
+      "text": "WAITING.",
+      "accent": false
+    },
+    {
+      "start": 2003,
+      "end": 2008,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2008,
+      "end": 2013,
+      "text": "FIRST",
+      "accent": false
+    },
+    {
+      "start": 2013,
+      "end": 2018,
+      "text": "STRIKE",
+      "accent": true
+    },
+    {
+      "start": 2018,
+      "end": 2025,
+      "text": "SPLIT",
+      "accent": false
+    },
+    {
+      "start": 2025,
+      "end": 2030,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 2030,
+      "end": 2035,
+      "text": "BRONZE",
+      "accent": false
+    },
+    {
+      "start": 2035,
+      "end": 2040,
+      "text": "PLATE.",
+      "accent": false
+    },
+    {
+      "start": 2053,
+      "end": 2058,
+      "text": "HE",
+      "accent": false
+    },
+    {
+      "start": 2058,
+      "end": 2063,
+      "text": "SWUNG",
+      "accent": false
+    },
+    {
+      "start": 2063,
+      "end": 2068,
+      "text": "WIDE.",
+      "accent": false
+    },
+    {
+      "start": 2077,
+      "end": 2082,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 2082,
+      "end": 2087,
+      "text": "SLIPPED",
+      "accent": false
+    },
+    {
+      "start": 2087,
+      "end": 2092,
+      "text": "BENEATH.",
+      "accent": false
+    },
+    {
+      "start": 2102,
+      "end": 2107,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 2107,
+      "end": 2112,
+      "text": "CHAIN",
+      "accent": false
+    },
+    {
+      "start": 2112,
+      "end": 2118,
+      "text": "-LINK'S",
+      "accent": false
+    },
+    {
+      "start": 2118,
+      "end": 2123,
+      "text": "RANG",
+      "accent": false
+    },
+    {
+      "start": 2123,
+      "end": 2130,
+      "text": "AGAINST",
+      "accent": false
+    },
+    {
+      "start": 2130,
+      "end": 2135,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2135,
+      "end": 2140,
+      "text": "STONE.",
+      "accent": false
+    },
+    {
+      "start": 2155,
+      "end": 2160,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 2160,
+      "end": 2165,
+      "text": "FAINTED",
+      "accent": false
+    },
+    {
+      "start": 2165,
+      "end": 2170,
+      "text": "LEFT,",
+      "accent": false
+    },
+    {
+      "start": 2177,
+      "end": 2182,
+      "text": "THEN",
+      "accent": false
+    },
+    {
+      "start": 2182,
+      "end": 2187,
+      "text": "STEPPED",
+      "accent": false
+    },
+    {
+      "start": 2187,
+      "end": 2192,
+      "text": "RIGHT.",
+      "accent": false
+    },
+    {
+      "start": 2203,
+      "end": 2208,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2208,
+      "end": 2213,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 2213,
+      "end": 2218,
+      "text": "THUNDERED.",
+      "accent": false
+    },
+    {
+      "start": 2225,
+      "end": 2230,
+      "text": "SPARKS",
+      "accent": false
+    },
+    {
+      "start": 2230,
+      "end": 2235,
+      "text": "TRACED",
+      "accent": false
+    },
+    {
+      "start": 2235,
+      "end": 2240,
+      "text": "ITS",
+      "accent": false
+    },
+    {
+      "start": 2240,
+      "end": 2245,
+      "text": "RIM.",
+      "accent": false
+    },
+    {
+      "start": 2256,
+      "end": 2261,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 2261,
+      "end": 2266,
+      "text": "DASHED",
+      "accent": false
+    },
+    {
+      "start": 2266,
+      "end": 2271,
+      "text": "THROUGH",
+      "accent": false
+    },
+    {
+      "start": 2271,
+      "end": 2276,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2276,
+      "end": 2281,
+      "text": "GAP",
+      "accent": false
+    },
+    {
+      "start": 2281,
+      "end": 2286,
+      "text": "BETWEEN",
+      "accent": false
+    },
+    {
+      "start": 2286,
+      "end": 2291,
+      "text": "THEM.",
+      "accent": false
+    },
+    {
+      "start": 2303,
+      "end": 2308,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 2308,
+      "end": 2313,
+      "text": "HEAVY",
+      "accent": false
+    },
+    {
+      "start": 2313,
+      "end": 2323,
+      "text": "BLOWBUCKLED",
+      "accent": false
+    },
+    {
+      "start": 2323,
+      "end": 2328,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 2328,
+      "end": 2333,
+      "text": "IRON",
+      "accent": false
+    },
+    {
+      "start": 2333,
+      "end": 2338,
+      "text": "CHEST",
+      "accent": false
+    },
+    {
+      "start": 2338,
+      "end": 2343,
+      "text": "PLATE.",
+      "accent": false
+    },
+    {
+      "start": 2354,
+      "end": 2359,
+      "text": "BUT",
+      "accent": false
+    },
+    {
+      "start": 2359,
+      "end": 2364,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2364,
+      "end": 2369,
+      "text": "TOWER",
+      "accent": false
+    },
+    {
+      "start": 2369,
+      "end": 2374,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 2374,
+      "end": 2379,
+      "text": "STILL",
+      "accent": false
+    },
+    {
+      "start": 2379,
+      "end": 2384,
+      "text": "KEPT",
+      "accent": false
+    },
+    {
+      "start": 2384,
+      "end": 2389,
+      "text": "RINGING.",
+      "accent": false
+    },
+    {
+      "start": 2406,
+      "end": 2411,
+      "text": "CRACKS",
+      "accent": false
+    },
+    {
+      "start": 2411,
+      "end": 2416,
+      "text": "REVEALED",
+      "accent": false
+    },
+    {
+      "start": 2416,
+      "end": 2421,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 2421,
+      "end": 2426,
+      "text": "SEAL",
+      "accent": true
+    },
+    {
+      "start": 2426,
+      "end": 2431,
+      "text": "BENEATH",
+      "accent": false
+    },
+    {
+      "start": 2431,
+      "end": 2436,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2436,
+      "end": 2441,
+      "text": "MASK.",
+      "accent": false
+    },
+    {
+      "start": 2455,
+      "end": 2460,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2460,
+      "end": 2465,
+      "text": "ECHO",
+      "accent": false
+    },
+    {
+      "start": 2465,
+      "end": 2470,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 2470,
+      "end": 2475,
+      "text": "WARDEN",
+      "accent": true
+    },
+    {
+      "start": 2475,
+      "end": 2481,
+      "text": "SEALED",
+      "accent": false
+    },
+    {
+      "start": 2481,
+      "end": 2491,
+      "text": "GLIMMERED.",
+      "accent": false
+    },
+    {
+      "start": 2503,
+      "end": 2508,
+      "text": "HE",
+      "accent": false
+    },
+    {
+      "start": 2508,
+      "end": 2515,
+      "text": "LUNGED.",
+      "accent": false
+    },
+    {
+      "start": 2523,
+      "end": 2528,
+      "text": "MY",
+      "accent": false
+    },
+    {
+      "start": 2528,
+      "end": 2533,
+      "text": "FEET",
+      "accent": false
+    },
+    {
+      "start": 2533,
+      "end": 2538,
+      "text": "STAYED",
+      "accent": false
+    },
+    {
+      "start": 2538,
+      "end": 2543,
+      "text": "PLANTED.",
+      "accent": false
+    },
+    {
+      "start": 2543,
+      "end": 2556,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 2556,
+      "end": 2561,
+      "text": "CLAW",
+      "accent": false
+    },
+    {
+      "start": 2561,
+      "end": 2566,
+      "text": "MISSED,",
+      "accent": false
+    },
+    {
+      "start": 2571,
+      "end": 2576,
+      "text": "SCRAPING",
+      "accent": false
+    },
+    {
+      "start": 2576,
+      "end": 2581,
+      "text": "SPARKS",
+      "accent": false
+    },
+    {
+      "start": 2581,
+      "end": 2587,
+      "text": "FROM",
+      "accent": false
+    },
+    {
+      "start": 2587,
+      "end": 2592,
+      "text": "STONE.",
+      "accent": false
+    },
+    {
+      "start": 2604,
+      "end": 2609,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 2609,
+      "end": 2614,
+      "text": "SLIPPED",
+      "accent": false
+    },
+    {
+      "start": 2614,
+      "end": 2619,
+      "text": "BEHIND",
+      "accent": false
+    },
+    {
+      "start": 2619,
+      "end": 2624,
+      "text": "HIM,",
+      "accent": false
+    },
+    {
+      "start": 2627,
+      "end": 2634,
+      "text": "REACHING",
+      "accent": false
+    },
+    {
+      "start": 2634,
+      "end": 2640,
+      "text": "UPWARD.",
+      "accent": false
+    },
+    {
+      "start": 2654,
+      "end": 2659,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 2659,
+      "end": 2664,
+      "text": "FINAL",
+      "accent": false
+    },
+    {
+      "start": 2664,
+      "end": 2669,
+      "text": "STRIKE",
+      "accent": true
+    },
+    {
+      "start": 2669,
+      "end": 2676,
+      "text": "SHATTERED",
+      "accent": false
+    },
+    {
+      "start": 2676,
+      "end": 2681,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2681,
+      "end": 2686,
+      "text": "BELL'S",
+      "accent": false
+    },
+    {
+      "start": 2686,
+      "end": 2691,
+      "text": "CLASP.",
+      "accent": false
+    },
+    {
+      "start": 2698,
+      "end": 2707,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 2707,
+      "end": 2712,
+      "text": "SEIZED",
+      "accent": false
+    },
+    {
+      "start": 2712,
+      "end": 2717,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2717,
+      "end": 2722,
+      "text": "ECHO",
+      "accent": false
+    },
+    {
+      "start": 2722,
+      "end": 2727,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 2727,
+      "end": 2735,
+      "text": "WARDEN'S",
+      "accent": false
+    },
+    {
+      "start": 2735,
+      "end": 2741,
+      "text": "SEAL.",
+      "accent": true
+    },
+    {
+      "start": 2755,
+      "end": 2760,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 2760,
+      "end": 2765,
+      "text": "RED",
+      "accent": false
+    },
+    {
+      "start": 2765,
+      "end": 2770,
+      "text": "CHEST",
+      "accent": false
+    },
+    {
+      "start": 2770,
+      "end": 2775,
+      "text": "FROM",
+      "accent": false
+    },
+    {
+      "start": 2775,
+      "end": 2780,
+      "text": "DIMMED,",
+      "accent": false
+    },
+    {
+      "start": 2780,
+      "end": 2785,
+      "text": "NEVER",
+      "accent": false
+    },
+    {
+      "start": 2785,
+      "end": 2790,
+      "text": "VANISHED.",
+      "accent": false
+    },
+    {
+      "start": 2807,
+      "end": 2812,
+      "text": "ACROSS",
+      "accent": false
+    },
+    {
+      "start": 2812,
+      "end": 2817,
+      "text": "TOWN,",
+      "accent": false
+    },
+    {
+      "start": 2818,
+      "end": 2823,
+      "text": "VOICES",
+      "accent": false
+    },
+    {
+      "start": 2823,
+      "end": 2831,
+      "text": "RETURNED",
+      "accent": false
+    },
+    {
+      "start": 2831,
+      "end": 2836,
+      "text": "LIKE",
+      "accent": false
+    },
+    {
+      "start": 2836,
+      "end": 2841,
+      "text": "HURTS",
+      "accent": false
+    },
+    {
+      "start": 2841,
+      "end": 2846,
+      "text": "ON.",
+      "accent": false
+    },
+    {
+      "start": 2854,
+      "end": 2859,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2859,
+      "end": 2864,
+      "text": "BAKER",
+      "accent": false
+    },
+    {
+      "start": 2864,
+      "end": 2869,
+      "text": "LAUGHED,",
+      "accent": false
+    },
+    {
+      "start": 2875,
+      "end": 2880,
+      "text": "KALE",
+      "accent": false
+    },
+    {
+      "start": 2880,
+      "end": 2885,
+      "text": "FINALLY",
+      "accent": false
+    },
+    {
+      "start": 2885,
+      "end": 2890,
+      "text": "SPOKE.",
+      "accent": false
+    },
+    {
+      "start": 2906,
+      "end": 2911,
+      "text": "THEN",
+      "accent": false
+    },
+    {
+      "start": 2911,
+      "end": 2916,
+      "text": "MY",
+      "accent": false
+    },
+    {
+      "start": 2916,
+      "end": 2921,
+      "text": "STOLEN",
+      "accent": false
+    },
+    {
+      "start": 2921,
+      "end": 2927,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 2927,
+      "end": 2932,
+      "text": "RANG",
+      "accent": false
+    },
+    {
+      "start": 2932,
+      "end": 2940,
+      "text": "AGAIN.",
+      "accent": false
+    },
+    {
+      "start": 2952,
+      "end": 2958,
+      "text": "SOMEWHERE",
+      "accent": false
+    },
+    {
+      "start": 2958,
+      "end": 2966,
+      "text": "BEYOND,",
+      "accent": false
+    },
+    {
+      "start": 2974,
+      "end": 2980,
+      "text": "ANOTHER",
+      "accent": false
+    },
+    {
+      "start": 2980,
+      "end": 2985,
+      "text": "ISLAND",
+      "accent": false
+    },
+    {
+      "start": 2985,
+      "end": 2990,
+      "text": "ANSWERED.",
+      "accent": false
+    }
+  ],
   "shots": [
     {
-      "id": "s01", "from": 0, "to": 72, "set": "town", "preset": "sunset", "type": "aerial", "focus": "vexa", "action": "travel",
-      "actors": [{"who": "vexa", "pos": [0, 0, -20], "yaw": 0.1, "action": "walk", "face": "determined"}],
-      "vo": "In this world, I travel from island to island and test each island's law."
-    },
-    {
-      "id": "s02", "from": 72, "to": 132, "set": "town", "preset": "sunset", "type": "wide", "focus": "vexa", "action": "approach",
+      "id": "s01",
+      "from": 0,
+      "to": 50,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "close",
+      "focus": "vexa",
+      "action": "impact",
+      "dutchAngle": -7,
       "actors": [
-        {"who": "vexa", "pos": [-1, 0, 1.1], "yaw": 0.08, "action": "walk", "face": "smirk"},
-        {"who": "npc", "pos": [1, 0, -0.5], "yaw": -0.1, "action": "tiptoe", "face": "blink"}
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0.3
+          ],
+          "yaw": 0.05,
+          "action": "clap",
+          "face": "shock"
+        }
       ],
-      "vo": "Speak above a whisper and the Bell-Ringer steals your voice until dawn."
+      "vo": "One clap silenced every voice across the island."
     },
     {
-      "id": "s03", "from": 132, "to": 172, "set": "town", "preset": "sunset", "type": "whip", "focus": "npc", "action": "knead",
-      "actors": [{"who": "npc", "pos": [0.8, 0, -0.6], "yaw": 0.15, "action": "idle", "face": "neutral"}],
-      "vo": "The baker kneads in padded gloves."
-    },
-    {
-      "id": "s04", "from": 172, "to": 214, "set": "town", "preset": "sunset", "type": "medium", "focus": "npc", "action": "hammer",
-      "actors": [{"who": "npc", "pos": [-0.4, 0, -0.8], "yaw": -0.12, "action": "react", "face": "determined"}],
-      "vo": "The blacksmith wraps every hammer in a pillow."
-    },
-    {
-      "id": "s05", "from": 214, "to": 254, "set": "town", "preset": "day", "type": "medium", "focus": "kael", "action": "sweep",
-      "actors": [{"who": "kael", "pos": [0.35, 0, -0.65], "yaw": 0.18, "action": "sweep", "face": "smirk"}],
-      "vo": "Old Man Kael sweeps without leaving a footprint."
-    },
-    {
-      "id": "s06", "from": 254, "to": 314, "set": "town", "preset": "sunset", "type": "whip", "focus": "vexa", "action": "impact",
+      "id": "s02",
+      "from": 50,
+      "to": 100,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "aerial",
+      "focus": "vexa",
+      "action": "travel",
       "actors": [
-        {"who": "vexa", "pos": [-1, 0, 0.7], "yaw": 0.1, "action": "clap", "face": "shock"},
-        {"who": "npc", "pos": [1, 0, -0.6], "yaw": -0.1, "action": "react", "face": "shock"}
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            -20
+          ],
+          "yaw": 0.1,
+          "action": "walk",
+          "face": "determined"
+        }
       ],
-      "vo": "I clapped once. My voice vanished, and the whole town froze."
+      "vo": "Below, rooftops crowd the streets beneath distant peaks."
     },
     {
-      "id": "s07", "from": 314, "to": 364, "set": "town", "preset": "night", "type": "wide", "focus": "warden", "action": "descend",
-      "actors": [{"who": "warden", "pos": [0.7, 0, -1.2], "yaw": -0.16, "action": "react", "face": "angry", "scale": 1.08}],
-      "vo": "The tower cracked; the masked Bell-Ringer dropped into the square."
-    },
-    {
-      "id": "s08", "from": 364, "to": 414, "set": "town", "preset": "night", "type": "ots", "focus": "warden", "action": "confront",
+      "id": "s03",
+      "from": 100,
+      "to": 150,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "wide",
+      "focus": "vexa",
+      "action": "approach",
       "actors": [
-        {"who": "vexa", "pos": [-0.75, 0, -1.2], "yaw": 0.2, "action": "idle", "face": "shock"},
-        {"who": "warden", "pos": [0.8, 0, 1.1], "yaw": 3.04, "action": "walk", "face": "angry", "scale": 1.08}
+        {
+          "who": "vexa",
+          "pos": [
+            -0.7,
+            0,
+            0.7
+          ],
+          "yaw": 0.1,
+          "action": "walk",
+          "face": "smirk"
+        }
       ],
-      "vo": "Each chime pinned me down. He tracks sound, not sight."
+      "vo": "I came to test this island's strangest law."
     },
     {
-      "id": "s09", "from": 414, "to": 479, "set": "town", "preset": "night", "type": "whip", "focus": "vexa", "action": "shatter",
+      "id": "s04",
+      "from": 150,
+      "to": 200,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "medium",
+      "focus": "baker",
+      "action": "knead",
       "actors": [
-        {"who": "vexa", "pos": [-0.65, 0, 0.5], "yaw": 0.12, "action": "run", "face": "angry"},
-        {"who": "warden", "pos": [0.8, 0, -1.2], "yaw": -0.1, "action": "run", "face": "angry", "scale": 1.08}
+        {
+          "who": "vexa",
+          "pos": [
+            -1.2,
+            0,
+            0.3
+          ],
+          "yaw": 0.2,
+          "action": "idle",
+          "face": "neutral"
+        },
+        {
+          "who": "baker",
+          "pos": [
+            0.9,
+            0,
+            -0.6
+          ],
+          "yaw": -0.15,
+          "action": "guard",
+          "face": "neutral"
+        }
       ],
-      "vo": "He outran my footsteps, so I shattered every glass window in the square."
+      "vo": "The baker kneads dough in padded gloves."
     },
     {
-      "id": "s10", "from": 479, "to": 529, "set": "town", "preset": "night", "type": "punch", "focus": "warden", "action": "impact",
+      "id": "s05",
+      "from": 200,
+      "to": 250,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "whip",
+      "focus": "baker",
+      "action": "turn",
       "actors": [
-        {"who": "vexa", "pos": [-0.6, 0, 0.25], "yaw": 0.2, "action": "attack", "face": "determined"},
-        {"who": "warden", "pos": [0.55, 0, -0.4], "yaw": -0.1, "action": "react", "face": "shock", "scale": 1.08}
+        {
+          "who": "baker",
+          "pos": [
+            0.8,
+            0,
+            -0.5
+          ],
+          "yaw": -0.1,
+          "action": "idle",
+          "face": "shock"
+        }
       ],
-      "vo": "The island screamed. One strike cracked his bronze bell mask."
+      "vo": "Even a whisper could summon the Bell-Ringer."
     },
     {
-      "id": "s11", "from": 529, "to": 584, "set": "town", "preset": "sunset", "type": "wide", "focus": "vexa", "action": "leave",
-      "actors": [{"who": "vexa", "pos": [0.1, 0, 1.2], "yaw": -0.15, "action": "walk", "face": "smirk"}],
-      "vo": "Echo Bell Seal secured. Law broken. On to the next island."
+      "id": "s06",
+      "from": 250,
+      "to": 300,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "medium",
+      "focus": "vexa",
+      "action": "listen",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.8,
+            0,
+            0.4
+          ],
+          "yaw": 0.08,
+          "action": "guard",
+          "face": "neutral"
+        },
+        {
+          "who": "baker",
+          "pos": [
+            0.9,
+            0,
+            -0.5
+          ],
+          "yaw": -0.1,
+          "action": "recoil",
+          "face": "shock"
+        }
+      ],
+      "vo": "His bell stole every voice until dawn."
     },
     {
-      "id": "s12", "from": 584, "to": 644, "set": "town", "preset": "night", "type": "close", "focus": "vexa", "action": "surprise",
-      "actors": [{"who": "vexa", "pos": [0, 0, 0.2], "yaw": 0.05, "action": "idle", "face": "shock"}],
-      "vo": "Wait. My Echo Bell is ringing by itself. I never touched it."
+      "id": "s07",
+      "from": 300,
+      "to": 350,
+      "set": "town_street",
+      "preset": "day",
+      "type": "close",
+      "focus": "kael",
+      "action": "sweep",
+      "actors": [
+        {
+          "who": "kael",
+          "pos": [
+            0.2,
+            0,
+            -0.4
+          ],
+          "yaw": 0.18,
+          "action": "sweep",
+          "face": "smirk"
+        }
+      ],
+      "vo": "Old Kael swept without touching the stones."
+    },
+    {
+      "id": "s08",
+      "from": 350,
+      "to": 400,
+      "set": "town_street",
+      "preset": "day",
+      "type": "ots",
+      "focus": "kael",
+      "action": "warn",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.8,
+            0,
+            0.3
+          ],
+          "yaw": 0.1,
+          "action": "idle",
+          "face": "neutral"
+        },
+        {
+          "who": "kael",
+          "pos": [
+            0.8,
+            0,
+            -0.7
+          ],
+          "yaw": 3.04,
+          "action": "idle",
+          "face": "smirk"
+        }
+      ],
+      "vo": "He warned me, silence keeps everyone safe."
+    },
+    {
+      "id": "s09",
+      "from": 400,
+      "to": 450,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "wide",
+      "focus": "villager",
+      "action": "tiptoe",
+      "actors": [
+        {
+          "who": "villager",
+          "pos": [
+            0.9,
+            0,
+            -0.6
+          ],
+          "yaw": -0.15,
+          "action": "tiptoe",
+          "face": "shock"
+        }
+      ],
+      "vo": "A villager froze beneath the hanging lanterns."
+    },
+    {
+      "id": "s10",
+      "from": 450,
+      "to": 500,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "whip",
+      "focus": "merchant",
+      "action": "stumble",
+      "actors": [
+        {
+          "who": "merchant",
+          "pos": [
+            -0.9,
+            0,
+            -0.5
+          ],
+          "yaw": 0.12,
+          "action": "recoil",
+          "face": "shock"
+        }
+      ],
+      "vo": "Fruit rolled silently across the plaza."
+    },
+    {
+      "id": "s11",
+      "from": 500,
+      "to": 550,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "punch",
+      "focus": "vexa",
+      "action": "observe",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0.4
+          ],
+          "yaw": 0.05,
+          "action": "idle",
+          "face": "angry"
+        }
+      ],
+      "vo": "No one dared call for help."
+    },
+    {
+      "id": "s12",
+      "from": 550,
+      "to": 600,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "medium",
+      "focus": "baker",
+      "action": "knead",
+      "actors": [
+        {
+          "who": "baker",
+          "pos": [
+            0.6,
+            0,
+            -0.6
+          ],
+          "yaw": -0.1,
+          "action": "idle",
+          "face": "closed"
+        }
+      ],
+      "vo": "The dough still rose, warm and fragrant."
+    },
+    {
+      "id": "s13",
+      "from": 600,
+      "to": 650,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "close",
+      "focus": "baker",
+      "action": "serve",
+      "actors": [
+        {
+          "who": "baker",
+          "pos": [
+            0.6,
+            0,
+            -0.5
+          ],
+          "yaw": -0.1,
+          "action": "idle",
+          "face": "happy"
+        }
+      ],
+      "vo": "She offered bread with a trembling smile."
+    },
+    {
+      "id": "s14",
+      "from": 650,
+      "to": 700,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "aerial",
+      "focus": "vexa",
+      "action": "circle",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0.3,
+            0,
+            0.2
+          ],
+          "yaw": 0.4,
+          "action": "walk",
+          "face": "neutral"
+        }
+      ],
+      "vo": "I traced the rule through every crowded stall."
+    },
+    {
+      "id": "s15",
+      "from": 700,
+      "to": 750,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "wide",
+      "focus": "merchant",
+      "action": "trade",
+      "actors": [
+        {
+          "who": "merchant",
+          "pos": [
+            -0.8,
+            0,
+            -0.5
+          ],
+          "yaw": 0.1,
+          "action": "idle",
+          "face": "smirk"
+        },
+        {
+          "who": "vexa",
+          "pos": [
+            0.9,
+            0,
+            0.4
+          ],
+          "yaw": -0.2,
+          "action": "idle",
+          "face": "neutral"
+        }
+      ],
+      "vo": "Coins changed hands without a single sound."
+    },
+    {
+      "id": "s16",
+      "from": 750,
+      "to": 800,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "medium",
+      "focus": "merchant",
+      "action": "warn",
+      "actors": [
+        {
+          "who": "merchant",
+          "pos": [
+            -0.8,
+            0,
+            -0.4
+          ],
+          "yaw": 0.1,
+          "action": "guard",
+          "face": "shock"
+        }
+      ],
+      "vo": "The merchant pointed toward the bell tower."
+    },
+    {
+      "id": "s17",
+      "from": 800,
+      "to": 850,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "whip",
+      "focus": "vexa",
+      "action": "turn",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0.3
+          ],
+          "yaw": 0,
+          "action": "dodge",
+          "face": "shock"
+        }
+      ],
+      "vo": "Its bronze shadow crossed the red rooftops."
+    },
+    {
+      "id": "s18",
+      "from": 850,
+      "to": 900,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "medium",
+      "focus": "kael",
+      "action": "sweep",
+      "actors": [
+        {
+          "who": "kael",
+          "pos": [
+            0.4,
+            0,
+            -0.5
+          ],
+          "yaw": 0.18,
+          "action": "sweep",
+          "face": "neutral"
+        }
+      ],
+      "vo": "Kael swept faster, hiding every footprint."
+    },
+    {
+      "id": "s19",
+      "from": 900,
+      "to": 950,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "close",
+      "focus": "kael",
+      "action": "confide",
+      "actors": [
+        {
+          "who": "kael",
+          "pos": [
+            0.2,
+            0,
+            -0.3
+          ],
+          "yaw": 0.12,
+          "action": "idle",
+          "face": "angry"
+        }
+      ],
+      "vo": "His scarf concealed a tiny brass lantern."
+    },
+    {
+      "id": "s20",
+      "from": 950,
+      "to": 1000,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "ots",
+      "focus": "kael",
+      "action": "explain",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.8,
+            0,
+            0.3
+          ],
+          "yaw": 0.1,
+          "action": "idle",
+          "face": "neutral"
+        },
+        {
+          "who": "kael",
+          "pos": [
+            0.8,
+            0,
+            -0.7
+          ],
+          "yaw": 3.04,
+          "action": "guard",
+          "face": "smirk"
+        }
+      ],
+      "vo": "The law punished volume, not vibration."
+    },
+    {
+      "id": "s21",
+      "from": 1000,
+      "to": 1050,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "wide",
+      "focus": "villager",
+      "action": "react",
+      "actors": [
+        {
+          "who": "villager",
+          "pos": [
+            -0.8,
+            0,
+            -0.5
+          ],
+          "yaw": 0.1,
+          "action": "recoil",
+          "face": "shock"
+        },
+        {
+          "who": "vexa",
+          "pos": [
+            0.8,
+            0,
+            0.3
+          ],
+          "yaw": -0.1,
+          "action": "guard",
+          "face": "angry"
+        }
+      ],
+      "vo": "A falling basket rattled against the paving."
+    },
+    {
+      "id": "s22",
+      "from": 1050,
+      "to": 1100,
+      "set": "town_street",
+      "preset": "night",
+      "type": "whip",
+      "focus": "vexa",
+      "action": "impact",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.8,
+            0,
+            0.5
+          ],
+          "yaw": 0.1,
+          "action": "clap",
+          "face": "shock"
+        },
+        {
+          "who": "villager",
+          "pos": [
+            0.9,
+            0,
+            -0.6
+          ],
+          "yaw": -0.1,
+          "action": "recoil",
+          "face": "shock"
+        }
+      ],
+      "vo": "I clapped once; my own voice disappeared."
+    },
+    {
+      "id": "s23",
+      "from": 1100,
+      "to": 1150,
+      "set": "town_street",
+      "preset": "night",
+      "type": "punch",
+      "focus": "villager",
+      "action": "react",
+      "actors": [
+        {
+          "who": "villager",
+          "pos": [
+            0.8,
+            0,
+            -0.4
+          ],
+          "yaw": -0.1,
+          "action": "recoil",
+          "face": "shock"
+        }
+      ],
+      "vo": "The entire street held its breath."
+    },
+    {
+      "id": "s24",
+      "from": 1150,
+      "to": 1200,
+      "set": "town_street",
+      "preset": "night",
+      "type": "medium",
+      "focus": "vexa",
+      "action": "realize",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0.2
+          ],
+          "yaw": 0.1,
+          "action": "idle",
+          "face": "angry"
+        }
+      ],
+      "vo": "Then I understood the loophole."
+    },
+    {
+      "id": "s25",
+      "from": 1200,
+      "to": 1250,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "close",
+      "focus": "vexa",
+      "action": "think",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0.25
+          ],
+          "yaw": 0.08,
+          "action": "idle",
+          "face": "smirk"
+        }
+      ],
+      "vo": "Silence meant no voices, not no music."
+    },
+    {
+      "id": "s26",
+      "from": 1250,
+      "to": 1300,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "aerial",
+      "focus": "vexa",
+      "action": "plan",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0.1,
+          "action": "idle",
+          "face": "determined"
+        }
+      ],
+      "vo": "I studied each roof, chain, and window."
+    },
+    {
+      "id": "s27",
+      "from": 1300,
+      "to": 1350,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "wide",
+      "focus": "baker",
+      "action": "signal",
+      "actors": [
+        {
+          "who": "baker",
+          "pos": [
+            -0.9,
+            0,
+            -0.5
+          ],
+          "yaw": 0.1,
+          "action": "guard",
+          "face": "shock"
+        },
+        {
+          "who": "vexa",
+          "pos": [
+            0.8,
+            0,
+            0.4
+          ],
+          "yaw": -0.1,
+          "action": "idle",
+          "face": "smirk"
+        }
+      ],
+      "vo": "The baker nodded, then lifted her tray."
+    },
+    {
+      "id": "s28",
+      "from": 1350,
+      "to": 1400,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "medium",
+      "focus": "baker",
+      "action": "tap",
+      "actors": [
+        {
+          "who": "baker",
+          "pos": [
+            0.7,
+            0,
+            -0.5
+          ],
+          "yaw": -0.1,
+          "action": "strike",
+          "face": "determined"
+        }
+      ],
+      "vo": "One wooden tap rang through the market."
+    },
+    {
+      "id": "s29",
+      "from": 1400,
+      "to": 1450,
+      "set": "market_plaza",
+      "preset": "sunset",
+      "type": "whip",
+      "focus": "vexa",
+      "action": "dash",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.9,
+            0,
+            0.6
+          ],
+          "yaw": 0.15,
+          "action": "dash",
+          "face": "determined"
+        }
+      ],
+      "vo": "I moved before the echo could fade."
+    },
+    {
+      "id": "s30",
+      "from": 1450,
+      "to": 1500,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "medium",
+      "focus": "kael",
+      "action": "warn",
+      "actors": [
+        {
+          "who": "kael",
+          "pos": [
+            0.7,
+            0,
+            -0.6
+          ],
+          "yaw": 0.1,
+          "action": "guard",
+          "face": "angry"
+        }
+      ],
+      "vo": "Kael raised his lantern toward the tower."
+    },
+    {
+      "id": "s31",
+      "from": 1500,
+      "to": 1550,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "close",
+      "focus": "kael",
+      "action": "reveal",
+      "actors": [
+        {
+          "who": "kael",
+          "pos": [
+            0.25,
+            0,
+            -0.4
+          ],
+          "yaw": 0.1,
+          "action": "idle",
+          "face": "smirk"
+        }
+      ],
+      "vo": "Its flame flickered in a perfect rhythm."
+    },
+    {
+      "id": "s32",
+      "from": 1550,
+      "to": 1600,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "ots",
+      "focus": "vexa",
+      "action": "listen",
+      "actors": [
+        {
+          "who": "kael",
+          "pos": [
+            -0.8,
+            0,
+            -0.8
+          ],
+          "yaw": 0.1,
+          "action": "idle",
+          "face": "neutral"
+        },
+        {
+          "who": "vexa",
+          "pos": [
+            0.8,
+            0,
+            0.4
+          ],
+          "yaw": 3.04,
+          "action": "idle",
+          "face": "determined"
+        }
+      ],
+      "vo": "The bell answered every sound with force."
+    },
+    {
+      "id": "s33",
+      "from": 1600,
+      "to": 1650,
+      "set": "town_street",
+      "preset": "night",
+      "type": "wide",
+      "focus": "vexa",
+      "action": "approach",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0.3
+          ],
+          "yaw": 0.1,
+          "action": "walk",
+          "face": "determined"
+        }
+      ],
+      "vo": "I approached the tower beneath darkening clouds."
+    },
+    {
+      "id": "s34",
+      "from": 1650,
+      "to": 1700,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "whip",
+      "focus": "warden",
+      "action": "bell",
+      "actors": [
+        {
+          "who": "warden",
+          "pos": [
+            0.8,
+            0,
+            -1.5
+          ],
+          "yaw": -0.15,
+          "scale": 1.2,
+          "action": "strike",
+          "face": "angry"
+        }
+      ],
+      "vo": "The Bell-Ringer struck bronze above the courtyard."
+    },
+    {
+      "id": "s35",
+      "from": 1700,
+      "to": 1750,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "punch",
+      "focus": "warden",
+      "action": "slam",
+      "actors": [
+        {
+          "who": "warden",
+          "pos": [
+            0.75,
+            0,
+            -1.4
+          ],
+          "yaw": -0.1,
+          "scale": 1.2,
+          "action": "slam",
+          "face": "angry"
+        }
+      ],
+      "vo": "A shockwave flattened dust around his boots."
+    },
+    {
+      "id": "s36",
+      "from": 1750,
+      "to": 1800,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "medium",
+      "focus": "vexa",
+      "action": "guard",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -1.1,
+            0,
+            0.5
+          ],
+          "yaw": 0.18,
+          "action": "guard",
+          "face": "angry"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            1,
+            0,
+            -1.2
+          ],
+          "yaw": 3.04,
+          "scale": 1.2,
+          "action": "guard",
+          "face": "angry"
+        }
+      ],
+      "vo": "His mask tracked movement, never sight."
+    },
+    {
+      "id": "s37",
+      "from": 1800,
+      "to": 1850,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "close",
+      "focus": "warden",
+      "action": "advance",
+      "actors": [
+        {
+          "who": "warden",
+          "pos": [
+            0.8,
+            0,
+            -1.2
+          ],
+          "yaw": -0.12,
+          "scale": 1.2,
+          "action": "walk",
+          "face": "angry"
+        }
+      ],
+      "vo": "Three horns framed two burning eyes."
+    },
+    {
+      "id": "s38",
+      "from": 1850,
+      "to": 1900,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "aerial",
+      "focus": "vexa",
+      "action": "circle",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -1,
+            0,
+            0.7
+          ],
+          "yaw": 0.15,
+          "action": "dodge",
+          "face": "determined"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            1,
+            0,
+            -1.2
+          ],
+          "yaw": -0.1,
+          "scale": 1.2,
+          "action": "guard",
+          "face": "angry"
+        }
+      ],
+      "vo": "We circled the clear, lantern-lit courtyard."
+    },
+    {
+      "id": "s39",
+      "from": 1900,
+      "to": 1950,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "wide",
+      "focus": "warden",
+      "action": "advance",
+      "dutchAngle": 8,
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -1.2,
+            0,
+            0.5
+          ],
+          "yaw": 0.12,
+          "action": "guard",
+          "face": "angry"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            1,
+            0,
+            -1
+          ],
+          "yaw": 3.04,
+          "scale": 1.2,
+          "action": "walk",
+          "face": "angry"
+        }
+      ],
+      "vo": "His chains dragged, bronze links catching firelight."
+    },
+    {
+      "id": "s40",
+      "from": 1950,
+      "to": 2000,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "medium",
+      "focus": "vexa",
+      "action": "windup",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -1,
+            0,
+            0.6
+          ],
+          "yaw": 0.12,
+          "action": "windup",
+          "face": "determined"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            1,
+            0,
+            -1
+          ],
+          "yaw": -0.1,
+          "scale": 1.2,
+          "action": "guard",
+          "face": "angry"
+        }
+      ],
+      "vo": "I pulled my shoulder back, waiting."
+    },
+    {
+      "id": "s41",
+      "from": 2000,
+      "to": 2050,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "whip",
+      "focus": "warden",
+      "action": "strike",
+      "dutchAngle": -9,
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -1,
+            0,
+            0.6
+          ],
+          "yaw": 0.12,
+          "action": "strike",
+          "face": "determined"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            1,
+            0,
+            -1
+          ],
+          "yaw": 3.04,
+          "scale": 1.2,
+          "action": "recoil",
+          "face": "shock"
+        }
+      ],
+      "vo": "The first strike split his bronze plate."
+    },
+    {
+      "id": "s42",
+      "from": 2050,
+      "to": 2100,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "medium",
+      "focus": "vexa",
+      "action": "dodge",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.8,
+            0,
+            0.5
+          ],
+          "yaw": 0.18,
+          "action": "dodge",
+          "face": "determined"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            1,
+            0,
+            -1
+          ],
+          "yaw": -0.1,
+          "scale": 1.2,
+          "action": "strike",
+          "face": "angry"
+        }
+      ],
+      "vo": "He swung wide; I slipped beneath."
+    },
+    {
+      "id": "s43",
+      "from": 2100,
+      "to": 2150,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "close",
+      "focus": "warden",
+      "action": "recoil",
+      "actors": [
+        {
+          "who": "warden",
+          "pos": [
+            0.8,
+            0,
+            -1
+          ],
+          "yaw": -0.1,
+          "scale": 1.2,
+          "action": "recoil",
+          "face": "shock"
+        }
+      ],
+      "vo": "His chain links rang against the stone."
+    },
+    {
+      "id": "s44",
+      "from": 2150,
+      "to": 2200,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "ots",
+      "focus": "warden",
+      "action": "feint",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -1,
+            0,
+            0.5
+          ],
+          "yaw": 0.12,
+          "action": "guard",
+          "face": "smirk"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            1,
+            0,
+            -1
+          ],
+          "yaw": 3.04,
+          "scale": 1.2,
+          "action": "guard",
+          "face": "angry"
+        }
+      ],
+      "vo": "I feinted left, then stepped right."
+    },
+    {
+      "id": "s45",
+      "from": 2200,
+      "to": 2250,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "wide",
+      "focus": "warden",
+      "action": "bell",
+      "actors": [
+        {
+          "who": "warden",
+          "pos": [
+            0.9,
+            0,
+            -1.2
+          ],
+          "yaw": -0.1,
+          "scale": 1.2,
+          "action": "strike",
+          "face": "angry"
+        },
+        {
+          "who": "vexa",
+          "pos": [
+            -1,
+            0,
+            0.6
+          ],
+          "yaw": 0.1,
+          "action": "dodge",
+          "face": "determined"
+        }
+      ],
+      "vo": "The bell thundered; sparks traced its rim."
+    },
+    {
+      "id": "s46",
+      "from": 2250,
+      "to": 2300,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "whip",
+      "focus": "vexa",
+      "action": "dash",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -1,
+            0,
+            0.6
+          ],
+          "yaw": 0.16,
+          "action": "dash",
+          "face": "determined"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            1,
+            0,
+            -1.1
+          ],
+          "yaw": -0.1,
+          "scale": 1.2,
+          "action": "guard",
+          "face": "angry"
+        }
+      ],
+      "vo": "I dashed through the gap between them."
+    },
+    {
+      "id": "s47",
+      "from": 2300,
+      "to": 2350,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "punch",
+      "focus": "warden",
+      "action": "slam",
+      "impactFlash": true,
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.9,
+            0,
+            0.5
+          ],
+          "yaw": 0.14,
+          "action": "slam",
+          "face": "determined"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            0.9,
+            0,
+            -1
+          ],
+          "yaw": 3.04,
+          "scale": 1.2,
+          "action": "recoil",
+          "face": "shock"
+        }
+      ],
+      "vo": "A heavy blow buckled his iron chestplate."
+    },
+    {
+      "id": "s48",
+      "from": 2350,
+      "to": 2400,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "medium",
+      "focus": "vexa",
+      "action": "guard",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.7,
+            0,
+            0.4
+          ],
+          "yaw": 0.1,
+          "action": "guard",
+          "face": "angry"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            1,
+            0,
+            -1
+          ],
+          "yaw": -0.1,
+          "scale": 1.2,
+          "action": "recoil",
+          "face": "angry"
+        }
+      ],
+      "vo": "But the tower bell still kept ringing."
+    },
+    {
+      "id": "s49",
+      "from": 2400,
+      "to": 2450,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "close",
+      "focus": "warden",
+      "action": "recoil",
+      "actors": [
+        {
+          "who": "warden",
+          "pos": [
+            0.8,
+            0,
+            -1
+          ],
+          "yaw": -0.1,
+          "scale": 1.2,
+          "action": "recoil",
+          "face": "shock"
+        }
+      ],
+      "vo": "Cracks revealed a seal beneath the mask."
+    },
+    {
+      "id": "s50",
+      "from": 2450,
+      "to": 2500,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "aerial",
+      "focus": "vexa",
+      "action": "circle",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0.4
+          ],
+          "yaw": 0.1,
+          "action": "walk",
+          "face": "smirk"
+        }
+      ],
+      "vo": "The Echo Bell Warden Seal glimmered."
+    },
+    {
+      "id": "s51",
+      "from": 2500,
+      "to": 2550,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "wide",
+      "focus": "warden",
+      "action": "strike",
+      "actors": [
+        {
+          "who": "warden",
+          "pos": [
+            0.9,
+            0,
+            -1
+          ],
+          "yaw": -0.12,
+          "scale": 1.2,
+          "action": "strike",
+          "face": "angry"
+        },
+        {
+          "who": "vexa",
+          "pos": [
+            -0.9,
+            0,
+            0.5
+          ],
+          "yaw": 0.12,
+          "action": "dodge",
+          "face": "determined"
+        }
+      ],
+      "vo": "He lunged; my feet stayed planted."
+    },
+    {
+      "id": "s52",
+      "from": 2550,
+      "to": 2600,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "medium",
+      "focus": "vexa",
+      "action": "recoil",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.75,
+            0,
+            0.45
+          ],
+          "yaw": 0.12,
+          "action": "recoil",
+          "face": "shock"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            0.95,
+            0,
+            -0.9
+          ],
+          "yaw": 3.04,
+          "scale": 1.2,
+          "action": "guard",
+          "face": "angry"
+        }
+      ],
+      "vo": "His claw missed, scraping sparks from stone."
+    },
+    {
+      "id": "s53",
+      "from": 2600,
+      "to": 2650,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "whip",
+      "focus": "vexa",
+      "action": "dash",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.8,
+            0,
+            0.4
+          ],
+          "yaw": 0.15,
+          "action": "dash",
+          "face": "determined"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            1,
+            0,
+            -0.9
+          ],
+          "yaw": -0.1,
+          "scale": 1.2,
+          "action": "guard",
+          "face": "angry"
+        }
+      ],
+      "vo": "I slipped behind him, reaching upward."
+    },
+    {
+      "id": "s54",
+      "from": 2650,
+      "to": 2700,
+      "set": "bell_courtyard",
+      "preset": "night",
+      "type": "medium",
+      "focus": "warden",
+      "action": "strike",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.75,
+            0,
+            0.4
+          ],
+          "yaw": 0.12,
+          "action": "strike",
+          "face": "determined"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            0.95,
+            0,
+            -0.9
+          ],
+          "yaw": 3.04,
+          "scale": 1.2,
+          "action": "recoil",
+          "face": "shock"
+        }
+      ],
+      "vo": "A final strike shattered the bell's clasp."
+    },
+    {
+      "id": "s55",
+      "from": 2700,
+      "to": 2750,
+      "set": "bell_courtyard",
+      "preset": "sunset",
+      "type": "close",
+      "focus": "vexa",
+      "action": "seal",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0.35
+          ],
+          "yaw": 0.04,
+          "action": "guard",
+          "face": "smirk"
+        }
+      ],
+      "vo": "I seized the Echo Bell Warden Seal."
+    },
+    {
+      "id": "s56",
+      "from": 2750,
+      "to": 2800,
+      "set": "bell_courtyard",
+      "preset": "sunset",
+      "type": "ots",
+      "focus": "warden",
+      "action": "recoil",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            -0.9,
+            0,
+            0.4
+          ],
+          "yaw": 0.1,
+          "action": "guard",
+          "face": "smirk"
+        },
+        {
+          "who": "warden",
+          "pos": [
+            0.9,
+            0,
+            -1
+          ],
+          "yaw": 3.04,
+          "scale": 1.2,
+          "action": "recoil",
+          "face": "shock"
+        }
+      ],
+      "vo": "His red chest trim dimmed, never vanished."
+    },
+    {
+      "id": "s57",
+      "from": 2800,
+      "to": 2850,
+      "set": "bell_courtyard",
+      "preset": "sunset",
+      "type": "wide",
+      "focus": "vexa",
+      "action": "resolve",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0.5
+          ],
+          "yaw": -0.1,
+          "action": "walk",
+          "face": "smirk"
+        }
+      ],
+      "vo": "Across town, voices returned like birdsong."
+    },
+    {
+      "id": "s58",
+      "from": 2850,
+      "to": 2900,
+      "set": "town_street",
+      "preset": "sunset",
+      "type": "whip",
+      "focus": "villager",
+      "action": "react",
+      "actors": [
+        {
+          "who": "villager",
+          "pos": [
+            0.5,
+            0,
+            -0.4
+          ],
+          "yaw": -0.1,
+          "action": "idle",
+          "face": "happy"
+        }
+      ],
+      "vo": "The baker laughed; Kael finally spoke."
+    },
+    {
+      "id": "s59",
+      "from": 2900,
+      "to": 2950,
+      "set": "town_street",
+      "preset": "night",
+      "type": "punch",
+      "focus": "vexa",
+      "action": "slam",
+      "impactFlash": true,
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0.3
+          ],
+          "yaw": 0.08,
+          "action": "strike",
+          "face": "shock"
+        }
+      ],
+      "vo": "Then my stolen bell rang again."
+    },
+    {
+      "id": "s60",
+      "from": 2950,
+      "to": 3000,
+      "set": "town_street",
+      "preset": "night",
+      "type": "medium",
+      "focus": "vexa",
+      "action": "teaser",
+      "actors": [
+        {
+          "who": "vexa",
+          "pos": [
+            0,
+            0,
+            0.25
+          ],
+          "yaw": 0.05,
+          "action": "idle",
+          "face": "determined"
+        }
+      ],
+      "vo": "Somewhere beyond, another island answered."
     }
   ]
 }

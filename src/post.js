@@ -7,13 +7,14 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 const grade = {
-  uniforms: {tDiffuse: {value: null}, saturation: {value: 1.1}, contrast: {value: 1.04}, vignette: {value: 0.75}},
+  uniforms: {tDiffuse: {value: null}, saturation: {value: 1.1}, contrast: {value: 1.04}, vignette: {value: 0.75}, impactFlash: {value: 0}},
   vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader: `
     uniform sampler2D tDiffuse;
     uniform float saturation;
     uniform float contrast;
     uniform float vignette;
+    uniform float impactFlash;
     varying vec2 vUv;
     void main() {
       vec4 source = texture2D(tDiffuse, vUv);
@@ -22,6 +23,9 @@ const grade = {
       color = (color - 0.5) * contrast + 0.5;
       vec2 q = (vUv - 0.5) * vec2(0.9, 1.0);
       color *= mix(1.0, vignette, smoothstep(0.30, 0.75, length(q)));
+      float flashLuma = smoothstep(0.22, 0.78, luma);
+      vec3 flashColor = mix(vec3(0.08, 0.06, 0.08), vec3(1.0, 0.72, 0.38), flashLuma);
+      color = mix(color, flashColor, clamp(impactFlash, 0.0, 1.0));
       gl_FragColor = vec4(color, source.a);
     }`,
 };
@@ -56,6 +60,9 @@ export function createPost(renderer, scene, camera) {
     bokeh,
     bloom,
     grade: gradePass,
+    setImpactFlash(active) {
+      gradePass.uniforms.impactFlash.value = active ? 1 : 0;
+    },
     setPreset(preset, focusDistance) {
       const values = {
         day: {strength: 0.18, radius: 0.35, threshold: 1.4, vignette: 0.9, aperture: 0.0008, maxblur: 0.004},

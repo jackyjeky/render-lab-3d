@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {buildTownActor, buildVexa, buildWarden} from './characters.js';
+import {buildHeroNpcActor, buildVexa, buildWarden} from './characters.js';
 import {updateCamera} from './camera.js';
 import {drawCaption} from './captions.js';
 import {createPost} from './post.js';
@@ -12,8 +12,11 @@ const FPS = 30;
 const ACTOR_BUILDERS = {
   vexa: buildVexa,
   warden: buildWarden,
-  kael: (scene, seed) => buildTownActor(scene, seed, 'kael'),
-  npc: (scene, seed) => buildTownActor(scene, seed, 'npc'),
+  kael: (scene, seed) => buildHeroNpcActor(scene, seed, 'kael'),
+  baker: (scene, seed) => buildHeroNpcActor(scene, seed, 'baker'),
+  merchant: (scene, seed) => buildHeroNpcActor(scene, seed, 'merchant'),
+  villager: (scene, seed) => buildHeroNpcActor(scene, seed, 'villager'),
+  npc: (scene, seed) => buildHeroNpcActor(scene, seed, 'villager'),
 };
 
 const color = (value) => new THREE.Color(value);
@@ -129,20 +132,33 @@ function createEngine(episode) {
 
   const shotAt = (frame) => episode.shots.find((shot) => frame >= shot.from && frame < shot.to);
   const renderFrame = (frame, quality = 0.95) => {
-    const shot = shotAt(frame);
+    const shot = shotAt(Math.floor(frame));
     if (!shot) throw new Error(`Frame ${frame} is outside episode ${episode.id}`);
-    const time = frame / FPS;
-    const distance = updateCamera(camera, shot, frame, shot.actors);
-    presetLighting(shot.preset);
-    post.setPreset(shot.preset, distance);
-    updateWorld(time);
-    for (const [who, update] of Object.entries(updateActors)) {
-      const actor = shot.actors.find((entry) => entry.who === who);
-      update(time, actor ? {...actor, visible: true} : {visible: false});
-    }
-    post.composer.render();
     context.clearRect(0, 0, WIDTH, HEIGHT);
-    context.drawImage(renderer.domElement, 0, 0, WIDTH, HEIGHT);
+    const hasMotionBlur = shot.type === 'whip' || shot.action === 'strike' || shot.action === 'slam';
+    const samples = hasMotionBlur ? 4 : 1;
+    if (samples > 1) {
+      context.globalCompositeOperation = 'lighter';
+      context.globalAlpha = 1 / samples;
+    }
+    for (let sample = 0; sample < samples; sample++) {
+      const sampleFrame = frame + (samples > 1 ? sample / 8 : 0);
+      const time = sampleFrame / FPS;
+      const distance = updateCamera(camera, shot, sampleFrame, shot.actors);
+      presetLighting(shot.preset);
+      post.setPreset(shot.preset, distance);
+      const hitFrame = sampleFrame - shot.from;
+      post.setImpactFlash(shot.impactFlash === true && hitFrame >= 9 && hitFrame < 11);
+      updateWorld(time, shot, sampleFrame);
+      for (const [who, update] of Object.entries(updateActors)) {
+        const actor = shot.actors.find((entry) => entry.who === who);
+        update(time, actor ? {...actor, visible: true, event: shot.action, frame: sampleFrame - shot.from} : {visible: false});
+      }
+      post.composer.render();
+      context.drawImage(renderer.domElement, 0, 0, WIDTH, HEIGHT);
+    }
+    context.globalCompositeOperation = 'source-over';
+    context.globalAlpha = 1;
     drawCaption(context, episode.words, frame, episode.captionCase);
     return output.toDataURL('image/jpeg', quality);
   };
@@ -151,7 +167,8 @@ function createEngine(episode) {
 }
 
 window.loadEpisode = async (episode) => {
-  const words = episode.shots.flatMap((shot) => {
+  await document.fonts.load('800 128px Poppins');
+  const words = episode.words?.length ? episode.words : episode.shots.flatMap((shot) => {
     const tokens = shot.vo.match(/\S+/g) ?? [];
     if (tokens.length === 0 || Math.floor((shot.to - shot.from) / tokens.length) < 5) {
       throw new Error(`Shot ${shot.id} cannot fit its subtitle words at five frames minimum`);
@@ -166,7 +183,6 @@ window.loadEpisode = async (episode) => {
   episode.words = words;
   window.engine?.renderer.dispose();
   window.engine = createEngine(episode);
-  await document.fonts.load('800 128px Poppins');
   window.episode = episode;
   window.ready = true;
 };

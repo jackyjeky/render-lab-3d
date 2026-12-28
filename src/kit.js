@@ -47,6 +47,35 @@ export function group(parent, x = 0, y = 0, z = 0) {
   return g;
 }
 
+export function signTexture(label, background = '#3a2636', ink = '#f6d89b') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 1024;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas 2D context unavailable for sign texture');
+  const fill = context.createLinearGradient(0, 0, 512, 1024);
+  fill.addColorStop(0, background);
+  fill.addColorStop(1, '#211723');
+  context.fillStyle = fill;
+  context.fillRect(0, 0, 512, 1024);
+  context.strokeStyle = ink;
+  context.lineWidth = 22;
+  context.strokeRect(24, 24, 464, 976);
+  context.fillStyle = ink;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.font = '800 84px Poppins, sans-serif';
+  const letters = [...label.toUpperCase()];
+  const size = Math.min(104, 780 / Math.max(letters.length, 1));
+  context.font = `800 ${size}px Poppins, sans-serif`;
+  letters.forEach((letter, index) => context.fillText(letter, 256, 512 + (index - (letters.length - 1) / 2) * (size + 12)));
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 // Rounded eight-segment radial lock with a gently tapered tip.
 export function lock(parent, material, pts, width, thick, x = 0, y = 0, z = 0) {
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));

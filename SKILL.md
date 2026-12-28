@@ -220,6 +220,17 @@ Deteksi adegan pada dua video: median 1.4–1.5 s per shot, kuartil 0.87–2.2 s
 
 Pose aksi: keyframe `[frame, pose]` diinterpolasi; impact ditahan 3 frame.
 
+## 4.6 Combat & Hectic Scene Rules
+
+- Semua adegan laga harus deterministik sebagai fungsi murni `(episode.json, frame)`: geometri ber-seed dan easing closed-form; dilarang `Math.random`, waktu dinding, `THREE.Clock`, fisika stateful, Blender, dan aset GLB eksternal.
+- Rig aksi karakter menyediakan `windup`, `strike`, `dash`, `guard`, `dodge`, `recoil`, dan `slam`. Serangan wajib memiliki anticipation 4–8 frame dengan `easeInCubic` serta tarikan bahu/pinggul berlawanan arah, snap 2–4 frame dengan `easeOutExpo`, hitstop 3–5 frame dengan micro-jitter kontak maksimal ±0.015, lalu follow-through/recoil 6–10 frame.
+- Animasi memakai torque seluruh tubuh: yaw/pitch pinggul dan torso mengikuti momentum, kepala menjadi counterweight, kaki depan menapak pada `y = 0`, dan rambut/syal/ekor mantel tertinggal 3–5 frame. Hindari ayunan berkecepatan konstan, sliding, dan melayang.
+- Staging hectic bergantian antara aksi dan reaksi. Pisahkan siluet dua aktor dari satu sama lain dan latar dengan ruang kosong serta rim light terbaca; jangan menumpuk karakter atau mengayun acak bersamaan.
+- Jaga 180-degree rule selama duel. Dutch angle halus ±6–12° hanya saat eskalasi; whip yaw 60° selama 6–8 frame; punch impact FOV 28°→22° memakai `easeOutExpo`. Directional shake sekitar 0.03 untuk dodge/tangkisan dan 0.08–0.10 untuk hantaman berat Warden.
+- Motion blur merata-ratakan empat subframe deterministik `frame + k/8`, hanya untuk whip/serangan. Shake mereda dari frame benturan, tidak menetap.
+- VFX harus bersih dan berbasis frame: arc slash melengkung yang memudar, shockwave ring yang melebar di lantai, debu lantai, serta debris terinstans yang terlontar mengikuti normal benturan. Hindari bola glow datar atau bloom yang menutupi wajah/topeng. `impactFlash: true` hanya untuk satu atau dua pukulan klimaks terbesar, 1–2 frame, high-contrast amber/monochrome silhouette di Grade.
+- Sinkronkan whoosh pada awal strike, turunkan ambience/BGM selama 3–5 frame sebelum hantaman terberat, lalu tempatkan bronze clang/sub-bass pada frame pertama hitstop. VFX, subtitle, dan audio cue ditentukan episode/frame; render tidak pernah mengambil aset dari jaringan.
+
 ## 5. Subtitle (`captions.js`)
 
 [REF]: **satu kata per tampilan**, font geometris bulat tebal (tampak seperti Poppins), putih, outline gelap, pusat di y ≈ 0.67–0.70. Referensi memakai huruf kecil/sentence case; proyek ini **default ALL CAPS**. Set `"case": "asis"` untuk meniru referensi.
