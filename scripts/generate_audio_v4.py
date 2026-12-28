@@ -139,7 +139,7 @@ def cache_key(config: ProviderConfig, script: str) -> str:
 
 
 def is_wave_audio(audio: bytes) -> bool:
-    return len(audio) >= 12 and audio[:4] in {b"RIFF", b"RF64"} and audio[8:12] == b"WAVE"
+    return len(audio) >= 12 and audio[:4] == b"RIFF" and audio[8:12] == b"WAVE"
 
 
 def _request_details(config: ProviderConfig, script: str) -> tuple[str, dict[str, str], bytes, str]:
@@ -153,13 +153,12 @@ def _request_details(config: ProviderConfig, script: str) -> tuple[str, dict[str
                     "text": script,
                     "annotations": [{
                         "type": "speech_metadata",
-                        "speaker": "Narrator",
                         "style": config.style,
                     }],
                 }],
             }],
             "response_format": {"type": "audio"},
-            "generation_config": {"speech_config": {"speakers": [{"speaker": "Narrator", "voice": config.voice}]}},
+            "generation_config": {"speech_config": [{"voice": config.voice}]},
         }
         url = "https://generativelanguage.googleapis.com/v1beta/interactions"
         headers = {"x-goog-api-key": config.api_key, "Content-Type": "application/json"}
@@ -214,6 +213,18 @@ def provider_request(config: ProviderConfig, script: str, max_attempts: int = 2)
                         payload = json.loads(response_data)
                         output_audio = payload.get("output_audio") if isinstance(payload, dict) else None
                         audio_data = output_audio.get("data") if isinstance(output_audio, dict) else None
+                        if not audio_data and isinstance(payload, dict):
+                            steps = payload.get("steps", [])
+                            audio_data = next(
+                                (
+                                    item.get("data")
+                                    for step in reversed(steps)
+                                    if isinstance(step, dict)
+                                    for item in reversed(step.get("content", []))
+                                    if isinstance(item, dict) and item.get("type") == "audio" and item.get("data")
+                                ),
+                                None,
+                            )
                         if not audio_data:
                             raise ProviderFailure("missing audio in response")
                         decoded = base64.b64decode(audio_data, validate=True)
@@ -227,20 +238,81 @@ def provider_request(config: ProviderConfig, script: str, max_attempts: int = 2)
                 return response_data
         except HTTPError as error:
             status = error.code
+            key_name = {
+                "gemini": "GEMINI_API_KEY",
+                "fish": "FISH_AUDIO_API_KEY",
+                "elevenlabs": "ELEVENLABS_API_KEY",
+            }[config.name]
+            summary = http_error_summary(error, {key_name: config.api_key})
             if status == 429:
-                raise ProviderFailure("rate limited or quota unavailable", status_code=status) from None
-            if status in {401, 403}:
-                raise ProviderFailure("authentication or permission denied", status_code=status) from None
+                reason = "rate limited or quota unavailable"
+                if summary:
+                    reason += f": {summary}"
+                raise ProviderFailure(reason, status_code=status) from None
+            if status in {401, 402, 403}:
+                reason = {
+                    401: "authentication denied",
+                    402: "payment required or quota unavailable",
+                    403: "permission denied",
+                }[status]
+                if summary:
+                    reason += f": {summary}"
+                raise ProviderFailure(reason, status_code=status) from None
             if status >= 500 and attempt + 1 < max_attempts:
                 time.sleep(0.5)
                 continue
-            raise ProviderFailure(f"HTTP {status}", status_code=status) from None
+            reason = f"HTTP {status}"
+            if summary:
+                reason += f": {summary}"
+            raise ProviderFailure(reason, status_code=status) from None
         except OSError:
             if attempt + 1 < max_attempts:
                 time.sleep(0.5)
                 continue
             raise ProviderFailure("network timeout or connection failure") from None
     raise ProviderFailure("temporary provider failure")
+
+
+def http_error_summary(error: HTTPError, env: dict[str, str] | None = None) -> str:
+    try:
+        body = error.read(16 * 1024)
+    except OSError:
+        return ""
+    if not body:
+        return ""
+    try:
+        payload = json.loads(body)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return ""
+
+    details: list[str] = []
+    if isinstance(payload, dict):
+        for key in ("status", "code"):
+            value = payload.get(key)
+            if isinstance(value, (str, int)) and str(value).strip():
+                details.append(str(value).strip())
+        for key in ("message", "reason"):
+            value = payload.get(key)
+            if isinstance(value, str) and value.strip():
+                details.append(value.strip())
+        error_value = payload.get("error")
+        if isinstance(error_value, dict):
+            for key in ("code", "status", "message"):
+                value = error_value.get(key)
+                if isinstance(value, (str, int)) and str(value).strip():
+                    details.append(str(value).strip())
+        elif isinstance(error_value, str) and error_value.strip():
+            details.append(error_value.strip())
+        detail = payload.get("detail")
+        if isinstance(detail, str) and detail.strip():
+            details.append(detail.strip())
+        elif isinstance(detail, (dict, list)):
+            details.append(json.dumps(detail, ensure_ascii=True, separators=(",", ":")))
+    if not details:
+        return ""
+    safe = redact_secrets(" | ".join(details), env)
+    safe = re.sub(r"[\x00-\x1f\x7f]+", " ", safe)
+    return re.sub(r"\s+", " ", safe).strip()[:250]
 
 
 def select_provider_audio(
@@ -349,33 +421,54 @@ def ffmpeg() -> str:
     configured = os.environ.get("FFMPEG_PATH")
     if configured:
         return configured
+    system_binary = shutil.which("ffmpeg")
+    if system_binary:
+        return system_binary
     try:
-        bundled = subprocess.check_output(
+        bundled = subprocess.run(
             ["node", "--input-type=module", "-e", "import ffmpeg from 'ffmpeg-static'; console.log(ffmpeg ?? '')"],
             cwd=ROOT,
             text=True,
-        ).strip()
+            check=False,
+            capture_output=True,
+        ).stdout.strip()
         if bundled:
             return bundled
-    except (OSError, subprocess.CalledProcessError):
+    except OSError:
         pass
-    return shutil.which("ffmpeg") or "ffmpeg"
+    return "ffmpeg"
+
+
+def ffprobe() -> str:
+    configured = os.environ.get("FFPROBE_PATH")
+    if configured:
+        return configured
+    return shutil.which("ffprobe") or "ffprobe"
+
+
+def audio_duration(source: Path) -> float:
+    result = subprocess.run(
+        [
+            ffprobe(), "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", str(source),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    try:
+        duration = float(result.stdout.strip())
+    except ValueError as error:
+        raise RuntimeError(f"FFprobe returned an invalid duration for {source}") from error
+    if not math.isfinite(duration) or duration <= 0:
+        raise RuntimeError(f"FFprobe returned an invalid duration for {source}")
+    return duration
 
 
 def convert_to_wav(source: Path, target: Path, duration: float | None = None) -> None:
     filters = []
     if duration is not None:
-        probe = subprocess.run(
-            [ffmpeg(), "-hide_banner", "-i", str(source), "-f", "null", "-"],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-        match = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", probe.stderr)
-        if not match:
-            raise RuntimeError(f"FFmpeg could not read audio duration from {source}")
-        hours, minutes, seconds = match.groups()
-        source_duration = int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+        source_duration = audio_duration(source)
         if source_duration > duration:
             tempo = source_duration / duration
             while tempo > 2:
@@ -493,6 +586,8 @@ def build_local_voiceover(episode: dict, temporary: Path, voice_name: str, allow
 
 
 def build_provider_voiceover(audio: bytes, temporary: Path, duration: float | None = None) -> Path:
+    if not is_wave_audio(audio):
+        raise RuntimeError("Provider output must be a RIFF/WAVE file; refusing to wrap non-WAV audio")
     source = temporary / "provider-source.wav"
     normalized = temporary / "provider-normalized.wav"
     master = OUT_DIR / "ep001_vo.wav"
@@ -512,19 +607,7 @@ def build_provider_voiceover(audio: bytes, temporary: Path, duration: float | No
 
 
 def measure_audio(path: Path) -> tuple[float, float]:
-    duration_probe = subprocess.run(
-        [
-            ffmpeg(), "-hide_banner", "-i", str(path), "-f", "null", "-",
-        ],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    match = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", duration_probe.stderr)
-    if not match:
-        raise RuntimeError("Unable to measure mastered audio duration")
-    hours, minutes, seconds = match.groups()
-    duration = int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+    duration = audio_duration(path)
     loudness_probe = subprocess.run(
         [
             ffmpeg(), "-hide_banner", "-nostats", "-i", str(path),
