@@ -134,8 +134,8 @@ export function buildVexa(scene, seed = 101) {
     locks.push({ g, amp, p: locks.length * 0.73 });
   };
   // poni (menyapu ke kanan, menyisakan mata)
-  const bangs = [[-0.29, -0.06, 0.34], [-0.21, -0.02, 0.2], [-0.12, 0.05, 0.19], [-0.04, 0.09, 0.27], [0.05, 0.1, 0.18], [0.14, 0.1, 0.17], [0.22, 0.08, 0.2], [0.29, 0.05, 0.33]];
-  bangs.forEach(([x, dx, len], i) => add([[0, 0, -0.07], [dx * 0.4, -0.03, 0.05], [dx * 0.9, -len * 0.62, 0.075], [dx * 1.35, -len, 0.05]], 0.15, 0.055, x, 0.6 + (i % 2) * 0.012, 0.26, 0.035));
+  const bangs = [[-0.29, -0.06, 0.24], [-0.21, -0.02, 0.16], [-0.12, 0.05, 0.15], [-0.04, 0.09, 0.21], [0.05, 0.1, 0.15], [0.14, 0.1, 0.14], [0.22, 0.08, 0.16], [0.29, 0.05, 0.23]];
+  bangs.forEach(([x, dx, len], i) => add([[0, 0, -0.07], [dx * 0.4, -0.03, 0.05], [dx * 0.9, -len * 0.62, 0.075], [dx * 1.35, -len, 0.05]], 0.18, 0.075, x, 0.58 + (i % 2) * 0.012, 0.28, 0.035));
   for (const s of [-1, 1]) {
     add([[0, 0, 0], [s * 0.07, -0.18, 0.03], [s * 0.05, -0.4, 0.05], [s * 0.01, -0.58, 0.08]], 0.16, 0.07, s * 0.31, 0.54, 0.19, 0.06);
     add([[0, 0, 0], [s * 0.1, -0.16, -0.02], [s * 0.12, -0.34, -0.05], [s * 0.2, -0.46, -0.05]], 0.2, 0.09, s * 0.32, 0.52, 0.0, 0.07);
@@ -459,6 +459,7 @@ export function buildHeroNpcActor(scene, seed = 301, role = 'villager') {
   const root = group(scene);
   const legs = [];
   const arms = [];
+  const forearms = [];
   const locks = [];
   const faceTextures = Object.fromEntries(['neutral', 'smirk', 'angry', 'shock', 'closed', 'happy'].map((key) => [key, T.face(key, style.iris)]));
   const faceMaterial = new THREE.MeshStandardMaterial({
@@ -481,11 +482,13 @@ export function buildHeroNpcActor(scene, seed = 301, role = 'villager') {
     arm.rotation.z = side * 0.12;
     box(arm, cloth, 0.31, 0.37, 0.34, side * 0.035, -0.15, 0, 0.07);
     const forearm = group(arm, side * 0.04, -0.32, 0.015);
-    forearm.rotation.z = -side * 0.18;
+    forearm.rotation.z = -side * (isBaker ? 0.3 : 0.18);
+    forearm.rotation.x = isBaker ? -0.7 : 0;
     box(forearm, cloth, 0.29, 0.34, 0.32, 0, -0.12, 0, 0.065);
     box(forearm, trim, 0.31, 0.065, 0.34, 0, -0.27, 0, 0.02);
-    box(forearm, skin, 0.23, 0.2, 0.25, 0, -0.34, 0.025, 0.05);
+    box(forearm, skin, 0.23, 0.2, 0.25, 0, -0.4, 0.035, 0.05);
     arms.push(arm);
+    forearms.push(forearm);
   }
   box(root, cloth, 0.79, 0.76, 0.46, 0, 1.34, 0, 0.11);
   box(root, apron, 0.56, 0.57, 0.055, 0, 1.35, 0.25, 0.045);
@@ -512,7 +515,7 @@ export function buildHeroNpcActor(scene, seed = 301, role = 'villager') {
   };
   for (let i = 0; i < 9; i++) {
     const u = i / 8 - 0.5, sweep = isKael ? 0.11 : role === 'merchant' ? -0.09 : 0.04;
-    addLock([[0, 0, -0.11], [u * 0.07, 0.02, 0.02], [sweep + u * 0.09, -0.12, 0.12], [sweep + u * 0.14, -0.21 - (i % 3) * 0.02, 0.09]], 0.17, 0.095, u * 0.52, 0.66, 0.16, i * 0.73);
+    addLock([[0, 0, -0.11], [u * 0.07, 0.02, 0.02], [sweep + u * 0.09, -0.12, 0.12], [sweep + u * 0.14, -0.21 - (i % 3) * 0.02, 0.09]], 0.17, 0.095, u * 0.52, 0.62, 0.24, i * 0.73);
   }
   for (let i = 0; i < 8; i++) {
     const side = i < 4 ? -1 : 1, u = (i % 4) / 3;
@@ -530,7 +533,7 @@ export function buildHeroNpcActor(scene, seed = 301, role = 'villager') {
     box(hat, trim, 0.43, 0.05, 0.4, 0, -0.08, 0, 0.018);
   } else if (isKael) {
     box(head, sash, 0.68, 0.1, 0.39, 0, 0.57, 0.04, 0.03);
-    lock(head, sash, [[0, 0, 0], [0.03, -0.12, 0.06], [0.08, -0.27, 0.06]], 0.16, 0.07, 0.08, 0.1, 0.3);
+    lock(head, sash, [[0, 0, 0], [0.04, -0.07, -0.015], [0.08, -0.14, -0.04]], 0.12, 0.05, 0.31, 0.55, 0.08);
   } else {
     const kerchief = box(head, apron, 0.72, 0.1, 0.52, 0, 0.62, -0.02, 0.045);
     kerchief.rotation.z = role === 'merchant' ? -0.08 : 0.04;
@@ -539,9 +542,9 @@ export function buildHeroNpcActor(scene, seed = 301, role = 'villager') {
 
   const prop = group(root);
   if (isBaker) {
-    const tray = group(prop, 0.47, 0.62, 0.48);
-    box(tray, wood, 0.55, 0.08, 0.42, 0, 0, 0, 0.035);
-    box(tray, trim, 0.57, 0.045, 0.04, 0, 0.055, 0.19, 0.015);
+    const tray = group(prop, 0, 0.96, 0.28);
+    box(tray, wood, 0.62, 0.08, 0.42, 0, 0, 0, 0.035);
+    box(tray, trim, 0.64, 0.045, 0.04, 0, 0.055, 0.19, 0.015);
     box(tray, wood, 0.085, 0.17, 0.09, -0.045, -0.12, -0.04, 0.025);
     for (let i = 0; i < 3; i++) {
       const loaf = mesh(new THREE.SphereGeometry(0.105, 12, 8), mat(T.fabric(T.fnv1a(`${seed}:bread-${i}`), '#d89952')), tray, -0.16 + i * 0.16, 0.1, 0, false);
@@ -572,8 +575,10 @@ export function buildHeroNpcActor(scene, seed = 301, role = 'villager') {
     root.scale.setScalar(cfg.scale ?? (isKael ? 0.98 : 0.94));
     legs.forEach((leg, index) => { leg.rotation.x = gait * (index ? -0.42 : 0.42); });
     arms.forEach((arm, index) => {
-      arm.rotation.z = (index ? 1 : -1) * (0.12 - gait * 0.2) + pose.arms * (index ? 1 : -1);
-      arm.rotation.x = pose.pitch * 0.28;
+      const side = index ? 1 : -1;
+      arm.rotation.z = isBaker ? -side * 0.18 : side * (0.12 - gait * 0.2) + pose.arms * side;
+      arm.rotation.x = isBaker ? 0 : pose.pitch * 0.28;
+      if (isBaker) forearms[index].rotation.z = -side * 0.3;
     });
     head.rotation.set(-pose.pitch * 0.45, -pose.yaw * 0.4, -pose.roll * 0.35);
     head.position.y = 1.8 + Math.sin(t * 3.6) * 0.006;
