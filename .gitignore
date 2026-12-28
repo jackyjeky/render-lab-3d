@@ -10,6 +10,8 @@ service-account*.json
 node_modules/
 build/
 out/
+.cache/kokoro/
+out/vo_audition/
 .venv/
 __pycache__/
 *.pyc

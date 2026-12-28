@@ -23,15 +23,38 @@ jobs:
           cache: npm
 
       - name: Install Chromium and FFmpeg dependencies
+        timeout-minutes: 10
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+          timeout 8m sudo apt-get update
+          timeout 8m sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Cache Kokoro v1.0 CPU model and voices
+        id: kokoro-cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/kokoro
+          key: kokoro-v1.0-int8-${{ runner.os }}-onnx-${{ hashFiles('scripts/requirements.txt') }}
+
+      - name: Install Kokoro ONNX CPU dependencies
+        timeout-minutes: 5
+        run: python -m pip install 'kokoro-onnx==0.7.0' 'soundfile>=0.13.0,<1'
+
+      - name: Prepare Kokoro v1.0 model cache
+        timeout-minutes: 5
+        run: python scripts/generate_audio_v4.py --download-model-only
 
       - name: Install JavaScript dependencies
+        timeout-minutes: 10
         run: npm ci
 
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 10
+        run: npx playwright install chromium
 
       - name: Type-check
         run: npx tsc --noEmit

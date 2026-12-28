@@ -8,12 +8,12 @@
   "words": [
     {
       "start": 0,
-      "end": 6,
+      "end": 5,
       "text": "ONE",
       "accent": false
     },
     {
-      "start": 6,
+      "start": 5,
       "end": 11,
       "text": "CLAP",
       "accent": false
@@ -32,2420 +32,2396 @@
     },
     {
       "start": 23,
-      "end": 29,
+      "end": 28,
       "text": "VOICE",
       "accent": false
     },
     {
-      "start": 29,
-      "end": 34,
+      "start": 28,
+      "end": 33,
       "text": "ACROSS",
       "accent": false
     },
     {
-      "start": 34,
-      "end": 39,
+      "start": 33,
+      "end": 38,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 39,
-      "end": 44,
-      "text": "ISLAND.",
+      "start": 38,
+      "end": 43,
+      "text": "ISLAND",
       "accent": false
     },
     {
-      "start": 51,
-      "end": 56,
-      "text": "BELOW,",
+      "start": 60,
+      "end": 65,
+      "text": "BELOW",
       "accent": false
     },
     {
-      "start": 64,
-      "end": 69,
+      "start": 65,
+      "end": 70,
       "text": "ROOFTOPS",
       "accent": false
     },
     {
-      "start": 69,
-      "end": 74,
+      "start": 70,
+      "end": 75,
       "text": "CROWD",
       "accent": false
     },
     {
-      "start": 74,
-      "end": 79,
+      "start": 75,
+      "end": 80,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 79,
-      "end": 84,
+      "start": 80,
+      "end": 85,
       "text": "STREETS",
       "accent": false
     },
     {
-      "start": 84,
-      "end": 89,
+      "start": 85,
+      "end": 90,
       "text": "BENEATH",
       "accent": false
     },
     {
-      "start": 89,
-      "end": 94,
-      "text": "THE",
+      "start": 90,
+      "end": 95,
+      "text": "DISTANT",
       "accent": false
     },
     {
-      "start": 94,
-      "end": 99,
-      "text": "PEAKS.",
-      "accent": false
-    },
-    {
-      "start": 105,
-      "end": 110,
-      "text": "I",
+      "start": 95,
+      "end": 100,
+      "text": "PEAKS",
       "accent": false
     },
     {
       "start": 110,
       "end": 115,
-      "text": "CAME",
+      "text": "I",
       "accent": false
     },
     {
       "start": 115,
       "end": 120,
-      "text": "TO",
+      "text": "CAME",
       "accent": false
     },
     {
       "start": 120,
       "end": 125,
-      "text": "TEST",
+      "text": "TO",
       "accent": false
     },
     {
       "start": 125,
       "end": 130,
-      "text": "THIS",
+      "text": "TEST",
       "accent": false
     },
     {
       "start": 130,
       "end": 135,
-      "text": "ISLAND'S",
+      "text": "THIS",
       "accent": false
     },
     {
       "start": 135,
       "end": 140,
-      "text": "STRANGEST",
+      "text": "ISLAND'S",
       "accent": false
     },
     {
       "start": 140,
       "end": 145,
-      "text": "LAW.",
+      "text": "STRANGEST",
       "accent": false
     },
     {
-      "start": 154,
-      "end": 159,
+      "start": 145,
+      "end": 150,
+      "text": "LAW",
+      "accent": false
+    },
+    {
+      "start": 165,
+      "end": 170,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 159,
-      "end": 164,
+      "start": 170,
+      "end": 175,
       "text": "BAKER",
       "accent": false
     },
     {
-      "start": 164,
-      "end": 169,
-      "text": "NEEDS",
+      "start": 175,
+      "end": 180,
+      "text": "KNEADS",
       "accent": false
     },
     {
-      "start": 169,
-      "end": 174,
+      "start": 180,
+      "end": 185,
       "text": "DOUGH",
       "accent": false
     },
     {
-      "start": 174,
-      "end": 179,
-      "text": "AND",
+      "start": 185,
+      "end": 190,
+      "text": "IN",
       "accent": false
     },
     {
-      "start": 179,
-      "end": 184,
+      "start": 190,
+      "end": 195,
       "text": "PADDED",
       "accent": false
     },
     {
-      "start": 184,
-      "end": 189,
-      "text": "GLOVES.",
+      "start": 195,
+      "end": 200,
+      "text": "GLOVES",
       "accent": false
     },
     {
-      "start": 203,
-      "end": 208,
+      "start": 215,
+      "end": 220,
       "text": "EVEN",
       "accent": false
     },
     {
-      "start": 208,
-      "end": 213,
+      "start": 220,
+      "end": 225,
       "text": "A",
       "accent": false
     },
     {
-      "start": 213,
-      "end": 218,
+      "start": 225,
+      "end": 230,
       "text": "WHISPER",
       "accent": false
     },
     {
-      "start": 218,
-      "end": 223,
+      "start": 230,
+      "end": 235,
       "text": "COULD",
       "accent": false
     },
     {
-      "start": 223,
-      "end": 228,
+      "start": 235,
+      "end": 240,
       "text": "SUMMON",
       "accent": false
     },
     {
-      "start": 228,
-      "end": 233,
+      "start": 240,
+      "end": 245,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 233,
-      "end": 238,
-      "text": "BELL",
-      "accent": true
-    },
-    {
-      "start": 238,
-      "end": 243,
-      "text": "-RINGER.",
+      "start": 245,
+      "end": 250,
+      "text": "BELL-RINGER",
       "accent": false
     },
     {
-      "start": 256,
-      "end": 261,
+      "start": 265,
+      "end": 270,
       "text": "HIS",
       "accent": false
     },
     {
-      "start": 261,
-      "end": 266,
+      "start": 270,
+      "end": 275,
       "text": "BELL",
       "accent": true
     },
     {
-      "start": 266,
-      "end": 271,
+      "start": 275,
+      "end": 280,
       "text": "STOLE",
       "accent": false
     },
     {
-      "start": 271,
-      "end": 276,
+      "start": 280,
+      "end": 285,
       "text": "EVERY",
       "accent": false
     },
     {
-      "start": 276,
-      "end": 281,
+      "start": 285,
+      "end": 290,
       "text": "VOICE",
       "accent": false
     },
     {
-      "start": 281,
-      "end": 286,
+      "start": 290,
+      "end": 295,
       "text": "UNTIL",
       "accent": false
     },
     {
-      "start": 286,
-      "end": 291,
-      "text": "DAWN.",
+      "start": 295,
+      "end": 300,
+      "text": "DAWN",
       "accent": false
     },
     {
-      "start": 307,
-      "end": 312,
+      "start": 315,
+      "end": 320,
       "text": "OLD",
       "accent": false
     },
     {
-      "start": 312,
-      "end": 317,
-      "text": "KALE",
+      "start": 320,
+      "end": 325,
+      "text": "KAEL",
       "accent": false
     },
     {
-      "start": 317,
-      "end": 322,
+      "start": 325,
+      "end": 330,
       "text": "SWEPT",
       "accent": false
     },
     {
-      "start": 322,
-      "end": 327,
+      "start": 330,
+      "end": 335,
       "text": "WITHOUT",
       "accent": false
     },
     {
-      "start": 327,
-      "end": 332,
+      "start": 335,
+      "end": 340,
       "text": "TOUCHING",
       "accent": false
     },
     {
-      "start": 332,
-      "end": 337,
+      "start": 340,
+      "end": 345,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 337,
-      "end": 342,
-      "text": "STONES.",
+      "start": 345,
+      "end": 350,
+      "text": "STONES",
       "accent": false
     },
     {
-      "start": 354,
-      "end": 359,
+      "start": 365,
+      "end": 370,
       "text": "HE",
       "accent": false
     },
     {
-      "start": 359,
-      "end": 364,
+      "start": 370,
+      "end": 375,
       "text": "WARNED",
       "accent": false
     },
     {
-      "start": 364,
-      "end": 369,
-      "text": "ME,",
+      "start": 375,
+      "end": 380,
+      "text": "ME",
       "accent": false
     },
     {
-      "start": 369,
-      "end": 374,
+      "start": 380,
+      "end": 385,
       "text": "SILENCE",
       "accent": true
     },
     {
-      "start": 374,
-      "end": 379,
+      "start": 385,
+      "end": 390,
       "text": "KEEPS",
       "accent": false
     },
     {
-      "start": 379,
-      "end": 384,
+      "start": 390,
+      "end": 395,
       "text": "EVERYONE",
       "accent": false
     },
     {
-      "start": 384,
-      "end": 391,
-      "text": "SAFE.",
-      "accent": false
-    },
-    {
-      "start": 405,
-      "end": 410,
-      "text": "A",
-      "accent": false
-    },
-    {
-      "start": 410,
-      "end": 415,
-      "text": "VILLAGER",
+      "start": 395,
+      "end": 400,
+      "text": "SAFE",
       "accent": false
     },
     {
       "start": 415,
       "end": 420,
-      "text": "FROZE",
+      "text": "A",
       "accent": false
     },
     {
       "start": 420,
       "end": 425,
-      "text": "BENEATH",
+      "text": "VILLAGER",
       "accent": false
     },
     {
       "start": 425,
       "end": 430,
-      "text": "THE",
+      "text": "FROZE",
       "accent": false
     },
     {
       "start": 430,
       "end": 435,
-      "text": "HANGING",
+      "text": "BENEATH",
       "accent": false
     },
     {
       "start": 435,
-      "end": 443,
-      "text": "LANTERNS.",
+      "end": 440,
+      "text": "THE",
       "accent": false
     },
     {
-      "start": 457,
-      "end": 462,
+      "start": 440,
+      "end": 445,
+      "text": "HANGING",
+      "accent": false
+    },
+    {
+      "start": 445,
+      "end": 450,
+      "text": "LANTERNS",
+      "accent": false
+    },
+    {
+      "start": 470,
+      "end": 475,
       "text": "FRUIT",
       "accent": false
     },
     {
-      "start": 462,
-      "end": 467,
-      "text": "ROLLED",
-      "accent": false
-    },
-    {
-      "start": 467,
-      "end": 472,
-      "text": "SILENTLY",
-      "accent": false
-    },
-    {
-      "start": 472,
+      "start": 475,
       "end": 480,
-      "text": "ACROSS",
+      "text": "ROLLED",
       "accent": false
     },
     {
       "start": 480,
       "end": 485,
-      "text": "THE",
+      "text": "SILENTLY",
       "accent": false
     },
     {
       "start": 485,
       "end": 490,
-      "text": "PLAZA.",
+      "text": "ACROSS",
       "accent": false
     },
     {
-      "start": 506,
-      "end": 511,
-      "text": "NO",
-      "accent": false
-    },
-    {
-      "start": 511,
-      "end": 516,
-      "text": "ONE",
-      "accent": false
-    },
-    {
-      "start": 516,
-      "end": 521,
-      "text": "DARED",
-      "accent": false
-    },
-    {
-      "start": 521,
-      "end": 526,
-      "text": "CALL",
-      "accent": false
-    },
-    {
-      "start": 526,
-      "end": 533,
-      "text": "FOR",
-      "accent": false
-    },
-    {
-      "start": 533,
-      "end": 538,
-      "text": "HELP.",
-      "accent": false
-    },
-    {
-      "start": 553,
-      "end": 558,
+      "start": 490,
+      "end": 495,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 558,
-      "end": 563,
+      "start": 495,
+      "end": 500,
+      "text": "PLAZA",
+      "accent": false
+    },
+    {
+      "start": 520,
+      "end": 525,
+      "text": "NO",
+      "accent": false
+    },
+    {
+      "start": 525,
+      "end": 530,
+      "text": "ONE",
+      "accent": false
+    },
+    {
+      "start": 530,
+      "end": 535,
+      "text": "DARED",
+      "accent": false
+    },
+    {
+      "start": 535,
+      "end": 540,
+      "text": "CALL",
+      "accent": false
+    },
+    {
+      "start": 540,
+      "end": 545,
+      "text": "FOR",
+      "accent": false
+    },
+    {
+      "start": 545,
+      "end": 550,
+      "text": "HELP",
+      "accent": false
+    },
+    {
+      "start": 565,
+      "end": 570,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 570,
+      "end": 575,
       "text": "DOUGH",
-      "accent": false
-    },
-    {
-      "start": 563,
-      "end": 568,
-      "text": "STILL",
-      "accent": false
-    },
-    {
-      "start": 568,
-      "end": 573,
-      "text": "ROSE,",
       "accent": false
     },
     {
       "start": 575,
       "end": 580,
-      "text": "WARM",
+      "text": "STILL",
       "accent": false
     },
     {
       "start": 580,
       "end": 585,
-      "text": "AND",
+      "text": "ROSE",
       "accent": false
     },
     {
       "start": 585,
-      "end": 591,
-      "text": "FRAGRANT.",
+      "end": 590,
+      "text": "WARM",
       "accent": false
     },
     {
-      "start": 605,
-      "end": 610,
-      "text": "SHE",
+      "start": 590,
+      "end": 595,
+      "text": "AND",
       "accent": false
     },
     {
-      "start": 610,
-      "end": 615,
-      "text": "OFFERED",
+      "start": 595,
+      "end": 600,
+      "text": "FRAGRANT",
       "accent": false
     },
     {
       "start": 615,
       "end": 620,
-      "text": "BREAD",
+      "text": "SHE",
       "accent": false
     },
     {
       "start": 620,
       "end": 625,
-      "text": "WITH",
+      "text": "OFFERED",
       "accent": false
     },
     {
       "start": 625,
       "end": 630,
-      "text": "A",
+      "text": "BREAD",
       "accent": false
     },
     {
       "start": 630,
       "end": 635,
-      "text": "TREMBLING",
+      "text": "WITH",
       "accent": false
     },
     {
       "start": 635,
       "end": 640,
-      "text": "SMILE.",
+      "text": "A",
       "accent": false
     },
     {
-      "start": 655,
-      "end": 660,
-      "text": "I",
+      "start": 640,
+      "end": 645,
+      "text": "TREMBLING",
+      "accent": false
+    },
+    {
+      "start": 645,
+      "end": 650,
+      "text": "SMILE",
       "accent": false
     },
     {
       "start": 660,
       "end": 665,
-      "text": "TRACED",
+      "text": "I",
       "accent": false
     },
     {
       "start": 665,
       "end": 670,
-      "text": "THE",
+      "text": "TRACED",
       "accent": false
     },
     {
       "start": 670,
       "end": 675,
-      "text": "RULE",
+      "text": "THE",
       "accent": false
     },
     {
       "start": 675,
       "end": 680,
-      "text": "THROUGH",
+      "text": "RULE",
       "accent": false
     },
     {
       "start": 680,
       "end": 685,
-      "text": "EVERY",
+      "text": "THROUGH",
       "accent": false
     },
     {
       "start": 685,
       "end": 690,
-      "text": "CROWDED",
+      "text": "EVERY",
       "accent": false
     },
     {
       "start": 690,
       "end": 695,
-      "text": "STALL.",
+      "text": "CROWDED",
       "accent": false
     },
     {
-      "start": 707,
-      "end": 712,
+      "start": 695,
+      "end": 700,
+      "text": "STALL",
+      "accent": false
+    },
+    {
+      "start": 715,
+      "end": 720,
       "text": "COINS",
       "accent": false
     },
     {
-      "start": 712,
-      "end": 717,
+      "start": 720,
+      "end": 725,
       "text": "CHANGED",
       "accent": false
     },
     {
-      "start": 717,
-      "end": 722,
+      "start": 725,
+      "end": 730,
       "text": "HANDS",
       "accent": false
     },
     {
-      "start": 722,
-      "end": 727,
+      "start": 730,
+      "end": 735,
       "text": "WITHOUT",
       "accent": false
     },
     {
-      "start": 727,
-      "end": 732,
+      "start": 735,
+      "end": 740,
       "text": "A",
       "accent": false
     },
     {
-      "start": 732,
-      "end": 737,
+      "start": 740,
+      "end": 745,
       "text": "SINGLE",
       "accent": false
     },
     {
-      "start": 737,
-      "end": 742,
-      "text": "SOUND.",
-      "accent": false
-    },
-    {
-      "start": 755,
-      "end": 760,
-      "text": "THE",
-      "accent": false
-    },
-    {
-      "start": 760,
-      "end": 765,
-      "text": "MERCHANT",
+      "start": 745,
+      "end": 750,
+      "text": "SOUND",
       "accent": false
     },
     {
       "start": 765,
       "end": 770,
-      "text": "POINTED",
-      "accent": false
-    },
-    {
-      "start": 770,
-      "end": 776,
-      "text": "TOWARD",
-      "accent": false
-    },
-    {
-      "start": 776,
-      "end": 781,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 781,
-      "end": 786,
+      "start": 770,
+      "end": 775,
+      "text": "MERCHANT",
+      "accent": false
+    },
+    {
+      "start": 775,
+      "end": 780,
+      "text": "POINTED",
+      "accent": false
+    },
+    {
+      "start": 780,
+      "end": 785,
+      "text": "TOWARD",
+      "accent": false
+    },
+    {
+      "start": 785,
+      "end": 790,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 790,
+      "end": 795,
       "text": "BELL",
       "accent": true
     },
     {
-      "start": 786,
-      "end": 791,
-      "text": "TOWER.",
-      "accent": false
-    },
-    {
-      "start": 805,
-      "end": 810,
-      "text": "ITS",
-      "accent": false
-    },
-    {
-      "start": 810,
-      "end": 815,
-      "text": "BRONZE",
+      "start": 795,
+      "end": 800,
+      "text": "TOWER",
       "accent": false
     },
     {
       "start": 815,
       "end": 820,
-      "text": "SHADOW",
+      "text": "ITS",
       "accent": false
     },
     {
       "start": 820,
       "end": 825,
-      "text": "CROSSED",
+      "text": "BRONZE",
       "accent": false
     },
     {
       "start": 825,
       "end": 830,
-      "text": "THE",
+      "text": "SHADOW",
       "accent": false
     },
     {
       "start": 830,
       "end": 835,
-      "text": "RED",
+      "text": "CROSSED",
       "accent": false
     },
     {
       "start": 835,
       "end": 840,
-      "text": "ROOFTOPS.",
+      "text": "THE",
       "accent": false
     },
     {
       "start": 840,
-      "end": 857,
-      "text": "KALE",
+      "end": 845,
+      "text": "RED",
       "accent": false
     },
     {
-      "start": 857,
-      "end": 862,
+      "start": 845,
+      "end": 850,
+      "text": "ROOFTOPS",
+      "accent": false
+    },
+    {
+      "start": 870,
+      "end": 875,
+      "text": "KAEL",
+      "accent": false
+    },
+    {
+      "start": 875,
+      "end": 880,
       "text": "SWEPT",
       "accent": false
     },
     {
-      "start": 862,
-      "end": 867,
-      "text": "FASTER,",
+      "start": 880,
+      "end": 885,
+      "text": "FASTER",
       "accent": false
     },
     {
-      "start": 878,
-      "end": 883,
+      "start": 885,
+      "end": 890,
       "text": "HIDING",
       "accent": false
     },
     {
-      "start": 883,
-      "end": 888,
+      "start": 890,
+      "end": 895,
       "text": "EVERY",
       "accent": false
     },
     {
-      "start": 888,
-      "end": 893,
-      "text": "FOOTPRINT.",
+      "start": 895,
+      "end": 900,
+      "text": "FOOTPRINT",
       "accent": false
     },
     {
-      "start": 904,
-      "end": 909,
+      "start": 915,
+      "end": 920,
       "text": "HIS",
       "accent": false
     },
     {
-      "start": 909,
-      "end": 914,
+      "start": 920,
+      "end": 925,
       "text": "SCARF",
       "accent": false
     },
     {
-      "start": 914,
-      "end": 919,
+      "start": 925,
+      "end": 930,
       "text": "CONCEALED",
       "accent": false
     },
     {
-      "start": 919,
-      "end": 924,
+      "start": 930,
+      "end": 935,
       "text": "A",
       "accent": false
     },
     {
-      "start": 924,
-      "end": 929,
+      "start": 935,
+      "end": 940,
       "text": "TINY",
       "accent": false
     },
     {
-      "start": 929,
-      "end": 934,
+      "start": 940,
+      "end": 945,
       "text": "BRASS",
       "accent": false
     },
     {
-      "start": 934,
-      "end": 939,
-      "text": "LANTERN.",
+      "start": 945,
+      "end": 950,
+      "text": "LANTERN",
       "accent": false
     },
     {
-      "start": 952,
-      "end": 957,
+      "start": 970,
+      "end": 975,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 957,
-      "end": 962,
+      "start": 975,
+      "end": 980,
       "text": "LAW",
       "accent": false
     },
     {
-      "start": 962,
-      "end": 967,
-      "text": "-PUNCHED",
+      "start": 980,
+      "end": 985,
+      "text": "PUNISHED",
       "accent": false
     },
     {
-      "start": 967,
-      "end": 972,
-      "text": "VOLUME,",
+      "start": 985,
+      "end": 990,
+      "text": "VOLUME",
       "accent": false
     },
     {
-      "start": 977,
-      "end": 982,
+      "start": 990,
+      "end": 995,
       "text": "NOT",
       "accent": false
     },
     {
-      "start": 982,
-      "end": 987,
-      "text": "VIBRATION.",
+      "start": 995,
+      "end": 1000,
+      "text": "VIBRATION",
       "accent": false
     },
     {
-      "start": 1003,
-      "end": 1008,
+      "start": 1015,
+      "end": 1020,
       "text": "A",
       "accent": false
     },
     {
-      "start": 1008,
-      "end": 1013,
+      "start": 1020,
+      "end": 1025,
       "text": "FALLING",
       "accent": false
     },
     {
-      "start": 1013,
-      "end": 1018,
+      "start": 1025,
+      "end": 1030,
       "text": "BASKET",
       "accent": false
     },
     {
-      "start": 1018,
-      "end": 1025,
+      "start": 1030,
+      "end": 1035,
       "text": "RATTLED",
       "accent": false
     },
     {
-      "start": 1025,
-      "end": 1033,
+      "start": 1035,
+      "end": 1040,
       "text": "AGAINST",
       "accent": false
     },
     {
-      "start": 1033,
-      "end": 1038,
+      "start": 1040,
+      "end": 1045,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 1038,
-      "end": 1043,
-      "text": "PAVING.",
+      "start": 1045,
+      "end": 1050,
+      "text": "PAVING",
       "accent": false
     },
     {
-      "start": 1054,
-      "end": 1059,
+      "start": 1065,
+      "end": 1070,
       "text": "I",
       "accent": false
     },
     {
-      "start": 1059,
-      "end": 1064,
+      "start": 1070,
+      "end": 1075,
       "text": "CLAPPED",
       "accent": false
     },
     {
-      "start": 1064,
-      "end": 1069,
-      "text": "ONCE.",
+      "start": 1075,
+      "end": 1080,
+      "text": "ONCE",
       "accent": false
     },
     {
-      "start": 1073,
-      "end": 1078,
+      "start": 1080,
+      "end": 1085,
       "text": "MY",
       "accent": false
     },
     {
-      "start": 1078,
-      "end": 1083,
+      "start": 1085,
+      "end": 1090,
       "text": "OWN",
       "accent": false
     },
     {
-      "start": 1083,
-      "end": 1088,
+      "start": 1090,
+      "end": 1095,
       "text": "VOICE",
       "accent": false
     },
     {
-      "start": 1088,
-      "end": 1093,
-      "text": "DISAPPEARED.",
+      "start": 1095,
+      "end": 1100,
+      "text": "DISAPPEARED",
       "accent": false
     },
     {
-      "start": 1103,
-      "end": 1108,
+      "start": 1120,
+      "end": 1125,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 1108,
-      "end": 1113,
+      "start": 1125,
+      "end": 1130,
       "text": "ENTIRE",
       "accent": false
     },
     {
-      "start": 1113,
-      "end": 1122,
+      "start": 1130,
+      "end": 1135,
       "text": "STREET",
       "accent": false
     },
     {
-      "start": 1122,
-      "end": 1129,
+      "start": 1135,
+      "end": 1140,
       "text": "HELD",
       "accent": false
     },
     {
-      "start": 1129,
-      "end": 1134,
+      "start": 1140,
+      "end": 1145,
       "text": "ITS",
       "accent": false
     },
     {
-      "start": 1134,
-      "end": 1139,
-      "text": "BREATH.",
+      "start": 1145,
+      "end": 1150,
+      "text": "BREATH",
       "accent": false
     },
     {
-      "start": 1156,
-      "end": 1161,
+      "start": 1175,
+      "end": 1180,
       "text": "THEN",
       "accent": false
     },
     {
-      "start": 1161,
-      "end": 1166,
+      "start": 1180,
+      "end": 1185,
       "text": "I",
       "accent": false
     },
     {
-      "start": 1166,
-      "end": 1171,
+      "start": 1185,
+      "end": 1190,
       "text": "UNDERSTOOD",
       "accent": false
     },
     {
-      "start": 1171,
-      "end": 1176,
+      "start": 1190,
+      "end": 1195,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 1176,
-      "end": 1181,
-      "text": "LOOPHOLE.",
+      "start": 1195,
+      "end": 1200,
+      "text": "LOOPHOLE",
       "accent": false
     },
     {
-      "start": 1202,
-      "end": 1208,
+      "start": 1215,
+      "end": 1220,
       "text": "SILENCE",
       "accent": true
     },
     {
-      "start": 1208,
-      "end": 1213,
+      "start": 1220,
+      "end": 1225,
       "text": "MEANT",
       "accent": false
     },
     {
-      "start": 1213,
-      "end": 1218,
+      "start": 1225,
+      "end": 1230,
       "text": "NO",
-      "accent": false
-    },
-    {
-      "start": 1218,
-      "end": 1223,
-      "text": "VOICES,",
       "accent": false
     },
     {
       "start": 1230,
       "end": 1235,
-      "text": "NOT",
+      "text": "VOICES",
       "accent": false
     },
     {
       "start": 1235,
       "end": 1240,
-      "text": "NO",
+      "text": "NOT",
       "accent": false
     },
     {
       "start": 1240,
       "end": 1245,
-      "text": "MUSIC.",
+      "text": "NO",
       "accent": false
     },
     {
-      "start": 1253,
-      "end": 1258,
+      "start": 1245,
+      "end": 1250,
+      "text": "MUSIC",
+      "accent": false
+    },
+    {
+      "start": 1265,
+      "end": 1270,
       "text": "I",
       "accent": false
     },
     {
-      "start": 1258,
-      "end": 1263,
+      "start": 1270,
+      "end": 1275,
       "text": "STUDIED",
       "accent": false
     },
     {
-      "start": 1263,
-      "end": 1268,
+      "start": 1275,
+      "end": 1280,
       "text": "EACH",
       "accent": false
     },
     {
-      "start": 1268,
-      "end": 1273,
-      "text": "ROOF,",
+      "start": 1280,
+      "end": 1285,
+      "text": "ROOF",
       "accent": false
     },
     {
-      "start": 1273,
-      "end": 1278,
+      "start": 1285,
+      "end": 1290,
       "text": "CHAIN",
       "accent": false
     },
     {
-      "start": 1278,
-      "end": 1288,
+      "start": 1290,
+      "end": 1295,
       "text": "AND",
       "accent": false
     },
     {
-      "start": 1288,
-      "end": 1293,
-      "text": "WINDOW.",
+      "start": 1295,
+      "end": 1300,
+      "text": "WINDOW",
       "accent": false
     },
     {
-      "start": 1304,
-      "end": 1309,
+      "start": 1315,
+      "end": 1320,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 1309,
-      "end": 1314,
+      "start": 1320,
+      "end": 1325,
       "text": "BAKER",
       "accent": false
     },
     {
-      "start": 1314,
-      "end": 1319,
-      "text": "NODDED,",
+      "start": 1325,
+      "end": 1330,
+      "text": "NODDED",
       "accent": false
     },
     {
-      "start": 1324,
-      "end": 1329,
+      "start": 1330,
+      "end": 1335,
       "text": "THEN",
       "accent": false
     },
     {
-      "start": 1329,
-      "end": 1334,
+      "start": 1335,
+      "end": 1340,
       "text": "LIFTED",
       "accent": false
     },
     {
-      "start": 1334,
-      "end": 1339,
+      "start": 1340,
+      "end": 1345,
       "text": "HER",
       "accent": false
     },
     {
-      "start": 1339,
-      "end": 1344,
-      "text": "TRAY.",
+      "start": 1345,
+      "end": 1350,
+      "text": "TRAY",
       "accent": false
     },
     {
-      "start": 1356,
-      "end": 1361,
+      "start": 1365,
+      "end": 1370,
       "text": "ONE",
       "accent": false
     },
     {
-      "start": 1361,
-      "end": 1366,
+      "start": 1370,
+      "end": 1375,
       "text": "WOODEN",
       "accent": false
     },
     {
-      "start": 1366,
-      "end": 1371,
+      "start": 1375,
+      "end": 1380,
       "text": "TAP",
       "accent": false
     },
     {
-      "start": 1371,
-      "end": 1376,
+      "start": 1380,
+      "end": 1385,
       "text": "RANG",
       "accent": false
     },
     {
-      "start": 1376,
-      "end": 1381,
+      "start": 1385,
+      "end": 1390,
       "text": "THROUGH",
       "accent": false
     },
     {
-      "start": 1381,
-      "end": 1386,
+      "start": 1390,
+      "end": 1395,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 1386,
-      "end": 1391,
-      "text": "MARKET.",
-      "accent": false
-    },
-    {
-      "start": 1405,
-      "end": 1410,
-      "text": "I",
-      "accent": false
-    },
-    {
-      "start": 1410,
-      "end": 1415,
-      "text": "MOVED",
+      "start": 1395,
+      "end": 1400,
+      "text": "MARKET",
       "accent": false
     },
     {
       "start": 1415,
       "end": 1420,
-      "text": "BEFORE",
+      "text": "I",
       "accent": false
     },
     {
       "start": 1420,
       "end": 1425,
-      "text": "THE",
+      "text": "MOVED",
       "accent": false
     },
     {
       "start": 1425,
       "end": 1430,
-      "text": "ECHO",
+      "text": "BEFORE",
       "accent": false
     },
     {
       "start": 1430,
       "end": 1435,
-      "text": "COULD",
+      "text": "THE",
       "accent": false
     },
     {
       "start": 1435,
       "end": 1440,
-      "text": "FADE.",
+      "text": "ECHO",
       "accent": false
     },
     {
-      "start": 1454,
-      "end": 1459,
-      "text": "KALE",
+      "start": 1440,
+      "end": 1445,
+      "text": "COULD",
       "accent": false
     },
     {
-      "start": 1459,
-      "end": 1464,
+      "start": 1445,
+      "end": 1450,
+      "text": "FADE",
+      "accent": false
+    },
+    {
+      "start": 1465,
+      "end": 1470,
+      "text": "KAEL",
+      "accent": false
+    },
+    {
+      "start": 1470,
+      "end": 1475,
       "text": "RAISED",
       "accent": false
     },
     {
-      "start": 1464,
-      "end": 1469,
+      "start": 1475,
+      "end": 1480,
       "text": "HIS",
       "accent": false
     },
     {
-      "start": 1469,
-      "end": 1474,
+      "start": 1480,
+      "end": 1485,
       "text": "LANTERN",
       "accent": false
     },
     {
-      "start": 1474,
-      "end": 1481,
+      "start": 1485,
+      "end": 1490,
       "text": "TOWARD",
       "accent": false
     },
     {
-      "start": 1481,
-      "end": 1486,
+      "start": 1490,
+      "end": 1495,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 1486,
-      "end": 1491,
-      "text": "TOWER.",
-      "accent": false
-    },
-    {
-      "start": 1504,
-      "end": 1509,
-      "text": "ITS",
-      "accent": false
-    },
-    {
-      "start": 1509,
-      "end": 1514,
-      "text": "FLAME",
-      "accent": false
-    },
-    {
-      "start": 1514,
-      "end": 1521,
-      "text": "FLICKERED",
-      "accent": false
-    },
-    {
-      "start": 1521,
-      "end": 1526,
-      "text": "IN",
-      "accent": false
-    },
-    {
-      "start": 1526,
-      "end": 1531,
-      "text": "A",
-      "accent": false
-    },
-    {
-      "start": 1531,
-      "end": 1536,
-      "text": "PERFECT",
-      "accent": false
-    },
-    {
-      "start": 1536,
-      "end": 1541,
-      "text": "RHYTHM.",
-      "accent": false
-    },
-    {
-      "start": 1553,
-      "end": 1558,
-      "text": "THE",
-      "accent": false
-    },
-    {
-      "start": 1558,
-      "end": 1563,
-      "text": "BELL",
-      "accent": true
-    },
-    {
-      "start": 1563,
-      "end": 1568,
-      "text": "ANSWERED",
-      "accent": false
-    },
-    {
-      "start": 1568,
-      "end": 1573,
-      "text": "EVERY",
-      "accent": false
-    },
-    {
-      "start": 1573,
-      "end": 1579,
-      "text": "SOUND",
-      "accent": false
-    },
-    {
-      "start": 1579,
-      "end": 1584,
-      "text": "WITH",
-      "accent": false
-    },
-    {
-      "start": 1584,
-      "end": 1589,
-      "text": "FORCE.",
-      "accent": false
-    },
-    {
-      "start": 1602,
-      "end": 1607,
-      "text": "I",
-      "accent": false
-    },
-    {
-      "start": 1607,
-      "end": 1612,
-      "text": "APPROACHED",
-      "accent": false
-    },
-    {
-      "start": 1612,
-      "end": 1617,
-      "text": "THE",
-      "accent": false
-    },
-    {
-      "start": 1617,
-      "end": 1622,
+      "start": 1495,
+      "end": 1500,
       "text": "TOWER",
       "accent": false
     },
     {
-      "start": 1622,
-      "end": 1627,
-      "text": "BENEATH",
+      "start": 1515,
+      "end": 1520,
+      "text": "ITS",
       "accent": false
     },
     {
-      "start": 1627,
-      "end": 1633,
-      "text": "DARKENING",
+      "start": 1520,
+      "end": 1525,
+      "text": "FLAME",
       "accent": false
     },
     {
-      "start": 1633,
-      "end": 1638,
-      "text": "CLOUDS.",
+      "start": 1525,
+      "end": 1530,
+      "text": "FLICKERED",
       "accent": false
     },
     {
-      "start": 1653,
-      "end": 1658,
-      "text": "THE",
+      "start": 1530,
+      "end": 1535,
+      "text": "IN",
       "accent": false
     },
     {
-      "start": 1658,
-      "end": 1663,
-      "text": "BELL",
-      "accent": true
-    },
-    {
-      "start": 1663,
-      "end": 1668,
-      "text": "-RINGER",
-      "accent": false
-    },
-    {
-      "start": 1668,
-      "end": 1673,
-      "text": "STRUCK",
-      "accent": false
-    },
-    {
-      "start": 1673,
-      "end": 1678,
-      "text": "BRONZE",
-      "accent": false
-    },
-    {
-      "start": 1678,
-      "end": 1683,
-      "text": "ABOVE",
-      "accent": false
-    },
-    {
-      "start": 1683,
-      "end": 1688,
-      "text": "THE",
-      "accent": false
-    },
-    {
-      "start": 1688,
-      "end": 1693,
-      "text": "COURTYARD.",
-      "accent": false
-    },
-    {
-      "start": 1693,
-      "end": 1700,
+      "start": 1535,
+      "end": 1540,
       "text": "A",
       "accent": false
     },
     {
-      "start": 1700,
-      "end": 1715,
-      "text": "SHOCKWAVE",
+      "start": 1540,
+      "end": 1545,
+      "text": "PERFECT",
+      "accent": false
+    },
+    {
+      "start": 1545,
+      "end": 1550,
+      "text": "RHYTHM",
+      "accent": false
+    },
+    {
+      "start": 1565,
+      "end": 1570,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1570,
+      "end": 1575,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 1575,
+      "end": 1580,
+      "text": "ANSWERED",
+      "accent": false
+    },
+    {
+      "start": 1580,
+      "end": 1585,
+      "text": "EVERY",
+      "accent": false
+    },
+    {
+      "start": 1585,
+      "end": 1590,
+      "text": "SOUND",
+      "accent": false
+    },
+    {
+      "start": 1590,
+      "end": 1595,
+      "text": "WITH",
+      "accent": false
+    },
+    {
+      "start": 1595,
+      "end": 1600,
+      "text": "FORCE",
+      "accent": false
+    },
+    {
+      "start": 1615,
+      "end": 1620,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 1620,
+      "end": 1625,
+      "text": "APPROACHED",
+      "accent": false
+    },
+    {
+      "start": 1625,
+      "end": 1630,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1630,
+      "end": 1635,
+      "text": "TOWER",
+      "accent": false
+    },
+    {
+      "start": 1635,
+      "end": 1640,
+      "text": "BENEATH",
+      "accent": false
+    },
+    {
+      "start": 1640,
+      "end": 1645,
+      "text": "DARKENING",
+      "accent": false
+    },
+    {
+      "start": 1645,
+      "end": 1650,
+      "text": "CLOUDS",
+      "accent": false
+    },
+    {
+      "start": 1665,
+      "end": 1670,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1670,
+      "end": 1675,
+      "text": "BELL-RINGER",
+      "accent": false
+    },
+    {
+      "start": 1675,
+      "end": 1680,
+      "text": "STRUCK",
+      "accent": false
+    },
+    {
+      "start": 1680,
+      "end": 1685,
+      "text": "BRONZE",
+      "accent": false
+    },
+    {
+      "start": 1685,
+      "end": 1690,
+      "text": "ABOVE",
+      "accent": false
+    },
+    {
+      "start": 1690,
+      "end": 1695,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 1695,
+      "end": 1700,
+      "text": "COURTYARD",
       "accent": false
     },
     {
       "start": 1715,
       "end": 1720,
-      "text": "FLATTENED",
+      "text": "A",
       "accent": false
     },
     {
       "start": 1720,
-      "end": 1727,
+      "end": 1725,
+      "text": "SHOCKWAVE",
+      "accent": false
+    },
+    {
+      "start": 1725,
+      "end": 1730,
+      "text": "FLATTENED",
+      "accent": false
+    },
+    {
+      "start": 1730,
+      "end": 1735,
       "text": "DUST",
       "accent": false
     },
     {
-      "start": 1727,
-      "end": 1732,
+      "start": 1735,
+      "end": 1740,
       "text": "AROUND",
       "accent": false
     },
     {
-      "start": 1732,
-      "end": 1737,
+      "start": 1740,
+      "end": 1745,
       "text": "HIS",
       "accent": false
     },
     {
-      "start": 1737,
-      "end": 1742,
-      "text": "BOOTS.",
+      "start": 1745,
+      "end": 1750,
+      "text": "BOOTS",
       "accent": false
     },
     {
-      "start": 1754,
-      "end": 1759,
+      "start": 1770,
+      "end": 1775,
       "text": "HIS",
       "accent": false
     },
     {
-      "start": 1759,
-      "end": 1764,
-      "text": "MASS",
-      "accent": false
-    },
-    {
-      "start": 1764,
-      "end": 1769,
-      "text": "-TRACKED",
-      "accent": false
-    },
-    {
-      "start": 1769,
-      "end": 1774,
-      "text": "MOVEMENT,",
+      "start": 1775,
+      "end": 1780,
+      "text": "MASK",
       "accent": false
     },
     {
       "start": 1780,
       "end": 1785,
-      "text": "NEVER",
+      "text": "TRACKED",
       "accent": false
     },
     {
       "start": 1785,
-      "end": 1791,
-      "text": "SIGHT.",
+      "end": 1790,
+      "text": "MOVEMENT",
       "accent": false
     },
     {
-      "start": 1804,
-      "end": 1809,
+      "start": 1790,
+      "end": 1795,
+      "text": "NEVER",
+      "accent": false
+    },
+    {
+      "start": 1795,
+      "end": 1800,
+      "text": "SIGHT",
+      "accent": false
+    },
+    {
+      "start": 1820,
+      "end": 1825,
       "text": "THREE",
       "accent": false
     },
     {
-      "start": 1809,
-      "end": 1814,
+      "start": 1825,
+      "end": 1830,
       "text": "HORNS",
       "accent": false
     },
     {
-      "start": 1814,
-      "end": 1819,
-      "text": "FRAMED,",
+      "start": 1830,
+      "end": 1835,
+      "text": "FRAMED",
       "accent": false
     },
     {
-      "start": 1824,
-      "end": 1829,
+      "start": 1835,
+      "end": 1840,
       "text": "TWO",
       "accent": false
     },
     {
-      "start": 1829,
-      "end": 1834,
+      "start": 1840,
+      "end": 1845,
       "text": "BURNING",
       "accent": false
     },
     {
-      "start": 1834,
-      "end": 1839,
-      "text": "EYES.",
+      "start": 1845,
+      "end": 1850,
+      "text": "EYES",
       "accent": false
     },
     {
-      "start": 1852,
-      "end": 1857,
+      "start": 1870,
+      "end": 1875,
       "text": "WE",
       "accent": false
     },
     {
-      "start": 1857,
-      "end": 1862,
+      "start": 1875,
+      "end": 1880,
       "text": "CIRCLED",
       "accent": false
     },
     {
-      "start": 1862,
-      "end": 1867,
+      "start": 1880,
+      "end": 1885,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 1867,
-      "end": 1872,
-      "text": "CLEAR,",
+      "start": 1885,
+      "end": 1890,
+      "text": "CLEAR",
       "accent": false
     },
     {
-      "start": 1877,
-      "end": 1882,
-      "text": "LANTERN",
+      "start": 1890,
+      "end": 1895,
+      "text": "LANTERN-LIT",
       "accent": false
     },
     {
-      "start": 1882,
-      "end": 1887,
-      "text": "-LIKE",
+      "start": 1895,
+      "end": 1900,
+      "text": "COURTYARD",
       "accent": false
     },
     {
-      "start": 1887,
-      "end": 1892,
-      "text": "COURTYARD.",
-      "accent": false
-    },
-    {
-      "start": 1903,
-      "end": 1908,
+      "start": 1915,
+      "end": 1920,
       "text": "HIS",
       "accent": false
     },
     {
-      "start": 1908,
-      "end": 1913,
-      "text": "CHAIN",
+      "start": 1920,
+      "end": 1925,
+      "text": "CHAINS",
       "accent": false
     },
     {
-      "start": 1913,
-      "end": 1918,
-      "text": "-STRACKED,",
+      "start": 1925,
+      "end": 1930,
+      "text": "DRAGGED",
       "accent": false
     },
     {
-      "start": 1922,
-      "end": 1927,
+      "start": 1930,
+      "end": 1935,
       "text": "BRONZE",
       "accent": false
     },
     {
-      "start": 1927,
-      "end": 1932,
-      "text": "-LINK'S",
+      "start": 1935,
+      "end": 1940,
+      "text": "LINKS",
       "accent": false
     },
     {
-      "start": 1932,
-      "end": 1937,
+      "start": 1940,
+      "end": 1945,
       "text": "CATCHING",
       "accent": false
     },
     {
-      "start": 1937,
-      "end": 1944,
-      "text": "FIRELIGHT.",
+      "start": 1945,
+      "end": 1950,
+      "text": "FIRELIGHT",
       "accent": false
     },
     {
-      "start": 1952,
-      "end": 1957,
+      "start": 1970,
+      "end": 1975,
       "text": "I",
       "accent": false
     },
     {
-      "start": 1957,
-      "end": 1962,
+      "start": 1975,
+      "end": 1980,
       "text": "PULLED",
       "accent": false
     },
     {
-      "start": 1962,
-      "end": 1967,
+      "start": 1980,
+      "end": 1985,
       "text": "MY",
       "accent": false
     },
     {
-      "start": 1967,
-      "end": 1972,
+      "start": 1985,
+      "end": 1990,
       "text": "SHOULDER",
       "accent": false
     },
     {
-      "start": 1972,
-      "end": 1978,
-      "text": "BACK,",
+      "start": 1990,
+      "end": 1995,
+      "text": "BACK",
       "accent": false
     },
     {
-      "start": 1984,
-      "end": 1989,
-      "text": "WAITING.",
+      "start": 1995,
+      "end": 2000,
+      "text": "WAITING",
       "accent": false
     },
     {
-      "start": 2003,
-      "end": 2008,
+      "start": 2015,
+      "end": 2020,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 2008,
-      "end": 2013,
-      "text": "FIRST",
-      "accent": false
-    },
-    {
-      "start": 2013,
-      "end": 2018,
-      "text": "STRIKE",
-      "accent": true
-    },
-    {
-      "start": 2018,
+      "start": 2020,
       "end": 2025,
-      "text": "SPLIT",
+      "text": "FIRST",
       "accent": false
     },
     {
       "start": 2025,
       "end": 2030,
-      "text": "HIS",
-      "accent": false
+      "text": "STRIKE",
+      "accent": true
     },
     {
       "start": 2030,
       "end": 2035,
-      "text": "BRONZE",
+      "text": "SPLIT",
       "accent": false
     },
     {
       "start": 2035,
       "end": 2040,
-      "text": "PLATE.",
-      "accent": false
-    },
-    {
-      "start": 2053,
-      "end": 2058,
-      "text": "HE",
-      "accent": false
-    },
-    {
-      "start": 2058,
-      "end": 2063,
-      "text": "SWUNG",
-      "accent": false
-    },
-    {
-      "start": 2063,
-      "end": 2068,
-      "text": "WIDE.",
-      "accent": false
-    },
-    {
-      "start": 2077,
-      "end": 2082,
-      "text": "I",
-      "accent": false
-    },
-    {
-      "start": 2082,
-      "end": 2087,
-      "text": "SLIPPED",
-      "accent": false
-    },
-    {
-      "start": 2087,
-      "end": 2092,
-      "text": "BENEATH.",
-      "accent": false
-    },
-    {
-      "start": 2102,
-      "end": 2107,
       "text": "HIS",
       "accent": false
     },
     {
-      "start": 2107,
-      "end": 2112,
+      "start": 2040,
+      "end": 2045,
+      "text": "BRONZE",
+      "accent": false
+    },
+    {
+      "start": 2045,
+      "end": 2050,
+      "text": "PLATE",
+      "accent": false
+    },
+    {
+      "start": 2070,
+      "end": 2075,
+      "text": "HE",
+      "accent": false
+    },
+    {
+      "start": 2075,
+      "end": 2080,
+      "text": "SWUNG",
+      "accent": false
+    },
+    {
+      "start": 2080,
+      "end": 2085,
+      "text": "WIDE",
+      "accent": false
+    },
+    {
+      "start": 2085,
+      "end": 2090,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 2090,
+      "end": 2095,
+      "text": "SLIPPED",
+      "accent": false
+    },
+    {
+      "start": 2095,
+      "end": 2100,
+      "text": "BENEATH",
+      "accent": false
+    },
+    {
+      "start": 2115,
+      "end": 2120,
+      "text": "HIS",
+      "accent": false
+    },
+    {
+      "start": 2120,
+      "end": 2125,
       "text": "CHAIN",
       "accent": false
     },
     {
-      "start": 2112,
-      "end": 2118,
-      "text": "-LINK'S",
-      "accent": false
-    },
-    {
-      "start": 2118,
-      "end": 2123,
-      "text": "RANG",
-      "accent": false
-    },
-    {
-      "start": 2123,
+      "start": 2125,
       "end": 2130,
-      "text": "AGAINST",
+      "text": "LINKS",
       "accent": false
     },
     {
       "start": 2130,
       "end": 2135,
-      "text": "THE",
+      "text": "RANG",
       "accent": false
     },
     {
       "start": 2135,
       "end": 2140,
-      "text": "STONE.",
+      "text": "AGAINST",
       "accent": false
     },
     {
-      "start": 2155,
-      "end": 2160,
-      "text": "I",
-      "accent": false
-    },
-    {
-      "start": 2160,
-      "end": 2165,
-      "text": "FAINTED",
-      "accent": false
-    },
-    {
-      "start": 2165,
-      "end": 2170,
-      "text": "LEFT,",
-      "accent": false
-    },
-    {
-      "start": 2177,
-      "end": 2182,
-      "text": "THEN",
-      "accent": false
-    },
-    {
-      "start": 2182,
-      "end": 2187,
-      "text": "STEPPED",
-      "accent": false
-    },
-    {
-      "start": 2187,
-      "end": 2192,
-      "text": "RIGHT.",
-      "accent": false
-    },
-    {
-      "start": 2203,
-      "end": 2208,
+      "start": 2140,
+      "end": 2145,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 2208,
-      "end": 2213,
+      "start": 2145,
+      "end": 2150,
+      "text": "STONE",
+      "accent": false
+    },
+    {
+      "start": 2170,
+      "end": 2175,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 2175,
+      "end": 2180,
+      "text": "FEINTED",
+      "accent": false
+    },
+    {
+      "start": 2180,
+      "end": 2185,
+      "text": "LEFT",
+      "accent": false
+    },
+    {
+      "start": 2185,
+      "end": 2190,
+      "text": "THEN",
+      "accent": false
+    },
+    {
+      "start": 2190,
+      "end": 2195,
+      "text": "STEPPED",
+      "accent": false
+    },
+    {
+      "start": 2195,
+      "end": 2200,
+      "text": "RIGHT",
+      "accent": false
+    },
+    {
+      "start": 2215,
+      "end": 2220,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2220,
+      "end": 2225,
       "text": "BELL",
       "accent": true
     },
     {
-      "start": 2213,
-      "end": 2218,
-      "text": "THUNDERED.",
-      "accent": false
-    },
-    {
       "start": 2225,
       "end": 2230,
-      "text": "SPARKS",
+      "text": "THUNDERED",
       "accent": false
     },
     {
       "start": 2230,
       "end": 2235,
-      "text": "TRACED",
+      "text": "SPARKS",
       "accent": false
     },
     {
       "start": 2235,
       "end": 2240,
-      "text": "ITS",
+      "text": "TRACED",
       "accent": false
     },
     {
       "start": 2240,
       "end": 2245,
-      "text": "RIM.",
+      "text": "ITS",
       "accent": false
     },
     {
-      "start": 2256,
-      "end": 2261,
+      "start": 2245,
+      "end": 2250,
+      "text": "RIM",
+      "accent": false
+    },
+    {
+      "start": 2265,
+      "end": 2270,
       "text": "I",
       "accent": false
     },
     {
-      "start": 2261,
-      "end": 2266,
+      "start": 2270,
+      "end": 2275,
       "text": "DASHED",
       "accent": false
     },
     {
-      "start": 2266,
-      "end": 2271,
+      "start": 2275,
+      "end": 2280,
       "text": "THROUGH",
       "accent": false
     },
     {
-      "start": 2271,
-      "end": 2276,
+      "start": 2280,
+      "end": 2285,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 2276,
-      "end": 2281,
+      "start": 2285,
+      "end": 2290,
       "text": "GAP",
       "accent": false
     },
     {
-      "start": 2281,
-      "end": 2286,
+      "start": 2290,
+      "end": 2295,
       "text": "BETWEEN",
       "accent": false
     },
     {
-      "start": 2286,
-      "end": 2291,
-      "text": "THEM.",
+      "start": 2295,
+      "end": 2300,
+      "text": "THEM",
       "accent": false
     },
     {
-      "start": 2303,
-      "end": 2308,
+      "start": 2315,
+      "end": 2320,
       "text": "A",
       "accent": false
     },
     {
-      "start": 2308,
-      "end": 2313,
+      "start": 2320,
+      "end": 2325,
       "text": "HEAVY",
       "accent": false
     },
     {
-      "start": 2313,
-      "end": 2323,
-      "text": "BLOWBUCKLED",
+      "start": 2325,
+      "end": 2330,
+      "text": "BLOW",
       "accent": false
     },
     {
-      "start": 2323,
-      "end": 2328,
+      "start": 2330,
+      "end": 2335,
+      "text": "BUCKLED",
+      "accent": false
+    },
+    {
+      "start": 2335,
+      "end": 2340,
       "text": "HIS",
       "accent": false
     },
     {
-      "start": 2328,
-      "end": 2333,
+      "start": 2340,
+      "end": 2345,
       "text": "IRON",
       "accent": false
     },
     {
-      "start": 2333,
-      "end": 2338,
-      "text": "CHEST",
+      "start": 2345,
+      "end": 2350,
+      "text": "CHESTPLATE",
       "accent": false
     },
     {
-      "start": 2338,
-      "end": 2343,
-      "text": "PLATE.",
-      "accent": false
-    },
-    {
-      "start": 2354,
-      "end": 2359,
+      "start": 2365,
+      "end": 2370,
       "text": "BUT",
       "accent": false
     },
     {
-      "start": 2359,
-      "end": 2364,
+      "start": 2370,
+      "end": 2375,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 2364,
-      "end": 2369,
+      "start": 2375,
+      "end": 2380,
       "text": "TOWER",
       "accent": false
     },
     {
-      "start": 2369,
-      "end": 2374,
+      "start": 2380,
+      "end": 2385,
       "text": "BELL",
       "accent": true
     },
     {
-      "start": 2374,
-      "end": 2379,
+      "start": 2385,
+      "end": 2390,
       "text": "STILL",
       "accent": false
     },
     {
-      "start": 2379,
-      "end": 2384,
+      "start": 2390,
+      "end": 2395,
       "text": "KEPT",
       "accent": false
     },
     {
-      "start": 2384,
-      "end": 2389,
-      "text": "RINGING.",
+      "start": 2395,
+      "end": 2400,
+      "text": "RINGING",
       "accent": false
     },
     {
-      "start": 2406,
-      "end": 2411,
+      "start": 2415,
+      "end": 2420,
       "text": "CRACKS",
       "accent": false
     },
     {
-      "start": 2411,
-      "end": 2416,
+      "start": 2420,
+      "end": 2425,
       "text": "REVEALED",
       "accent": false
     },
     {
-      "start": 2416,
-      "end": 2421,
+      "start": 2425,
+      "end": 2430,
       "text": "A",
       "accent": false
     },
     {
-      "start": 2421,
-      "end": 2426,
+      "start": 2430,
+      "end": 2435,
       "text": "SEAL",
       "accent": true
     },
     {
-      "start": 2426,
-      "end": 2431,
+      "start": 2435,
+      "end": 2440,
       "text": "BENEATH",
       "accent": false
     },
     {
-      "start": 2431,
-      "end": 2436,
+      "start": 2440,
+      "end": 2445,
       "text": "THE",
       "accent": false
     },
     {
-      "start": 2436,
-      "end": 2441,
-      "text": "MASK.",
+      "start": 2445,
+      "end": 2450,
+      "text": "MASK",
       "accent": false
-    },
-    {
-      "start": 2455,
-      "end": 2460,
-      "text": "THE",
-      "accent": false
-    },
-    {
-      "start": 2460,
-      "end": 2465,
-      "text": "ECHO",
-      "accent": false
-    },
-    {
-      "start": 2465,
-      "end": 2470,
-      "text": "BELL",
-      "accent": true
     },
     {
       "start": 2470,
       "end": 2475,
-      "text": "WARDEN",
-      "accent": true
+      "text": "THE",
+      "accent": false
     },
     {
       "start": 2475,
-      "end": 2481,
-      "text": "SEALED",
-      "accent": false
-    },
-    {
-      "start": 2481,
-      "end": 2491,
-      "text": "GLIMMERED.",
-      "accent": false
-    },
-    {
-      "start": 2503,
-      "end": 2508,
-      "text": "HE",
-      "accent": false
-    },
-    {
-      "start": 2508,
-      "end": 2515,
-      "text": "LUNGED.",
-      "accent": false
-    },
-    {
-      "start": 2523,
-      "end": 2528,
-      "text": "MY",
-      "accent": false
-    },
-    {
-      "start": 2528,
-      "end": 2533,
-      "text": "FEET",
-      "accent": false
-    },
-    {
-      "start": 2533,
-      "end": 2538,
-      "text": "STAYED",
-      "accent": false
-    },
-    {
-      "start": 2538,
-      "end": 2543,
-      "text": "PLANTED.",
-      "accent": false
-    },
-    {
-      "start": 2543,
-      "end": 2556,
-      "text": "HIS",
-      "accent": false
-    },
-    {
-      "start": 2556,
-      "end": 2561,
-      "text": "CLAW",
-      "accent": false
-    },
-    {
-      "start": 2561,
-      "end": 2566,
-      "text": "MISSED,",
-      "accent": false
-    },
-    {
-      "start": 2571,
-      "end": 2576,
-      "text": "SCRAPING",
-      "accent": false
-    },
-    {
-      "start": 2576,
-      "end": 2581,
-      "text": "SPARKS",
-      "accent": false
-    },
-    {
-      "start": 2581,
-      "end": 2587,
-      "text": "FROM",
-      "accent": false
-    },
-    {
-      "start": 2587,
-      "end": 2592,
-      "text": "STONE.",
-      "accent": false
-    },
-    {
-      "start": 2604,
-      "end": 2609,
-      "text": "I",
-      "accent": false
-    },
-    {
-      "start": 2609,
-      "end": 2614,
-      "text": "SLIPPED",
-      "accent": false
-    },
-    {
-      "start": 2614,
-      "end": 2619,
-      "text": "BEHIND",
-      "accent": false
-    },
-    {
-      "start": 2619,
-      "end": 2624,
-      "text": "HIM,",
-      "accent": false
-    },
-    {
-      "start": 2627,
-      "end": 2634,
-      "text": "REACHING",
-      "accent": false
-    },
-    {
-      "start": 2634,
-      "end": 2640,
-      "text": "UPWARD.",
-      "accent": false
-    },
-    {
-      "start": 2654,
-      "end": 2659,
-      "text": "A",
-      "accent": false
-    },
-    {
-      "start": 2659,
-      "end": 2664,
-      "text": "FINAL",
-      "accent": false
-    },
-    {
-      "start": 2664,
-      "end": 2669,
-      "text": "STRIKE",
-      "accent": true
-    },
-    {
-      "start": 2669,
-      "end": 2676,
-      "text": "SHATTERED",
-      "accent": false
-    },
-    {
-      "start": 2676,
-      "end": 2681,
-      "text": "THE",
-      "accent": false
-    },
-    {
-      "start": 2681,
-      "end": 2686,
-      "text": "BELL'S",
-      "accent": false
-    },
-    {
-      "start": 2686,
-      "end": 2691,
-      "text": "CLASP.",
-      "accent": false
-    },
-    {
-      "start": 2698,
-      "end": 2707,
-      "text": "I",
-      "accent": false
-    },
-    {
-      "start": 2707,
-      "end": 2712,
-      "text": "SEIZED",
-      "accent": false
-    },
-    {
-      "start": 2712,
-      "end": 2717,
-      "text": "THE",
-      "accent": false
-    },
-    {
-      "start": 2717,
-      "end": 2722,
+      "end": 2480,
       "text": "ECHO",
       "accent": false
     },
     {
-      "start": 2722,
-      "end": 2727,
+      "start": 2480,
+      "end": 2485,
       "text": "BELL",
       "accent": true
     },
     {
-      "start": 2727,
-      "end": 2735,
-      "text": "WARDEN'S",
-      "accent": false
-    },
-    {
-      "start": 2735,
-      "end": 2741,
-      "text": "SEAL.",
+      "start": 2485,
+      "end": 2490,
+      "text": "WARDEN",
       "accent": true
     },
     {
-      "start": 2755,
-      "end": 2760,
+      "start": 2490,
+      "end": 2495,
+      "text": "SEAL",
+      "accent": true
+    },
+    {
+      "start": 2495,
+      "end": 2500,
+      "text": "GLIMMERED",
+      "accent": false
+    },
+    {
+      "start": 2520,
+      "end": 2525,
+      "text": "HE",
+      "accent": false
+    },
+    {
+      "start": 2525,
+      "end": 2530,
+      "text": "LUNGED",
+      "accent": false
+    },
+    {
+      "start": 2530,
+      "end": 2535,
+      "text": "MY",
+      "accent": false
+    },
+    {
+      "start": 2535,
+      "end": 2540,
+      "text": "FEET",
+      "accent": false
+    },
+    {
+      "start": 2540,
+      "end": 2545,
+      "text": "STAYED",
+      "accent": false
+    },
+    {
+      "start": 2545,
+      "end": 2550,
+      "text": "PLANTED",
+      "accent": false
+    },
+    {
+      "start": 2565,
+      "end": 2570,
       "text": "HIS",
       "accent": false
     },
     {
-      "start": 2760,
-      "end": 2765,
-      "text": "RED",
+      "start": 2570,
+      "end": 2575,
+      "text": "CLAW",
       "accent": false
+    },
+    {
+      "start": 2575,
+      "end": 2580,
+      "text": "MISSED",
+      "accent": false
+    },
+    {
+      "start": 2580,
+      "end": 2585,
+      "text": "SCRAPING",
+      "accent": false
+    },
+    {
+      "start": 2585,
+      "end": 2590,
+      "text": "SPARKS",
+      "accent": false
+    },
+    {
+      "start": 2590,
+      "end": 2595,
+      "text": "FROM",
+      "accent": false
+    },
+    {
+      "start": 2595,
+      "end": 2600,
+      "text": "STONE",
+      "accent": false
+    },
+    {
+      "start": 2620,
+      "end": 2625,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 2625,
+      "end": 2630,
+      "text": "SLIPPED",
+      "accent": false
+    },
+    {
+      "start": 2630,
+      "end": 2635,
+      "text": "BEHIND",
+      "accent": false
+    },
+    {
+      "start": 2635,
+      "end": 2640,
+      "text": "HIM",
+      "accent": false
+    },
+    {
+      "start": 2640,
+      "end": 2645,
+      "text": "REACHING",
+      "accent": false
+    },
+    {
+      "start": 2645,
+      "end": 2650,
+      "text": "UPWARD",
+      "accent": false
+    },
+    {
+      "start": 2665,
+      "end": 2670,
+      "text": "A",
+      "accent": false
+    },
+    {
+      "start": 2670,
+      "end": 2675,
+      "text": "FINAL",
+      "accent": false
+    },
+    {
+      "start": 2675,
+      "end": 2680,
+      "text": "STRIKE",
+      "accent": true
+    },
+    {
+      "start": 2680,
+      "end": 2685,
+      "text": "SHATTERED",
+      "accent": false
+    },
+    {
+      "start": 2685,
+      "end": 2690,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2690,
+      "end": 2695,
+      "text": "BELL'S",
+      "accent": false
+    },
+    {
+      "start": 2695,
+      "end": 2700,
+      "text": "CLASP",
+      "accent": false
+    },
+    {
+      "start": 2715,
+      "end": 2720,
+      "text": "I",
+      "accent": false
+    },
+    {
+      "start": 2720,
+      "end": 2725,
+      "text": "SEIZED",
+      "accent": false
+    },
+    {
+      "start": 2725,
+      "end": 2730,
+      "text": "THE",
+      "accent": false
+    },
+    {
+      "start": 2730,
+      "end": 2735,
+      "text": "ECHO",
+      "accent": false
+    },
+    {
+      "start": 2735,
+      "end": 2740,
+      "text": "BELL",
+      "accent": true
+    },
+    {
+      "start": 2740,
+      "end": 2745,
+      "text": "WARDEN",
+      "accent": true
+    },
+    {
+      "start": 2745,
+      "end": 2750,
+      "text": "SEAL",
+      "accent": true
     },
     {
       "start": 2765,
       "end": 2770,
-      "text": "CHEST",
+      "text": "HIS",
       "accent": false
     },
     {
       "start": 2770,
       "end": 2775,
-      "text": "FROM",
+      "text": "RED",
       "accent": false
     },
     {
       "start": 2775,
       "end": 2780,
-      "text": "DIMMED,",
+      "text": "CHEST",
       "accent": false
     },
     {
       "start": 2780,
       "end": 2785,
-      "text": "NEVER",
+      "text": "TRIM",
       "accent": false
     },
     {
       "start": 2785,
       "end": 2790,
-      "text": "VANISHED.",
+      "text": "DIMMED",
       "accent": false
     },
     {
-      "start": 2807,
-      "end": 2812,
+      "start": 2790,
+      "end": 2795,
+      "text": "NEVER",
+      "accent": false
+    },
+    {
+      "start": 2795,
+      "end": 2800,
+      "text": "VANISHED",
+      "accent": false
+    },
+    {
+      "start": 2820,
+      "end": 2825,
       "text": "ACROSS",
       "accent": false
     },
     {
-      "start": 2812,
-      "end": 2817,
-      "text": "TOWN,",
+      "start": 2825,
+      "end": 2830,
+      "text": "TOWN",
       "accent": false
     },
     {
-      "start": 2818,
-      "end": 2823,
+      "start": 2830,
+      "end": 2835,
       "text": "VOICES",
       "accent": false
     },
     {
-      "start": 2823,
-      "end": 2831,
+      "start": 2835,
+      "end": 2840,
       "text": "RETURNED",
       "accent": false
     },
     {
-      "start": 2831,
-      "end": 2836,
+      "start": 2840,
+      "end": 2845,
       "text": "LIKE",
       "accent": false
     },
     {
-      "start": 2836,
-      "end": 2841,
-      "text": "HURTS",
+      "start": 2845,
+      "end": 2850,
+      "text": "BIRDSONG",
       "accent": false
     },
     {
-      "start": 2841,
-      "end": 2846,
-      "text": "ON.",
-      "accent": false
-    },
-    {
-      "start": 2854,
-      "end": 2859,
+      "start": 2870,
+      "end": 2875,
       "text": "THE",
-      "accent": false
-    },
-    {
-      "start": 2859,
-      "end": 2864,
-      "text": "BAKER",
-      "accent": false
-    },
-    {
-      "start": 2864,
-      "end": 2869,
-      "text": "LAUGHED,",
       "accent": false
     },
     {
       "start": 2875,
       "end": 2880,
-      "text": "KALE",
+      "text": "BAKER",
       "accent": false
     },
     {
       "start": 2880,
       "end": 2885,
-      "text": "FINALLY",
+      "text": "LAUGHED",
       "accent": false
     },
     {
       "start": 2885,
       "end": 2890,
-      "text": "SPOKE.",
+      "text": "KAEL",
       "accent": false
     },
     {
-      "start": 2906,
-      "end": 2911,
+      "start": 2890,
+      "end": 2895,
+      "text": "FINALLY",
+      "accent": false
+    },
+    {
+      "start": 2895,
+      "end": 2900,
+      "text": "SPOKE",
+      "accent": false
+    },
+    {
+      "start": 2920,
+      "end": 2925,
       "text": "THEN",
       "accent": false
     },
     {
-      "start": 2911,
-      "end": 2916,
+      "start": 2925,
+      "end": 2930,
       "text": "MY",
       "accent": false
     },
     {
-      "start": 2916,
-      "end": 2921,
+      "start": 2930,
+      "end": 2935,
       "text": "STOLEN",
       "accent": false
     },
     {
-      "start": 2921,
-      "end": 2927,
+      "start": 2935,
+      "end": 2940,
       "text": "BELL",
       "accent": true
     },
     {
-      "start": 2927,
-      "end": 2932,
+      "start": 2940,
+      "end": 2945,
       "text": "RANG",
       "accent": false
     },
     {
-      "start": 2932,
-      "end": 2940,
-      "text": "AGAIN.",
+      "start": 2945,
+      "end": 2950,
+      "text": "AGAIN",
       "accent": false
     },
     {
-      "start": 2952,
-      "end": 2958,
-      "text": "SOMEWHERE",
-      "accent": false
-    },
-    {
-      "start": 2958,
-      "end": 2966,
-      "text": "BEYOND,",
-      "accent": false
-    },
-    {
-      "start": 2974,
+      "start": 2975,
       "end": 2980,
-      "text": "ANOTHER",
+      "text": "SOMEWHERE",
       "accent": false
     },
     {
       "start": 2980,
       "end": 2985,
-      "text": "ISLAND",
+      "text": "BEYOND",
       "accent": false
     },
     {
       "start": 2985,
       "end": 2990,
-      "text": "ANSWERED.",
+      "text": "ANOTHER",
+      "accent": false
+    },
+    {
+      "start": 2990,
+      "end": 2995,
+      "text": "ISLAND",
+      "accent": false
+    },
+    {
+      "start": 2995,
+      "end": 3000,
+      "text": "ANSWERED",
       "accent": false
     }
   ],
