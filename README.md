@@ -23,10 +23,13 @@ npx tsx scripts/verify-episode.ts episodes/episode_01.json
 
 For a full render, install Python 3.11+, FFmpeg, and the requirements in `scripts/requirements.txt`. Optional `FISH_AUDIO_API_KEY` (with `FISH_AUDIO_VOICE_ID`) and `ELEVENLABS_API_KEY` are read from the environment; `edge-tts` and then Kokoro provide the fallback chain. Voiceover and render outputs are generated under the git-ignored `build/` directory.
 
+The separate V4 audio tool uses `GEMINI_API_KEY`, `FISH_AUDIO_API_KEY`, and `ELEVENLABS_API_KEY` in provider order `gemini,fish,elevenlabs` by default. Choose a different order with `TTS_PROVIDERS`; `python scripts/generate_audio_v4.py --audition-providers` creates short provider clips under `out/vo_audition_api/`. Kokoro is only used by this tool when `--allow-local-fallback` is explicitly supplied.
+
 ## GitHub Actions
 
 - `preview.yml` runs for pushes to `main` and manual dispatch, checks the episode, and uploads six key frames as the `preview-ep01` workflow artifact.
 - `render.yml` is manually dispatched with an `episode_file`, generates voiceover and word timestamps, renders four parallel frame chunks, masters the final video, and uploads `render-<episode_id>` as a workflow artifact.
-- Both artifacts expire after 14 days. **Rendered videos and contact sheets are never published as GitHub Releases.**
+- `audition-tts.yml` is manually dispatched with an optional comma-separated provider list and uploads successful audition WAVs as a seven-day artifact.
+- Preview and render artifacts expire after 14 days; TTS auditions expire after seven days. **Rendered videos and contact sheets are never published as GitHub Releases.**
 
-Configure optional `FISH_AUDIO_API_KEY`, `FISH_AUDIO_VOICE_ID`, `ELEVENLABS_API_KEY`, and `ELEVENLABS_VOICE_ID` in GitHub Actions Secrets. Never commit `.env` files, private keys, or credentials.
+Configure `GEMINI_API_KEY`, `FISH_AUDIO_API_KEY`, and `ELEVENLABS_API_KEY` as GitHub Actions Secrets. Supported Actions Variables are `TTS_PROVIDERS`, `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE`, `FISH_AUDIO_VOICE_ID`, `FISH_AUDIO_MODEL`, `ELEVENLABS_VOICE_ID`, and `ELEVENLABS_MODEL_ID`. Fish and ElevenLabs need their voice ID variables; models default to `gemini-3.8-flash-tts`, `s3-pro`, and `eleven_multilingual_v2`, respectively. Never commit `.env` files, private keys, or credentials.

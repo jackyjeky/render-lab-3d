@@ -1,0 +1,55 @@
+name: TTS Provider Audition
+
+on:
+  workflow_dispatch:
+    inputs:
+      providers:
+        description: Comma-separated providers to audition
+        required: false
+        default: gemini,fish,elevenlabs
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  audition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      FISH_AUDIO_API_KEY: ${{ secrets.FISH_AUDIO_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      TTS_PROVIDERS: ${{ inputs.providers || vars.TTS_PROVIDERS || 'gemini,fish,elevenlabs' }}
+      GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+      GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE }}
+      FISH_AUDIO_VOICE_ID: ${{ vars.FISH_AUDIO_VOICE_ID }}
+      FISH_AUDIO_MODEL: ${{ vars.FISH_AUDIO_MODEL }}
+      ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+      ELEVENLABS_MODEL_ID: ${{ vars.ELEVENLABS_MODEL_ID }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg
+        timeout-minutes: 5
+        run: |
+          timeout 3m sudo apt-get update
+          timeout 3m sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Generate provider auditions
+        run: python scripts/generate_audio_v4.py --audition-providers
+
+      - name: Upload provider audition clips
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tts-provider-auditions
+          path: out/vo_audition_api/
+          retention-days: 7
+          if-no-files-found: warn

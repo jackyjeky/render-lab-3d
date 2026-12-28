@@ -12,6 +12,8 @@ build/
 out/
 .cache/kokoro/
 out/vo_audition/
+out/vo_audition_api/
+.cache/tts/
 .venv/
 __pycache__/
 *.pyc

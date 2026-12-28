@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Generate V4.1 voiceover, word timings, CC0 cue mix, and episode audio link."""
+"""Generate V4.1 episode audio with a provider chain and explicit local fallbacks."""
 
 import argparse
+import base64
 import difflib
+import hashlib
 import json
 import math
 import os
@@ -10,8 +12,12 @@ import re
 import shutil
 import subprocess
 import sys
-import traceback
+import tempfile
+import time
 import urllib.request
+from dataclasses import dataclass
+from urllib.error import HTTPError
+from urllib.parse import quote
 import wave
 from pathlib import Path
 
@@ -23,6 +29,7 @@ EPISODE_PATH = ROOT / "episodes" / "ep001.json"
 ASSET_DIR = ROOT / "assets" / "audio"
 OUT_DIR = ROOT / "out"
 AUDIO_PATH = Path("out/ep001_audio.wav")
+TTS_CACHE_DIR = ROOT / ".cache" / "tts"
 KOKORO_DIR = ROOT / ".cache" / "kokoro"
 KOKORO_MODEL = KOKORO_DIR / "kokoro-v1.0.int8.onnx"
 KOKORO_VOICES = KOKORO_DIR / "voices-v1.0.bin"
@@ -43,6 +50,248 @@ AUDITION_TEXT = (
     "One clap silenced every voice across the island. "
     "Below, rooftops crowd the streets beneath distant peaks."
 )
+DEFAULT_TTS_PROVIDERS = "gemini,fish,elevenlabs"
+GEMINI_STYLE = (
+    "Narrate like an expressive, fast-paced lore Shorts/Reels storyteller: tense, "
+    "dynamic, vivid, and emotionally engaged; never documentary or audiobook-like."
+)
+PROVIDER_NAMES = {"gemini", "fish", "elevenlabs"}
+MAX_PROVIDER_RESPONSE_BYTES = 80 * 1024 * 1024
+
+
+@dataclass(frozen=True)
+class ProviderConfig:
+    name: str
+    api_key: str
+    model: str
+    voice: str
+    style: str
+
+
+@dataclass(frozen=True)
+class ProviderAudio:
+    provider: str
+    model: str
+    voice: str
+    audio: bytes
+    cached: bool
+
+
+class ProviderFailure(Exception):
+    def __init__(self, reason: str, *, status_code: int | None = None):
+        super().__init__(reason)
+        self.reason = reason
+        self.status_code = status_code
+
+
+def parse_provider_list(value: str | None) -> list[str]:
+    providers = [item.strip().lower() for item in (value or DEFAULT_TTS_PROVIDERS).split(",") if item.strip()]
+    if not providers:
+        raise ValueError("At least one provider must be selected")
+    invalid = [provider for provider in providers if provider not in PROVIDER_NAMES]
+    if invalid:
+        raise ValueError(f"Unknown TTS provider(s): {', '.join(invalid)}")
+    return list(dict.fromkeys(providers))
+
+
+def normalized_script(episode: dict) -> str:
+    return re.sub(r"\s+", " ", " ".join(shot["vo"].strip() for shot in episode["shots"])).strip()
+
+
+def provider_config(provider: str, env: dict[str, str]) -> tuple[ProviderConfig | None, str | None]:
+    if provider == "gemini":
+        api_key = env.get("GEMINI_API_KEY", "").strip()
+        model = (env.get("GEMINI_TTS_MODEL") or "gemini-3.8-flash-tts").strip()
+        voice = (env.get("GEMINI_TTS_VOICE") or "Kore").strip()
+        key_name = "GEMINI_API_KEY"
+    elif provider == "fish":
+        api_key = env.get("FISH_AUDIO_API_KEY", "").strip()
+        model = (env.get("FISH_AUDIO_MODEL") or "s3-pro").strip()
+        voice = env.get("FISH_AUDIO_VOICE_ID", "").strip()
+        key_name = "FISH_AUDIO_API_KEY"
+        if not voice:
+            return None, "missing FISH_AUDIO_VOICE_ID"
+    else:
+        api_key = env.get("ELEVENLABS_API_KEY", "").strip()
+        model = (env.get("ELEVENLABS_MODEL_ID") or "eleven_multilingual_v2").strip()
+        voice = env.get("ELEVENLABS_VOICE_ID", "").strip()
+        key_name = "ELEVENLABS_API_KEY"
+        if not voice:
+            return None, "missing ELEVENLABS_VOICE_ID"
+    if not api_key:
+        return None, f"missing {key_name}"
+    if not model or not voice:
+        return None, "missing model or voice configuration"
+    if provider == "fish" and model not in {
+        "s1", "s2-pro", "s2.1-pro", "s2.1-pro-free", "drama-3", "s3-pro", "s3-pro-free",
+    }:
+        return None, "unsupported Fish Audio model"
+    return ProviderConfig(provider, api_key, model, voice, GEMINI_STYLE if provider == "gemini" else ""), None
+
+
+def cache_key(config: ProviderConfig, script: str) -> str:
+    payload = json.dumps(
+        [config.name, config.model, config.voice, config.style, re.sub(r"\s+", " ", script).strip()],
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def is_wave_audio(audio: bytes) -> bool:
+    return len(audio) >= 12 and audio[:4] in {b"RIFF", b"RF64"} and audio[8:12] == b"WAVE"
+
+
+def _request_details(config: ProviderConfig, script: str) -> tuple[str, dict[str, str], bytes, str]:
+    if config.name == "gemini":
+        body = {
+            "model": config.model,
+            "input": [{
+                "type": "user_input",
+                "content": [{
+                    "type": "text",
+                    "text": script,
+                    "annotations": [{
+                        "type": "speech_metadata",
+                        "speaker": "Narrator",
+                        "style": config.style,
+                    }],
+                }],
+            }],
+            "response_format": {"type": "audio"},
+            "generation_config": {"speech_config": {"speakers": [{"speaker": "Narrator", "voice": config.voice}]}},
+        }
+        url = "https://generativelanguage.googleapis.com/v1beta/interactions"
+        headers = {"x-goog-api-key": config.api_key, "Content-Type": "application/json"}
+        expected = "application/json"
+    elif config.name == "fish":
+        body = {
+            "text": script,
+            "reference_id": config.voice,
+            "temperature": 0.8,
+            "top_p": 0.8,
+            "prosody": {"speed": 1.0, "volume": 0, "normalize_loudness": True},
+            "normalize": True,
+            "format": "wav",
+            "sample_rate": SAMPLE_RATE,
+        }
+        url = "https://api.fish.audio/v1/tts"
+        headers = {
+            "Authorization": f"Bearer {config.api_key}",
+            "Content-Type": "application/json",
+            "model": config.model,
+        }
+        expected = "audio/"
+    else:
+        url = f"https://api.elevenlabs.io/v1/text-to-speech/{quote(config.voice, safe='')}?output_format=wav_24000"
+        body = {
+            "text": script,
+            "model_id": config.model,
+            "voice_settings": {
+                "stability": 0.38,
+                "similarity_boost": 0.78,
+                "style": 0.65,
+                "speed": 1.04,
+            },
+        }
+        headers = {"xi-api-key": config.api_key, "Content-Type": "application/json"}
+        expected = "audio/"
+    return url, headers, json.dumps(body).encode("utf-8"), expected
+
+
+def provider_request(config: ProviderConfig, script: str, max_attempts: int = 2) -> bytes:
+    url, headers, data, expected_content_type = _request_details(config, script)
+    for attempt in range(max_attempts):
+        request = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                content_type = response.headers.get("Content-Type", "").lower()
+                response_data = response.read(MAX_PROVIDER_RESPONSE_BYTES + 1)
+                if len(response_data) > MAX_PROVIDER_RESPONSE_BYTES:
+                    raise ProviderFailure("response too large")
+                if config.name == "gemini":
+                    try:
+                        payload = json.loads(response_data)
+                        output_audio = payload.get("output_audio") if isinstance(payload, dict) else None
+                        audio_data = output_audio.get("data") if isinstance(output_audio, dict) else None
+                        if not audio_data:
+                            raise ProviderFailure("missing audio in response")
+                        decoded = base64.b64decode(audio_data, validate=True)
+                    except (AttributeError, ValueError, TypeError):
+                        raise ProviderFailure("invalid audio response") from None
+                    if not is_wave_audio(decoded):
+                        raise ProviderFailure("invalid WAV audio response")
+                    return decoded
+                if not content_type.startswith(expected_content_type) or not is_wave_audio(response_data):
+                    raise ProviderFailure("unexpected or empty audio response")
+                return response_data
+        except HTTPError as error:
+            status = error.code
+            if status == 429:
+                raise ProviderFailure("rate limited or quota unavailable", status_code=status) from None
+            if status in {401, 403}:
+                raise ProviderFailure("authentication or permission denied", status_code=status) from None
+            if status >= 500 and attempt + 1 < max_attempts:
+                time.sleep(0.5)
+                continue
+            raise ProviderFailure(f"HTTP {status}", status_code=status) from None
+        except OSError:
+            if attempt + 1 < max_attempts:
+                time.sleep(0.5)
+                continue
+            raise ProviderFailure("network timeout or connection failure") from None
+    raise ProviderFailure("temporary provider failure")
+
+
+def select_provider_audio(
+    providers: list[str],
+    script: str,
+    env: dict[str, str] | None = None,
+    cache_dir: Path = TTS_CACHE_DIR,
+    request_audio=provider_request,
+) -> tuple[ProviderAudio | None, list[tuple[str, str]]]:
+    environment = os.environ if env is None else env
+    statuses: list[tuple[str, str]] = []
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    for provider in providers:
+        config, skipped = provider_config(provider, environment)
+        if config is None:
+            statuses.append((provider, f"skip: {skipped}"))
+            continue
+        digest = cache_key(config, script)
+        cached_file = cache_dir / f"{digest}.bin"
+        if cached_file.is_file() and cached_file.stat().st_size:
+            audio = cached_file.read_bytes()
+            if is_wave_audio(audio):
+                statuses.append((provider, "cached"))
+                return ProviderAudio(provider, config.model, config.voice, audio, True), statuses
+        try:
+            audio = request_audio(config, script)
+            if not is_wave_audio(audio):
+                raise ProviderFailure("invalid WAV audio response")
+            temporary = cached_file.with_suffix(".part")
+            temporary.write_bytes(audio)
+            temporary.replace(cached_file)
+            statuses.append((provider, "success"))
+            return ProviderAudio(provider, config.model, config.voice, audio, False), statuses
+        except ProviderFailure as error:
+            statuses.append((provider, f"failed: {error.reason}"))
+    return None, statuses
+
+
+def redact_secrets(text: str, env: dict[str, str] | None = None) -> str:
+    result = str(text)
+    environment = os.environ if env is None else env
+    for name, value in environment.items():
+        if value and ("KEY" in name or "TOKEN" in name or "SECRET" in name):
+            result = result.replace(value, "[REDACTED]")
+    result = re.sub(r"(?i)(bearer\s+)[^\s,;]+", r"\1[REDACTED]", result)
+    result = re.sub(
+        r"(?i)((?:x-goog-api-key|xi-api-key|api[_-]?key|authorization)\s*[:=]\s*)[^\s,;]+",
+        r"\1[REDACTED]",
+        result,
+    )
+    return result
 
 
 def run(command: list[str]) -> None:
@@ -195,17 +444,16 @@ def shot_speed(shot: dict) -> float:
     return 1.0
 
 
-def build_voiceover(episode: dict, temporary: Path, voice_name: str, allow_edge_fallback: bool) -> Path:
+def build_local_voiceover(episode: dict, temporary: Path, voice_name: str, allow_edge_fallback: bool) -> Path:
     master = OUT_DIR / "ep001_vo.wav"
     try:
         kokoro = load_kokoro()
         voice = voice_for(kokoro, voice_name)
         print(f"Using Kokoro v1.0 INT8 CPU voiceover: {voice_name}")
-    except Exception:
+    except Exception as error:
         if not allow_edge_fallback:
             raise
-        traceback.print_exc()
-        print("Explicit --allow-edge-fallback enabled; using edge-tts for this run.", file=sys.stderr)
+        print(f"Kokoro unavailable ({redact_secrets(error)}); explicit Edge fallback enabled.", file=sys.stderr)
         kokoro = None
         voice = None
 
@@ -222,11 +470,14 @@ def build_voiceover(episode: dict, temporary: Path, voice_name: str, allow_edge_
             if kokoro is not None:
                 try:
                     kokoro_clip(text, source, kokoro, voice, shot_speed(shot))
-                except Exception:
+                except Exception as error:
                     if not allow_edge_fallback:
                         raise
-                    traceback.print_exc()
-                    print(f"Explicitly falling back to edge-tts for shot {shot['id']}.", file=sys.stderr)
+                    print(
+                        f"Kokoro failed for shot {shot['id']} ({redact_secrets(error)}); "
+                        "explicit Edge fallback enabled.",
+                        file=sys.stderr,
+                    )
                     edge_clip(text, edge_source)
                     source = edge_source
             else:
@@ -239,6 +490,85 @@ def build_voiceover(episode: dict, temporary: Path, voice_name: str, allow_edge_
                 pcm += bytes(expected - len(pcm))
             output.writeframes(pcm[:expected])
     return master
+
+
+def build_provider_voiceover(audio: bytes, temporary: Path, duration: float | None = None) -> Path:
+    source = temporary / "provider-source.wav"
+    normalized = temporary / "provider-normalized.wav"
+    master = OUT_DIR / "ep001_vo.wav"
+    source.write_bytes(audio)
+    convert_to_wav(source, normalized, duration)
+    run(
+        [
+            ffmpeg(), "-hide_banner", "-loglevel", "error", "-y", "-i", str(normalized),
+            "-af",
+            "highpass=f=80,equalizer=f=3000:t=q:w=1:g=2.5,"
+            "acompressor=threshold=-18dB:ratio=2.5:attack=10:release=120,"
+            "loudnorm=I=-16:TP=-1.5:LRA=7",
+            "-ar", str(SAMPLE_RATE), "-ac", str(CHANNELS), "-c:a", "pcm_s16le", str(master),
+        ]
+    )
+    return master
+
+
+def measure_audio(path: Path) -> tuple[float, float]:
+    duration_probe = subprocess.run(
+        [
+            ffmpeg(), "-hide_banner", "-i", str(path), "-f", "null", "-",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    match = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", duration_probe.stderr)
+    if not match:
+        raise RuntimeError("Unable to measure mastered audio duration")
+    hours, minutes, seconds = match.groups()
+    duration = int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+    loudness_probe = subprocess.run(
+        [
+            ffmpeg(), "-hide_banner", "-nostats", "-i", str(path),
+            "-af", "ebur128=framelog=verbose", "-f", "null", "-",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    loudness = re.findall(r"Integrated loudness:\s+I:\s*(-?\d+(?:\.\d+)?) LUFS", loudness_probe.stderr)
+    if loudness_probe.returncode or not loudness:
+        raise RuntimeError("Unable to measure mastered audio loudness")
+    return duration, float(loudness[-1])
+
+
+def audition_providers(providers: list[str], env: dict[str, str] | None = None) -> None:
+    destination = OUT_DIR / "vo_audition_api"
+    destination.mkdir(parents=True, exist_ok=True)
+    statuses: list[tuple[str, str, str, str]] = []
+    with tempfile.TemporaryDirectory(prefix="vo-audition-", dir=OUT_DIR) as temporary_dir:
+        temporary = Path(temporary_dir)
+        for provider in providers:
+            result, attempts = select_provider_audio(
+                [provider],
+                AUDITION_TEXT,
+                env=env,
+                request_audio=lambda config, script: provider_request(config, script, max_attempts=1),
+            )
+            if result is None:
+                reason = attempts[-1][1] if attempts else "failed: no result"
+                statuses.append((provider, reason, "-", "-"))
+                continue
+            target = destination / f"{provider}.wav"
+            build_provider_voiceover(result.audio, temporary, duration=10.0)
+            produced = OUT_DIR / "ep001_vo.wav"
+            shutil.copyfile(produced, target)
+            duration, lufs = measure_audio(target)
+            status = "cached" if result.cached else "success"
+            statuses.append((provider, status, target.relative_to(ROOT).as_posix(), f"{duration:.2f}s / {lufs:.1f} LUFS"))
+    print("Provider | Status | File | Duration / loudness")
+    for provider, status, filename, metrics in statuses:
+        print(f"{provider} | {status} | {filename} | {metrics}")
+    if not any(status in {"success", "cached"} for _, status, _, _ in statuses):
+        raise RuntimeError("No provider produced an audition clip")
 
 
 def audition() -> None:
@@ -269,7 +599,7 @@ def audition() -> None:
         print(f"Saved {target.relative_to(ROOT)} ({samples.size / sample_rate:.2f}s)")
 
 
-def word_events(master: Path, fps: int, shots: list[dict]) -> list[dict]:
+def word_events(master: Path, fps: int, shots: list[dict], global_timestamps: bool = False) -> list[dict]:
     try:
         from faster_whisper import WhisperModel
         import numpy as np
@@ -342,6 +672,31 @@ def word_events(master: Path, fps: int, shots: list[dict]) -> list[dict]:
             centers[index] = max(0.0, centers[right] - min(0.18, (expected[index][0]["to"] - expected[index][0]["from"]) / fps / 12))
         else:
             raise RuntimeError(f"Whisper could not align {expected[index][1]!r}")
+
+    if global_timestamps:
+        total_frames = shots[-1]["to"]
+        output = []
+        previous_end = 0
+        for index, (_, text) in enumerate(expected):
+            timing = aligned[index]
+            if timing is None:
+                start_seconds = max(0.0, centers[index] - 0.07)
+                end_seconds = centers[index] + 0.07
+            else:
+                start_seconds, end_seconds = timing
+            start = max(previous_end, min(round(max(0.0, start_seconds) * fps), total_frames - 5))
+            end = min(max(start + 5, math.ceil(max(start_seconds, end_seconds) * fps)), total_frames)
+            word = text.upper()
+            output.append(
+                {
+                    "start": start,
+                    "end": end,
+                    "text": word,
+                    "accent": word.strip(".,!?;:'\"") in {"BELL", "WARDEN", "SEAL", "SILENCE", "STRIKE"},
+                }
+            )
+            previous_end = end
+        return output
 
     output = []
     cursor = 0
@@ -457,20 +812,47 @@ def mix_audio(episode: dict, voice: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate EP001 audio with Kokoro ONNX v1.0.")
+    parser = argparse.ArgumentParser(description="Generate EP001 VO with a fail-loud multi-provider TTS chain.")
     parser.add_argument("--voice", default="am_michael", help="Kokoro v1.0 voice id or blend_michael_onyx")
-    parser.add_argument("--audition", action="store_true", help="Generate short clips for the required Kokoro voices")
+    parser.add_argument(
+        "--audition",
+        action="store_true",
+        help="Generate short Kokoro clips (requires --allow-local-fallback)",
+    )
     parser.add_argument("--allow-edge-fallback", action="store_true", help="Explicitly allow edge-tts if Kokoro fails")
+    parser.add_argument(
+        "--allow-local-fallback",
+        action="store_true",
+        help="Explicitly allow Kokoro ONNX if all configured cloud TTS providers fail",
+    )
+    parser.add_argument(
+        "--tts-providers",
+        help="Comma-separated provider order (default: TTS_PROVIDERS or gemini,fish,elevenlabs)",
+    )
+    parser.add_argument(
+        "--audition-providers",
+        action="store_true",
+        help="Generate one short mastered Hook audition per selected API provider",
+    )
     parser.add_argument("--download-model-only", action="store_true", help="Download and validate the model and v1.0 voices")
     args = parser.parse_args()
-    if args.audition and args.download_model_only:
-        parser.error("--audition cannot be combined with --download-model-only")
+    if sum((args.audition, args.audition_providers, args.download_model_only)) > 1:
+        parser.error("--audition, --audition-providers, and --download-model-only are mutually exclusive")
 
     if args.audition:
+        if not args.allow_local_fallback:
+            parser.error("--audition requires --allow-local-fallback")
         audition()
         return
     if args.download_model_only:
         load_kokoro()
+        return
+    try:
+        providers = parse_provider_list(args.tts_providers or os.environ.get("TTS_PROVIDERS"))
+    except ValueError as error:
+        parser.error(str(error))
+    if args.audition_providers:
+        audition_providers(providers)
         return
 
     episode = json.loads(EPISODE_PATH.read_text(encoding="utf-8"))
@@ -480,11 +862,47 @@ def main() -> None:
     temporary = OUT_DIR / "ep001-audio-tmp"
     temporary.mkdir(exist_ok=True)
     try:
-        voice = build_voiceover(episode, temporary, args.voice, args.allow_edge_fallback)
-        total_frames = episode["shots"][-1]["to"]
-        episode["words"] = word_events(voice, episode["fps"], episode["shots"])
+        script = normalized_script(episode)
+        provider_audio, provider_statuses = select_provider_audio(providers, script)
+        if provider_audio is None:
+            print("TTS provider results: " + "; ".join(
+                f"{name}={status}" for name, status in provider_statuses
+            ), file=sys.stderr)
+            if not args.allow_local_fallback:
+                raise RuntimeError("All configured TTS providers failed; use --allow-local-fallback to permit Kokoro")
+            voice = build_local_voiceover(episode, temporary, args.voice, args.allow_edge_fallback)
+            metadata = {
+                "vo_provider": "kokoro-onnx",
+                "vo_model": "kokoro-v1.0.int8",
+                "vo_voice": args.voice,
+                "vo_cached": False,
+            }
+        else:
+            voice = build_provider_voiceover(
+                provider_audio.audio,
+                temporary,
+                duration=episode["shots"][-1]["to"] / episode["fps"],
+            )
+            metadata = {
+                "vo_provider": provider_audio.provider,
+                "vo_model": provider_audio.model,
+                "vo_voice": provider_audio.voice,
+                "vo_cached": provider_audio.cached,
+            }
+        print(
+            "VO selection: "
+            f"provider={metadata['vo_provider']} model={metadata['vo_model']} "
+            f"voice={metadata['vo_voice']} cached={metadata['vo_cached']}"
+        )
+        episode["words"] = word_events(
+            voice,
+            episode["fps"],
+            episode["shots"],
+            global_timestamps=provider_audio is not None,
+        )
         mix_audio(episode, voice)
         episode["audio"] = AUDIO_PATH.as_posix()
+        episode.update(metadata)
         EPISODE_PATH.write_text(json.dumps(episode, indent=2) + "\n", encoding="utf-8")
     finally:
         for child in temporary.iterdir():
@@ -497,6 +915,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:
-        traceback.print_exc()
-        print(f"V4.1 audio generation failed: {error}", file=sys.stderr)
+        print(f"V4.1 audio generation failed: {redact_secrets(error)}", file=sys.stderr)
         sys.exit(1)
