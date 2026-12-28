@@ -36,6 +36,14 @@ jobs:
           cache: pip
           cache-dependency-path: scripts/requirements.txt
 
+      - name: Cache TTS provider audio
+        uses: actions/cache@v4
+        with:
+          path: .cache/tts/
+          key: tts-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tts-v1-${{ runner.os }}-
+
       - name: Install FFmpeg and unzip
         run: |
           sudo apt-get update
@@ -57,10 +65,16 @@ jobs:
       - name: Generate voiceover and word timestamps
         env:
           EPISODE_FILE: ${{ inputs.episode_file }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FISH_AUDIO_API_KEY: ${{ secrets.FISH_AUDIO_API_KEY }}
-          FISH_AUDIO_VOICE_ID: ${{ secrets.FISH_AUDIO_VOICE_ID }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          TTS_PROVIDERS: ${{ vars.TTS_PROVIDERS }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+          GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE }}
+          FISH_AUDIO_VOICE_ID: ${{ vars.FISH_AUDIO_VOICE_ID }}
+          FISH_AUDIO_MODEL: ${{ vars.FISH_AUDIO_MODEL }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_MODEL_ID: ${{ vars.ELEVENLABS_MODEL_ID }}
         run: |
           EPISODE_ID="$(node -e 'const fs=require("node:fs"); const e=JSON.parse(fs.readFileSync(process.env.EPISODE_FILE,"utf8")); console.log(e.episode_id)')"
           python scripts/generate-audio.py "$EPISODE_FILE" --output-dir "build/$EPISODE_ID"

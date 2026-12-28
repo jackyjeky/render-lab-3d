@@ -243,7 +243,10 @@ def provider_request(config: ProviderConfig, script: str, max_attempts: int = 2)
                 "fish": "FISH_AUDIO_API_KEY",
                 "elevenlabs": "ELEVENLABS_API_KEY",
             }[config.name]
-            summary = http_error_summary(error, {key_name: config.api_key})
+            try:
+                summary = http_error_summary(error, {key_name: config.api_key})
+            finally:
+                error.close()
             if status == 429:
                 reason = "rate limited or quota unavailable"
                 if summary:

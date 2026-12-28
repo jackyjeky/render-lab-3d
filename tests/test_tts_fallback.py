@@ -29,6 +29,19 @@ class MockResponse:
 
 
 class TTSFallbackTests(unittest.TestCase):
+    def test_existing_workflow_modes_remain_available(self):
+        with patch("sys.argv", ["generate_audio_v4.py", "--download-model-only"]), patch.object(
+            audio, "load_kokoro"
+        ) as load_model:
+            audio.main()
+        load_model.assert_called_once_with()
+
+        with patch.dict("os.environ", {"TTS_PROVIDERS": "gemini,fish,elevenlabs"}, clear=True), patch(
+            "sys.argv", ["generate_audio_v4.py", "--audition-providers"]
+        ), patch.object(audio, "audition_providers") as audition:
+            audio.main()
+        audition.assert_called_once_with(["gemini", "fish", "elevenlabs"])
+
     def test_provider_chain_falls_through_rate_limit_and_missing_fish_key(self):
         secret = "test-gemini-secret"
         environment = {

@@ -4,12 +4,17 @@
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import wave
 from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+
+if __package__:
+    from . import generate_audio_v4 as tts_engine
+else:
+    import generate_audio_v4 as tts_engine
 
 SAMPLE_RATE = 24000
 CHANNELS = 1
@@ -21,116 +26,104 @@ def run(command: list[str]) -> None:
     subprocess.run(command, check=True)
 
 
-def request_audio(url: str, headers: dict[str, str], payload: dict) -> bytes:
-    request = Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={**headers, "Content-Type": "application/json"},
-        method="POST",
-    )
-    with urlopen(request, timeout=120) as response:
-        content_type = response.headers.get("Content-Type", "")
-        result = response.read()
-    if not result or "application/json" in content_type:
-        raise RuntimeError(f"Speech provider returned no audio (content-type {content_type})")
-    return result
+def normalize_wav(audio: bytes, source: Path, target: Path) -> Path:
+    if not tts_engine.is_wave_audio(audio):
+        raise RuntimeError("Provider returned invalid WAV audio")
+    source.write_bytes(audio)
+    try:
+        with wave.open(str(source), "rb") as stream:
+            is_expected_format = (
+                stream.getframerate() == SAMPLE_RATE
+                and stream.getnchannels() == CHANNELS
+                and stream.getsampwidth() == SAMPLE_WIDTH
+                and stream.getcomptype() == "NONE"
+            )
+    except (EOFError, wave.Error):
+        is_expected_format = False
+    if is_expected_format:
+        shutil.copyfile(source, target)
+    else:
+        run(
+            [
+                "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
+                "-ar", str(SAMPLE_RATE), "-ac", str(CHANNELS), "-c:a", "pcm_s16le", str(target),
+            ]
+        )
+    return target
 
 
-def fish_audio(text: str, output: Path) -> None:
-    voice_id = os.environ.get("FISH_AUDIO_VOICE_ID")
-    if not voice_id:
-        raise RuntimeError("FISH_AUDIO_API_KEY is set but FISH_AUDIO_VOICE_ID is missing")
-    audio = request_audio(
-        "https://api.fish.audio/v1/tts",
-        {"Authorization": f"Bearer {os.environ['FISH_AUDIO_API_KEY']}"},
-        {"text": text, "reference_id": voice_id, "format": "mp3", "mp3_bitrate": 128},
-    )
-    output.write_bytes(audio)
-
-
-def elevenlabs(text: str, output: Path) -> None:
-    voice_id = os.environ.get("ELEVENLABS_VOICE_ID", "21m00Tcm4TlvDq8ikWAM")
-    audio = request_audio(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",
-        {"xi-api-key": os.environ["ELEVENLABS_API_KEY"]},
-        {
-            "text": text,
-            "model_id": "eleven_multilingual_v2",
-            "voice_settings": {"stability": 0.42, "similarity_boost": 0.78},
-        },
-    )
-    output.write_bytes(audio)
-
-
-def edge_tts(text: str, output: Path) -> None:
-    run(
-        [
-            sys.executable,
-            "-m",
-            "edge_tts",
-            "--voice",
-            "en-US-JennyNeural",
-            "--rate=+8%",
-            "--pitch=+2Hz",
-            "--text",
-            text,
-            "--write-media",
-            str(output),
-        ]
-    )
-
-
-def kokoro_tts(text: str, output: Path) -> None:
-    import numpy as np
-    import soundfile as sf
-    from kokoro import KPipeline
-
-    pipeline = KPipeline(lang_code="a")
-    chunks = [result[2] for result in pipeline(text, voice="af_bella", speed=1.08) if result[2] is not None]
-    if not chunks:
-        raise RuntimeError("Kokoro returned no speech audio")
-    sf.write(str(output), np.concatenate(chunks), SAMPLE_RATE)
-
-
-def synthesize(text: str, wav_output: Path, temporary_dir: Path, shot_id: int) -> None:
+def synthesize_provider_segments(
+    episode: dict,
+    temporary_dir: Path,
+    providers: list[str],
+    allow_local_fallback: bool,
+) -> tuple[list[Path], dict[str, object]]:
+    environment = dict(os.environ)
     failures: list[str] = []
-    for name, provider in (
-        ("Fish Audio", fish_audio if os.environ.get("FISH_AUDIO_API_KEY") else None),
-        ("ElevenLabs", elevenlabs if os.environ.get("ELEVENLABS_API_KEY") else None),
-        ("edge-tts", edge_tts),
-        ("Kokoro", kokoro_tts),
-    ):
-        if provider is None:
+    for provider in providers:
+        config, skipped = tts_engine.provider_config(provider, environment)
+        if config is None:
+            failures.append(f"{provider}={skipped}")
             continue
-        source = temporary_dir / f"shot-{shot_id:02d}-{name.lower().replace(' ', '-')}.audio"
-        try:
-            provider(text, source)
-            if source.suffix == ".audio":
-                normalized = temporary_dir / f"shot-{shot_id:02d}.wav"
-                run(
-                    [
-                        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
-                        "-ar", str(SAMPLE_RATE), "-ac", str(CHANNELS), "-c:a", "pcm_s16le", str(normalized),
-                    ]
-                )
-                source = normalized
-            elif source.suffix != ".wav":
-                normalized = temporary_dir / f"shot-{shot_id:02d}.wav"
-                run(
-                    [
-                        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
-                        "-ar", str(SAMPLE_RATE), "-ac", str(CHANNELS), "-c:a", "pcm_s16le", str(normalized),
-                    ]
-                )
-                source = normalized
-            wav_output.write_bytes(source.read_bytes())
-            print(f"Shot {shot_id}: synthesized with {name}")
-            return
-        except (HTTPError, URLError, OSError, RuntimeError, subprocess.CalledProcessError, ImportError) as error:
-            reason = f"{name}: {error}"
-            failures.append(reason)
-            print(f"Shot {shot_id}: {reason}; trying next provider", file=sys.stderr)
-    raise RuntimeError(f"All voice providers failed for shot {shot_id}: {'; '.join(failures)}")
+
+        provider_dir = temporary_dir / provider
+        provider_dir.mkdir()
+        segment_files: list[Path] = []
+        segment_results = []
+        failure: str | None = None
+        for shot in episode["shots"]:
+            text = shot["vo"].strip()
+            result, statuses = tts_engine.select_provider_audio(
+                [provider],
+                text,
+                env=environment,
+                cache_dir=tts_engine.TTS_CACHE_DIR,
+            )
+            if result is None:
+                status = statuses[-1][1] if statuses else "provider failed"
+                failure = f"shot {shot['id']}: {status[:250]}"
+                break
+
+            source = provider_dir / f"shot-{shot['id']:02d}-source.wav"
+            normalized = provider_dir / f"shot-{shot['id']:02d}.wav"
+            try:
+                normalize_wav(result.audio, source, normalized)
+            except (OSError, RuntimeError, subprocess.CalledProcessError, EOFError, wave.Error) as error:
+                failure = f"shot {shot['id']}: {tts_engine.redact_secrets(error, environment)[:250]}"
+                break
+            segment_files.append(normalized)
+            segment_results.append(result)
+
+        if failure is None:
+            return segment_files, {
+                "vo_provider": provider,
+                "vo_model": config.model,
+                "vo_voice": config.voice,
+                "vo_cached": all(result.cached for result in segment_results),
+            }
+        failures.append(f"{provider}={failure[:250]}")
+
+    summary = "; ".join(failures) or "no provider configured"
+    if not allow_local_fallback:
+        raise RuntimeError(f"All configured API TTS providers failed: {summary}")
+
+    print(f"TTS provider results: {summary}", file=sys.stderr)
+    kokoro = tts_engine.load_kokoro()
+    voice_name = "am_michael"
+    voice = tts_engine.voice_for(kokoro, voice_name)
+    local_files: list[Path] = []
+    for shot in episode["shots"]:
+        source = temporary_dir / f"local-shot-{shot['id']:02d}-source.wav"
+        normalized = temporary_dir / f"local-shot-{shot['id']:02d}.wav"
+        tts_engine.kokoro_clip(shot["vo"].strip(), source, kokoro, voice, 1.08)
+        normalize_wav(source.read_bytes(), source, normalized)
+        local_files.append(normalized)
+    return local_files, {
+        "vo_provider": "kokoro-onnx",
+        "vo_model": "kokoro-v1.0.int8",
+        "vo_voice": voice_name,
+        "vo_cached": False,
+    }
 
 
 def append_pcm(target: wave.Wave_write, source: Path) -> None:
@@ -168,51 +161,7 @@ def fit_speech_to_shot(source: Path, target: Path, max_speech_frames: int) -> Pa
     return target
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("episode_file", type=Path)
-    parser.add_argument("--output-dir", type=Path)
-    args = parser.parse_args()
-    episode = json.loads(args.episode_file.read_text(encoding="utf-8"))
-    episode_id = episode["episode_id"]
-    fps = episode["format"]["fps"]
-    if not isinstance(fps, int) or fps <= 0:
-        raise RuntimeError("Episode format must provide a positive integer fps")
-    output_dir = args.output_dir or Path("build") / episode_id
-    output_dir.mkdir(parents=True, exist_ok=True)
-    temporary_dir = output_dir / "tts-tmp"
-    temporary_dir.mkdir(exist_ok=True)
-    master = output_dir / "master_vo.wav"
-    try:
-        with wave.open(str(master), "wb") as output:
-            output.setnchannels(CHANNELS)
-            output.setsampwidth(SAMPLE_WIDTH)
-            output.setframerate(SAMPLE_RATE)
-            for shot in episode["shots"]:
-                text = shot["vo"].strip()
-                if not text:
-                    raise RuntimeError(f"Shot {shot['id']} has empty narration")
-                clip = temporary_dir / f"shot-{shot['id']:02d}.wav"
-                synthesize(text, clip, temporary_dir, shot["id"])
-                pause_ms = shot.get("pause_after_ms", DEFAULT_PAUSE_AFTER_SHOT_MS)
-                if not isinstance(pause_ms, int) or not 0 <= pause_ms <= 3000:
-                    raise RuntimeError(f"Shot {shot['id']} pause_after_ms must be between 0 and 3000")
-                segment_frames = round(shot["duration_frames"] * SAMPLE_RATE / fps)
-                pause_frames = round(SAMPLE_RATE * pause_ms / 1000)
-                if pause_frames >= segment_frames:
-                    raise RuntimeError(f"Shot {shot['id']} leaves no time for narration")
-                fitted_clip = temporary_dir / f"shot-{shot['id']:02d}-fitted.wav"
-                clip = fit_speech_to_shot(clip, fitted_clip, segment_frames - pause_frames)
-                append_pcm(output, clip)
-                silence_frames = segment_frames - frame_count(clip)
-                if silence_frames < 0:
-                    raise RuntimeError(f"Fitted voiceover exceeds the duration for shot {shot['id']}")
-                output.writeframes(bytes(silence_frames * SAMPLE_WIDTH))
-    finally:
-        for file in temporary_dir.iterdir():
-            file.unlink()
-        temporary_dir.rmdir()
-
+def transcribe_words(master: Path) -> list[dict[str, str | float]]:
     print("Transcribing word-level timestamps with faster-whisper base.en...")
     from faster_whisper import WhisperModel
 
@@ -231,13 +180,91 @@ def main() -> None:
                 )
     if not words:
         raise RuntimeError("faster-whisper returned no word timestamps")
-    (output_dir / "words.json").write_text(json.dumps(words, indent=2) + "\n", encoding="utf-8")
-    print(f"Saved {master} and {output_dir / 'words.json'} ({len(words)} words)")
+    return words
 
 
-if __name__ == "__main__":
+def generate_audio(
+    episode_file: Path,
+    output_dir: Path | None = None,
+    providers: list[str] | None = None,
+    allow_local_fallback: bool = False,
+) -> dict[str, object]:
+    episode = json.loads(episode_file.read_text(encoding="utf-8"))
+    episode_id = episode["episode_id"]
+    fps = episode["format"]["fps"]
+    if not isinstance(fps, int) or fps <= 0:
+        raise RuntimeError("Episode format must provide a positive integer fps")
+    for shot in episode["shots"]:
+        if not shot["vo"].strip():
+            raise RuntimeError(f"Shot {shot['id']} has empty narration")
+    output_dir = output_dir or Path("build") / episode_id
+    output_dir.mkdir(parents=True, exist_ok=True)
+    provider_order = providers or tts_engine.parse_provider_list(os.environ.get("TTS_PROVIDERS"))
+    master = output_dir / "master_vo.wav"
+
+    with tempfile.TemporaryDirectory(prefix="tts-tmp-", dir=output_dir) as temporary_path:
+        temporary_dir = Path(temporary_path)
+        segment_files, metadata = synthesize_provider_segments(
+            episode,
+            temporary_dir,
+            provider_order,
+            allow_local_fallback,
+        )
+        temporary_master = temporary_dir / "master_vo.wav"
+        with wave.open(str(temporary_master), "wb") as output:
+            output.setnchannels(CHANNELS)
+            output.setsampwidth(SAMPLE_WIDTH)
+            output.setframerate(SAMPLE_RATE)
+            for shot, source in zip(episode["shots"], segment_files, strict=True):
+                pause_ms = shot.get("pause_after_ms", DEFAULT_PAUSE_AFTER_SHOT_MS)
+                if not isinstance(pause_ms, int) or not 0 <= pause_ms <= 3000:
+                    raise RuntimeError(f"Shot {shot['id']} pause_after_ms must be between 0 and 3000")
+                segment_frames = round(shot["duration_frames"] * SAMPLE_RATE / fps)
+                pause_frames = round(SAMPLE_RATE * pause_ms / 1000)
+                if pause_frames >= segment_frames:
+                    raise RuntimeError(f"Shot {shot['id']} leaves no time for narration")
+                fitted_clip = temporary_dir / f"shot-{shot['id']:02d}-fitted.wav"
+                clip = fit_speech_to_shot(source, fitted_clip, segment_frames - pause_frames)
+                append_pcm(output, clip)
+                silence_frames = segment_frames - frame_count(clip)
+                if silence_frames < 0:
+                    raise RuntimeError(f"Fitted voiceover exceeds the duration for shot {shot['id']}")
+                output.writeframes(bytes(silence_frames * SAMPLE_WIDTH))
+        temporary_master.replace(master)
+
+    print(
+        "VO selection: "
+        f"provider={metadata['vo_provider']} model={metadata['vo_model']} "
+        f"voice={metadata['vo_voice']} cached={metadata['vo_cached']}"
+    )
+    words = transcribe_words(master)
+    words_path = output_dir / "words.json"
+    words_path.write_text(json.dumps(words, indent=2) + "\n", encoding="utf-8")
+    print(f"Saved {master} and {words_path} ({len(words)} words)")
+    return metadata
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("episode_file", type=Path)
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--tts-providers", help="Comma-separated provider order (default: TTS_PROVIDERS or gemini,fish,elevenlabs)")
+    parser.add_argument("--allow-local-fallback", action="store_true", help="Allow Kokoro if every configured API TTS provider fails")
+    args = parser.parse_args()
+    try:
+        providers = tts_engine.parse_provider_list(args.tts_providers or os.environ.get("TTS_PROVIDERS"))
+    except ValueError as error:
+        parser.error(str(error))
+    generate_audio(args.episode_file, args.output_dir, providers, args.allow_local_fallback)
+
+
+def run_cli() -> None:
     try:
         main()
     except Exception as error:  # Report failures to Actions and retain a nonzero status.
-        print(f"Voiceover generation failed: {error}", file=sys.stderr)
+        print(f"Voiceover generation failed: {tts_engine.redact_secrets(error)}", file=sys.stderr)
         sys.exit(1)
+
+
+if __name__ == "__main__":
+    run_cli()
