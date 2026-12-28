@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -56,7 +57,8 @@ def main() -> None:
 
     inputs = ["-i", str(args.video_file), "-i", str(voice)]
     filters = [
-        f"[1:a]volume=0dB,apad,atrim=duration={duration:.6f},asetpts=PTS-STARTPTS[vo]"
+        "[1:a]aresample=48000,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+        f"volume=0dB,apad,atrim=duration={duration:.6f},asetpts=PTS-STARTPTS[vo]"
     ]
     music_labels: list[str] = []
     sfx_labels: list[str] = []
@@ -77,7 +79,9 @@ def main() -> None:
         delay_ms = round(track_start * 1000)
         label = f"music{len(music_labels)}"
         filters.append(
-            f"[{input_index}:a]atrim=duration={track_duration:.6f},asetpts=PTS-STARTPTS,"
+            f"[{input_index}:a]aresample=48000,"
+            "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+            f"atrim=duration={track_duration:.6f},asetpts=PTS-STARTPTS,"
             f"volume={gain(track['gain_db']):.8f},adelay={delay_ms}|{delay_ms},"
             f"apad,atrim=duration={duration:.6f}[{label}]"
         )
@@ -93,7 +97,9 @@ def main() -> None:
             delay_ms = round((shot_starts[shot["id"]] + cue["offset_frames"]) * 1000 / fps)
             label = f"sfx{len(sfx_labels)}"
             filters.append(
-                f"[{input_index}:a]volume={gain(cue['gain_db']):.8f},"
+                f"[{input_index}:a]aresample=48000,"
+                "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+                f"volume={gain(cue['gain_db']):.8f},"
                 f"adelay={delay_ms}|{delay_ms},apad,atrim=duration={duration:.6f}[{label}]"
             )
             sfx_labels.append(f"[{label}]")
@@ -115,34 +121,44 @@ def main() -> None:
     )
     graph = ";".join(filters)
 
-    analysis = run(
-        [
-            "ffmpeg", "-hide_banner", "-i", str(args.video_file), *inputs[2:],
-            "-filter_complex", graph,
-            "-map", "[mix]",
-            "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
-            "-f", "null", "-",
-        ]
-    )
-    measurements = parse_loudnorm(analysis.stderr)
-    loudnorm = (
-        "loudnorm=I=-14:TP=-1.5:LRA=11:"
-        f"measured_I={measurements['input_i']}:measured_TP={measurements['input_tp']}:"
-        f"measured_LRA={measurements['input_lra']}:measured_thresh={measurements['input_thresh']}:"
-        f"offset={measurements['target_offset']}:linear=true:print_format=summary"
-    )
-    final_graph = f"{graph};[mix]{loudnorm},alimiter=level=0:latency=1[aout]"
     args.output_file.parent.mkdir(parents=True, exist_ok=True)
-    run(
-        [
-            "ffmpeg", "-hide_banner", "-y", "-i", str(args.video_file), *inputs[2:],
-            "-filter_complex", final_graph,
-            "-map", "0:v:0", "-map", "[aout]",
-            "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "192k", "-t", f"{duration:.6f}", "-movflags", "+faststart",
-            str(args.output_file),
-        ]
-    )
+    with tempfile.TemporaryDirectory(prefix="mix-master-", dir=args.output_file.parent) as temporary:
+        mixed_audio = Path(temporary) / "mixed-audio.wav"
+        run(
+            [
+                "ffmpeg", "-hide_banner", "-y", "-i", str(args.video_file), *inputs[2:],
+                "-filter_complex", graph,
+                "-map", "[mix]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le",
+                str(mixed_audio),
+            ]
+        )
+        analysis = run(
+            [
+                "ffmpeg", "-hide_banner", "-i", str(mixed_audio),
+                "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+                "-f", "null", "-",
+            ]
+        )
+        measurements = parse_loudnorm(analysis.stderr)
+        loudnorm = (
+            "loudnorm=I=-14:TP=-1.5:LRA=11:"
+            f"measured_I={measurements['input_i']}:measured_TP={measurements['input_tp']}:"
+            f"measured_LRA={measurements['input_lra']}:measured_thresh={measurements['input_thresh']}:"
+            f"offset={measurements['target_offset']}:linear=true:print_format=summary,"
+            "alimiter=level=0:latency=1"
+        )
+        run(
+            [
+                "ffmpeg", "-hide_banner", "-y",
+                "-i", str(args.video_file), "-i", str(mixed_audio),
+                "-map", "0:v:0", "-map", "1:a:0",
+                "-af", loudnorm,
+                "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                "-t", f"{duration:.6f}", "-movflags", "+faststart",
+                str(args.output_file),
+            ]
+        )
     print(f"Mastered {args.output_file}: -14 LUFS, -1.5 dBTP, {duration:.2f}s")
 
 
