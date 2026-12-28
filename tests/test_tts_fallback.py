@@ -1,12 +1,16 @@
 import base64
 import io
 import json
+import shutil
+import struct
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+import wave
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -26,6 +30,16 @@ class MockResponse:
 
     def __exit__(self, exc_type, exc_value, traceback):
         return False
+
+
+def pcm_wav(sample: int, frames: int = 24000, sample_rate: int = 24000, channels: int = 1) -> bytes:
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as stream:
+        stream.setnchannels(channels)
+        stream.setsampwidth(2)
+        stream.setframerate(sample_rate)
+        stream.writeframes(struct.pack("<h", sample) * frames * channels)
+    return buffer.getvalue()
 
 
 class TTSFallbackTests(unittest.TestCase):
@@ -212,6 +226,173 @@ class TTSFallbackTests(unittest.TestCase):
         self.assertTrue(result.cached)
         self.assertEqual(statuses, [("gemini", "cached")])
         mocked_open.assert_not_called()
+
+    def test_whisper_alignment_uses_episode_spelling_and_shot_timestamps(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            master = Path(temporary) / "provider.wav"
+            master.write_bytes(pcm_wav(1000))
+            words = [
+                SimpleNamespace(word=" the", start=0.1, end=0.2),
+                SimpleNamespace(word=" baker", start=0.25, end=0.4),
+                SimpleNamespace(word=" needs", start=0.45, end=0.6),
+                SimpleNamespace(word=" dough", start=0.65, end=0.85),
+            ]
+            segment = SimpleNamespace(words=words, text=" the baker needs dough", no_speech_prob=0.01)
+            info = SimpleNamespace(language="en")
+            model = SimpleNamespace(
+                transcribe=lambda _audio, **kwargs: (iter([segment]), info)
+            )
+            whisper = ModuleType("faster_whisper")
+            whisper.WhisperModel = lambda *_args, **_kwargs: model
+            numpy = ModuleType("numpy")
+            numpy.frombuffer = lambda *_args, **_kwargs: SimpleNamespace(size=16000)
+            numpy.asarray = lambda samples: samples
+            shot = {"id": "s01", "from": 300, "to": 360, "vo": "The baker kneads dough."}
+            with patch.dict(sys.modules, {"faster_whisper": whisper, "numpy": numpy}), patch(
+                "scripts.generate_audio_v4.subprocess.check_output", return_value=b"\0\0\0\0"
+            ), patch("scripts.generate_audio_v4.ffmpeg", return_value="ffmpeg"):
+                events, audio_segments = audio.word_events(master, 30, [shot])
+
+        self.assertEqual([event["text"] for event in events], ["THE", "BAKER", "KNEADS", "DOUGH"])
+        self.assertTrue(all(300 <= event["start"] < event["end"] <= 360 for event in events))
+        self.assertEqual(len(audio_segments), 1)
+        self.assertEqual(audio_segments[0].output_start, 10.0)
+        self.assertAlmostEqual(audio_segments[0].source_start, 0.1)
+        self.assertAlmostEqual(audio_segments[0].source_end, 0.85)
+
+    def test_whisper_retries_without_vad_and_reports_empty_audio_diagnostics(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            master = Path(temporary) / "provider.wav"
+            master.write_bytes(pcm_wav(1000))
+            word = SimpleNamespace(word=" hello", start=0.1, end=0.3)
+            segment = SimpleNamespace(words=[word], text=" hello", no_speech_prob=0.02)
+            info = SimpleNamespace(language="en")
+
+            class Model:
+                def __init__(self):
+                    self.vad_settings = []
+
+                def transcribe(self, _audio, **kwargs):
+                    self.vad_settings.append(kwargs["vad_filter"])
+                    return (iter([]) if kwargs["vad_filter"] else iter([segment])), info
+
+            model = Model()
+            whisper = ModuleType("faster_whisper")
+            whisper.WhisperModel = lambda *_args, **_kwargs: model
+            numpy = ModuleType("numpy")
+            numpy.frombuffer = lambda *_args, **_kwargs: SimpleNamespace(size=16000)
+            numpy.asarray = lambda samples: samples
+            with patch.dict(sys.modules, {"faster_whisper": whisper, "numpy": numpy}), patch(
+                "scripts.generate_audio_v4.subprocess.check_output", return_value=b"\0\0\0\0"
+            ), patch("scripts.generate_audio_v4.ffmpeg", return_value="ffmpeg"):
+                recognized = audio.transcribe_words(master)
+            self.assertEqual(model.vad_settings, [True, False])
+            self.assertEqual(recognized, [(0.1, 0.3, "hello")])
+
+            silent = Path(temporary) / "silent.wav"
+            silent.write_bytes(pcm_wav(0))
+            output = StringIO()
+            with patch.dict(sys.modules, {"faster_whisper": whisper, "numpy": numpy}), redirect_stdout(output):
+                with self.assertRaisesRegex(RuntimeError, "silent or near-silent"):
+                    audio.audio_diagnostics(silent)
+            self.assertIn("sample_rate=24000", output.getvalue())
+            self.assertIn("rms_dbfs=-inf", output.getvalue())
+
+    def test_full_episode_writes_timestamped_copy_instead_of_modifying_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = audio.ROOT / "episodes" / "ep001.json"
+            original_bytes = source.read_bytes()
+            output = root / "out" / "ep001_episode.json"
+            selected = audio.ProviderAudio("gemini", "model", "voice", pcm_wav(1000), True)
+            with patch.object(audio, "EPISODE_PATH", source), patch.object(
+                audio, "OUT_DIR", root / "out"
+            ), patch.object(
+                audio, "select_provider_audio", return_value=(selected, [("gemini", "cached")])
+            ), patch.object(
+                audio, "build_provider_voiceover", return_value=root / "provider-full.wav"
+            ), patch.object(
+                audio, "word_events", return_value=([{
+                    "start": 0, "end": 5, "text": "THE", "accent": False,
+                }], [audio.ShotAudioSegment(0.1, 0.8, 0, 2, 1)])
+            ), patch.object(
+                audio, "build_timed_voiceover", return_value=root / "out" / "ep001_vo.wav"
+            ), patch.object(audio, "mix_audio"), patch.object(
+                sys,
+                "argv",
+                ["generate_audio_v4.py", "--episode-output", str(output)],
+            ):
+                audio.main()
+
+            generated = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(source.read_bytes(), original_bytes)
+            self.assertEqual(generated["id"], "ep001")
+            self.assertEqual(generated["shots"][-1]["to"], 3000)
+            self.assertEqual(generated["words"][0]["text"], "THE")
+            self.assertEqual(generated["audio"], audio.AUDIO_PATH.as_posix())
+            self.assertEqual(generated["vo_provider"], "gemini")
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg is required for shot-aligned VO test")
+    def test_provider_voiceover_is_repositioned_to_whisper_shot_times(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "full-script.wav"
+            source.write_bytes(pcm_wav(1200, frames=48000))
+            with patch.object(audio, "OUT_DIR", root / "out"):
+                output = audio.build_timed_voiceover(
+                    source,
+                    [
+                        audio.ShotAudioSegment(0.1, 0.4, 0.0, 1.0, 1.0),
+                        audio.ShotAudioSegment(1.1, 1.4, 1.0, 1.0, 1.0),
+                    ],
+                )
+            with wave.open(str(output), "rb") as stream:
+                self.assertEqual(
+                    (stream.getframerate(), stream.getnchannels(), stream.getsampwidth()),
+                    (24000, 1, 2),
+                )
+                values = struct.unpack("<" + "h" * stream.getnframes(), stream.readframes(stream.getnframes()))
+            self.assertEqual(len(values), 48000)
+            self.assertGreater(max(map(abs, values[:6000])), 0)
+            self.assertEqual(max(map(abs, values[12000:21600])), 0)
+            self.assertGreater(max(map(abs, values[24000:31200])), 0)
+            self.assertEqual(max(map(abs, values[38400:])), 0)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg is required for the V4 mixer test")
+    def test_mixer_uses_dark_ambient_and_writes_stereo_48khz_two_pass_master(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            assets = root / "assets"
+            output = root / "out"
+            assets.mkdir()
+            voice = root / "voice.wav"
+            tone = pcm_wav(1200)
+            voice.write_bytes(tone)
+            for name in ("dark_ambient.wav", "whoosh.wav", "bronze_bell.wav"):
+                (assets / name).write_bytes(tone)
+            episode = {
+                "fps": 30,
+                "shots": [{
+                    "from": 0,
+                    "to": 30,
+                    "action": "bell",
+                    "actors": [{"action": "strike"}],
+                }],
+            }
+            with patch.object(audio, "ASSET_DIR", assets), patch.object(audio, "OUT_DIR", output):
+                audio.mix_audio(episode, voice)
+
+            mastered = output / "ep001_audio.wav"
+            with wave.open(str(mastered), "rb") as stream:
+                self.assertEqual(
+                    (stream.getframerate(), stream.getnchannels(), stream.getsampwidth()),
+                    (48000, 2, 3),
+                )
+                self.assertAlmostEqual(stream.getnframes() / stream.getframerate(), 1.0, places=2)
+                samples = stream.readframes(stream.getnframes())
+            peak, rms = audio.pcm_levels(samples, 3)
+            self.assertGreater(peak, 0)
+            self.assertGreater(rms, 0)
 
     def test_redaction_removes_key_from_error_text(self):
         api_key = "private-test-api-key-123"

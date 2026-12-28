@@ -5,6 +5,7 @@ import argparse
 import base64
 import difflib
 import hashlib
+import io
 import json
 import math
 import os
@@ -78,6 +79,15 @@ class ProviderAudio:
     cached: bool
 
 
+@dataclass(frozen=True)
+class ShotAudioSegment:
+    source_start: float
+    source_end: float
+    output_start: float
+    output_duration: float
+    tempo: float
+
+
 class ProviderFailure(Exception):
     def __init__(self, reason: str, *, status_code: int | None = None):
         super().__init__(reason)
@@ -141,6 +151,39 @@ def cache_key(config: ProviderConfig, script: str) -> str:
 
 def is_wave_audio(audio: bytes) -> bool:
     return len(audio) >= 12 and audio[:4] == b"RIFF" and audio[8:12] == b"WAVE"
+
+
+def pcm_levels(data: bytes, sample_width: int) -> tuple[float, float]:
+    if sample_width not in {1, 2, 3, 4} or not data:
+        return 0.0, 0.0
+    sample_count = len(data) // sample_width
+    if not sample_count:
+        return 0.0, 0.0
+    peak = 0
+    sum_squares = 0
+    scale = 1 << (sample_width * 8 - 1)
+    for offset in range(0, sample_count * sample_width, sample_width):
+        sample = int.from_bytes(data[offset:offset + sample_width], "little", signed=sample_width != 1)
+        if sample_width == 1:
+            sample -= 128
+        magnitude = abs(sample)
+        peak = max(peak, magnitude)
+        sum_squares += sample * sample
+    peak_level = peak / scale
+    rms_level = math.sqrt(sum_squares / sample_count) / scale
+    return peak_level, rms_level
+
+
+def provider_audio_is_usable(audio: bytes) -> bool:
+    if not is_wave_audio(audio):
+        return False
+    try:
+        with wave.open(io.BytesIO(audio), "rb") as stream:
+            frames = stream.readframes(stream.getnframes())
+            peak, rms = pcm_levels(frames, stream.getsampwidth())
+            return stream.getnframes() > 0 and peak > 0 and rms > 0.000316
+    except (EOFError, ValueError, wave.Error):
+        return False
 
 
 def _request_details(config: ProviderConfig, script: str) -> tuple[str, dict[str, str], bytes, str]:
@@ -592,12 +635,17 @@ def build_local_voiceover(episode: dict, temporary: Path, voice_name: str, allow
     return master
 
 
-def build_provider_voiceover(audio: bytes, temporary: Path, duration: float | None = None) -> Path:
+def build_provider_voiceover(
+    audio: bytes,
+    temporary: Path,
+    duration: float | None = None,
+    output_path: Path | None = None,
+) -> Path:
     if not is_wave_audio(audio):
         raise RuntimeError("Provider output must be a RIFF/WAVE file; refusing to wrap non-WAV audio")
     source = temporary / "provider-source.wav"
     normalized = temporary / "provider-normalized.wav"
-    master = OUT_DIR / "ep001_vo.wav"
+    master = output_path or OUT_DIR / "ep001_vo.wav"
     source.write_bytes(audio)
     convert_to_wav(source, normalized, duration)
     run(
@@ -689,12 +737,38 @@ def audition() -> None:
         print(f"Saved {target.relative_to(ROOT)} ({samples.size / sample_rate:.2f}s)")
 
 
-def word_events(master: Path, fps: int, shots: list[dict], global_timestamps: bool = False) -> list[dict]:
+def audio_diagnostics(master: Path) -> tuple[float, int]:
+    try:
+        with wave.open(str(master), "rb") as stream:
+            sample_rate = stream.getframerate()
+            channels = stream.getnchannels()
+            sample_width = stream.getsampwidth()
+            frame_count = stream.getnframes()
+            duration = frame_count / sample_rate if sample_rate else 0.0
+            frames = stream.readframes(frame_count)
+    except (EOFError, OSError, wave.Error) as error:
+        raise RuntimeError(f"Master VO is not a readable WAV file: {error}") from error
+    peak, rms = pcm_levels(frames, sample_width)
+    peak_dbfs = 20 * math.log10(peak) if peak > 0 else float("-inf")
+    rms_dbfs = 20 * math.log10(rms) if rms > 0 else float("-inf")
+    size = master.stat().st_size
+    print(
+        "Whisper input: "
+        f"size_bytes={size} duration_s={duration:.3f} sample_rate={sample_rate} "
+        f"channels={channels} peak_dbfs={peak_dbfs:.1f} rms_dbfs={rms_dbfs:.1f}"
+    )
+    if frame_count == 0 or duration <= 0 or peak_dbfs <= -70 or rms_dbfs <= -70:
+        raise RuntimeError("Master VO is silent or near-silent; refusing to transcribe")
+    return duration, sample_rate
+
+
+def transcribe_words(master: Path):
     try:
         from faster_whisper import WhisperModel
         import numpy as np
     except ImportError as error:
         raise RuntimeError("Install scripts/requirements.txt to transcribe word timestamps locally") from error
+    duration, _ = audio_diagnostics(master)
     audio_bytes = subprocess.check_output(
         [
             ffmpeg(), "-hide_banner", "-loglevel", "error", "-i", str(master),
@@ -706,27 +780,73 @@ def word_events(master: Path, fps: int, shots: list[dict], global_timestamps: bo
     if audio.size == 0:
         raise RuntimeError("FFmpeg returned empty audio for Whisper")
     model = WhisperModel("base.en", device="cpu", compute_type="int8")
+
+    def run_transcription(vad_filter: bool):
+        segments, info = model.transcribe(
+            np.asarray(audio),
+            word_timestamps=True,
+            vad_filter=vad_filter,
+            condition_on_previous_text=False,
+            beam_size=5,
+            language="en",
+        )
+        collected = list(segments)
+        words = [
+            (item.start, item.end, item.word.strip())
+            for segment in collected
+            for item in (segment.words or [])
+            if item.word and item.word.strip()
+        ]
+        return collected, info, words
+
+    collected, info, recognized = run_transcription(vad_filter=True)
+    print(
+        f"Whisper transcription: vad_filter=True segments={len(collected)} "
+        f"words={len(recognized)} duration_s={duration:.3f} "
+        f"language={getattr(info, 'language', 'unknown')}"
+    )
+    if not recognized:
+        print("Whisper returned no words with VAD; retrying once with vad_filter=False")
+        collected, info, recognized = run_transcription(vad_filter=False)
+        print(
+            f"Whisper transcription: vad_filter=False segments={len(collected)} "
+            f"words={len(recognized)} duration_s={duration:.3f} "
+            f"language={getattr(info, 'language', 'unknown')}"
+        )
+    if not recognized:
+        raw_text = " ".join(str(getattr(segment, "text", "")).strip() for segment in collected).strip()
+        no_speech = [
+            getattr(segment, "no_speech_prob", None)
+            for segment in collected
+            if getattr(segment, "no_speech_prob", None) is not None
+        ]
+        details = {
+            "segments": len(collected),
+            "duration_s": round(duration, 3),
+            "language": getattr(info, "language", "unknown"),
+            "no_speech_prob": no_speech[:8],
+            "text": redact_secrets(raw_text)[:250],
+        }
+        print("Whisper empty-word diagnostics: " + json.dumps(details, ensure_ascii=True))
+        raise RuntimeError("Whisper returned no usable word timestamps after VAD and non-VAD transcription")
+    return recognized
+
+
+def word_events(
+    master: Path,
+    fps: int,
+    shots: list[dict],
+    *,
+    voice_already_timed: bool = False,
+) -> tuple[list[dict], list[ShotAudioSegment]]:
+    recognized = transcribe_words(master)
     expected = [
         (shot, match.group())
         for shot in shots
         for match in re.finditer(r"[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*", shot["vo"])
     ]
-    segments, _ = model.transcribe(
-        np.asarray(audio),
-        word_timestamps=True,
-        vad_filter=True,
-        condition_on_previous_text=False,
-        beam_size=5,
-    )
-    recognized = [
-        (item.start, item.end, item.word.strip())
-        for segment in segments
-        for item in (segment.words or [])
-        if item.word and item.word.strip()
-    ]
-    if not expected or not recognized:
-        raise RuntimeError("Whisper returned no usable word-level timestamps")
-
+    if not expected:
+        raise RuntimeError("Episode contains no words to align")
     normalize = lambda value: re.sub(r"[^a-z0-9]", "", value.lower())
     expected_normalized = [normalize(text) for _, text in expected]
     recognized_normalized = [normalize(text) for _, _, text in recognized]
@@ -763,32 +883,8 @@ def word_events(master: Path, fps: int, shots: list[dict], global_timestamps: bo
         else:
             raise RuntimeError(f"Whisper could not align {expected[index][1]!r}")
 
-    if global_timestamps:
-        total_frames = shots[-1]["to"]
-        output = []
-        previous_end = 0
-        for index, (_, text) in enumerate(expected):
-            timing = aligned[index]
-            if timing is None:
-                start_seconds = max(0.0, centers[index] - 0.07)
-                end_seconds = centers[index] + 0.07
-            else:
-                start_seconds, end_seconds = timing
-            start = max(previous_end, min(round(max(0.0, start_seconds) * fps), total_frames - 5))
-            end = min(max(start + 5, math.ceil(max(start_seconds, end_seconds) * fps)), total_frames)
-            word = text.upper()
-            output.append(
-                {
-                    "start": start,
-                    "end": end,
-                    "text": word,
-                    "accent": word.strip(".,!?;:'\"") in {"BELL", "WARDEN", "SEAL", "SILENCE", "STRIKE"},
-                }
-            )
-            previous_end = end
-        return output
-
     output = []
+    audio_segments = []
     cursor = 0
     for shot in shots:
         shot_expected = []
@@ -796,19 +892,59 @@ def word_events(master: Path, fps: int, shots: list[dict], global_timestamps: bo
             shot_expected.append((cursor, expected[cursor][1]))
             cursor += 1
         shot_start, shot_end = shot["from"], shot["to"]
-        previous_end = shot_start
-        for word_index, (index, text) in enumerate(shot_expected):
-            remaining = len(shot_expected) - word_index - 1
+        shot_frame_count = shot_end - shot_start
+        shot_duration = shot_frame_count / fps
+        shot_timings = []
+        for index, _ in shot_expected:
             timing = aligned[index]
             if timing is None:
-                start_seconds = max(0.0, centers[index] - 0.07)
-                end_seconds = centers[index] + 0.07
+                shot_timings.append((max(0.0, centers[index] - 0.07), centers[index] + 0.07))
             else:
-                start_seconds, end_seconds = timing
-            candidate_start = shot_start + round(max(0.0, start_seconds) * fps)
-            candidate_end = shot_start + math.ceil(max(start_seconds, end_seconds) * fps)
-            start = max(previous_end, min(candidate_start, shot_end - (remaining + 1) * 5))
-            end = max(start + 5, min(candidate_end, shot_end - remaining * 5))
+                shot_timings.append(timing)
+        source_start = min(start for start, _ in shot_timings)
+        source_end = max(end for _, end in shot_timings)
+        if source_end <= source_start:
+            raise RuntimeError(f"Whisper produced invalid audio alignment for shot {shot['id']}")
+        tempo = 1.0
+        if not voice_already_timed:
+            tempo = max(1.0, (source_end - source_start) / shot_duration)
+            audio_segments.append(
+                ShotAudioSegment(
+                    source_start,
+                    source_end,
+                    shot_start / fps,
+                    shot_duration,
+                    tempo,
+                )
+            )
+        previous_end = shot_start if voice_already_timed else 0
+        for word_index, (index, text) in enumerate(shot_expected):
+            remaining = len(shot_expected) - word_index - 1
+            start_seconds, end_seconds = shot_timings[word_index]
+            if voice_already_timed:
+                candidate_start = round(max(0.0, start_seconds) * fps)
+                candidate_end = math.ceil(max(start_seconds, end_seconds) * fps)
+                start = max(
+                    previous_end,
+                    min(candidate_start, shot_end - (remaining + 1) * 5),
+                )
+                end = max(start + 5, min(candidate_end, shot_end - remaining * 5))
+                end = min(end, shot_end)
+            else:
+                candidate_start = round(max(0.0, start_seconds - source_start) / tempo * fps)
+                candidate_end = math.ceil(
+                    max(0.0, end_seconds - source_start) / tempo * fps
+                )
+                local_start = max(
+                    previous_end,
+                    min(candidate_start, shot_frame_count - (remaining + 1) * 5),
+                )
+                local_end = max(
+                    local_start + 5,
+                    min(candidate_end, shot_frame_count - remaining * 5),
+                )
+                start = shot_start + local_start
+                end = shot_start + min(local_end, shot_frame_count)
             word = text.upper()
             output.append(
                 {
@@ -818,7 +954,49 @@ def word_events(master: Path, fps: int, shots: list[dict], global_timestamps: bo
                     "accent": word.strip(".,!?;:'\"") in {"BELL", "WARDEN", "SEAL", "SILENCE", "STRIKE"},
                 }
             )
-            previous_end = end
+            previous_end = end if voice_already_timed else local_end
+    return output, audio_segments
+
+
+def _atempo_filters(tempo: float) -> list[str]:
+    filters = []
+    while tempo > 2:
+        filters.append("atempo=2")
+        tempo /= 2
+    if tempo > 1.000001:
+        filters.append(f"atempo={tempo:.8f}")
+    return filters
+
+
+def build_timed_voiceover(source: Path, segments: list[ShotAudioSegment]) -> Path:
+    if not segments:
+        raise RuntimeError("Whisper produced no shot-level audio segments")
+    total_duration = segments[-1].output_start + segments[-1].output_duration
+    filters = [f"[0:a]asplit={len(segments)}" + "".join(f"[part{index}]" for index in range(len(segments)))]
+    labels = []
+    for index, segment in enumerate(segments):
+        filters_for_segment = [
+            f"atrim=start={segment.source_start:.6f}:end={segment.source_end:.6f}",
+            "asetpts=PTS-STARTPTS",
+            *_atempo_filters(segment.tempo),
+            f"adelay={round(segment.output_start * 1000)}:all=1",
+        ]
+        label = f"voice{index}"
+        filters.append(f"[part{index}]{','.join(filters_for_segment)}[{label}]")
+        labels.append(f"[{label}]")
+    filters.append(
+        f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=longest,"
+        f"apad,atrim=duration={total_duration:.6f}[voice]"
+    )
+    output = OUT_DIR / "ep001_vo.wav"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    run(
+        [
+            ffmpeg(), "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
+            "-filter_complex", ";".join(filters), "-map", "[voice]",
+            "-ar", str(SAMPLE_RATE), "-ac", str(CHANNELS), "-c:a", "pcm_s16le", str(output),
+        ]
+    )
     return output
 
 
@@ -856,9 +1034,11 @@ def mix_audio(episode: dict, voice: Path) -> None:
     duration = episode["shots"][-1]["to"] / episode["fps"]
     inputs = ["-i", str(voice), "-stream_loop", "-1", "-i", str(ambient)]
     filters = [
-        f"[0:a]aresample={SAMPLE_RATE},apad,atrim=duration={duration:.6f},asetpts=PTS-STARTPTS[vo]",
+        "[0:a]aresample=48000,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+        f"apad,atrim=duration={duration:.6f},asetpts=PTS-STARTPTS[vo]",
         "[vo]asplit=2[vo_main][vo_side]",
-        "[1:a]aresample=24000,volume=0.35[bgm0]",
+        "[1:a]aresample=48000,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+        "volume=0.35[bgm0]",
     ]
     impacts = [
         (shot["from"] + 9) / episode["fps"]
@@ -883,22 +1063,65 @@ def mix_audio(episode: dict, voice: Path) -> None:
         delay_ms = round(frame * 1000 / episode["fps"])
         label = f"sfx{index}"
         filters.append(
-            f"[{input_index}:a]aresample=24000,volume={10 ** (gain_db / 20):.8f},"
-            f"adelay={delay_ms}|{delay_ms},apad,atrim=duration={duration:.6f}[{label}]"
+            f"[{input_index}:a]aresample=48000,"
+            "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+            f"volume={10 ** (gain_db / 20):.8f},adelay={delay_ms}:all=1,"
+            f"apad,atrim=duration={duration:.6f}[{label}]"
         )
         labels.append(f"[{label}]")
     filters.append(
         f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=longest,"
-        "alimiter=limit=0.96,loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+        "alimiter=limit=0.96[mix]"
     )
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     output = OUT_DIR / "ep001_audio.wav"
-    run(
-        [
-            ffmpeg(), "-hide_banner", "-loglevel", "error", "-y",
-            *inputs, "-filter_complex", ";".join(filters),
-            "-map", "[aout]", "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le", str(output),
-        ]
-    )
+    with tempfile.TemporaryDirectory(prefix="ep001-master-", dir=OUT_DIR) as temporary_dir:
+        mixed_audio = Path(temporary_dir) / "mixed-audio.wav"
+        run(
+            [
+                ffmpeg(), "-hide_banner", "-loglevel", "error", "-y",
+                *inputs, "-filter_complex", ";".join(filters),
+                "-map", "[mix]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le",
+                str(mixed_audio),
+            ]
+        )
+        analysis = subprocess.run(
+            [
+                ffmpeg(), "-hide_banner", "-i", str(mixed_audio),
+                "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+                "-f", "null", "-",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if analysis.returncode:
+            raise RuntimeError(f"FFmpeg loudnorm analysis failed with exit code {analysis.returncode}")
+        measurements = parse_loudnorm_measurements(analysis.stderr)
+        loudnorm = (
+            "loudnorm=I=-14:TP=-1.5:LRA=11:"
+            f"measured_I={measurements['input_i']}:measured_TP={measurements['input_tp']}:"
+            f"measured_LRA={measurements['input_lra']}:measured_thresh={measurements['input_thresh']}:"
+            f"offset={measurements['target_offset']}:linear=true:print_format=summary"
+        )
+        run(
+            [
+                ffmpeg(), "-hide_banner", "-loglevel", "error", "-y",
+                "-i", str(mixed_audio), "-af", loudnorm,
+                "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", str(output),
+            ]
+        )
+
+
+def parse_loudnorm_measurements(log: str) -> dict[str, str]:
+    matches = re.findall(r"\{\s*\"input_i\".*?\}", log, re.DOTALL)
+    if not matches:
+        raise RuntimeError("FFmpeg loudnorm analysis did not return measurement data")
+    values = json.loads(matches[-1])
+    required = ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")
+    if any(values.get(key) in (None, "inf", "-inf", "nan") for key in required):
+        raise RuntimeError(f"FFmpeg returned invalid loudness measurements: {values}")
+    return values
 
 
 def main() -> None:
@@ -925,6 +1148,11 @@ def main() -> None:
         help="Generate one short mastered Hook audition per selected API provider",
     )
     parser.add_argument("--download-model-only", action="store_true", help="Download and validate the model and v1.0 voices")
+    parser.add_argument(
+        "--episode-output",
+        type=Path,
+        help="Write the timestamped episode JSON here instead of modifying episodes/ep001.json",
+    )
     args = parser.parse_args()
     if sum((args.audition, args.audition_providers, args.download_model_only)) > 1:
         parser.error("--audition, --audition-providers, and --download-model-only are mutually exclusive")
@@ -953,14 +1181,24 @@ def main() -> None:
     temporary.mkdir(exist_ok=True)
     try:
         script = normalized_script(episode)
-        provider_audio, provider_statuses = select_provider_audio(providers, script)
+        provider_audio, provider_statuses = select_provider_audio(
+            providers,
+            script,
+            audio_validator=provider_audio_is_usable,
+        )
         if provider_audio is None:
             print("TTS provider results: " + "; ".join(
-                f"{name}={status}" for name, status in provider_statuses
+                f"{name}={redact_secrets(status)}" for name, status in provider_statuses
             ), file=sys.stderr)
             if not args.allow_local_fallback:
                 raise RuntimeError("All configured TTS providers failed; use --allow-local-fallback to permit Kokoro")
             voice = build_local_voiceover(episode, temporary, args.voice, args.allow_edge_fallback)
+            episode["words"], _ = word_events(
+                voice,
+                episode["fps"],
+                episode["shots"],
+                voice_already_timed=True,
+            )
             metadata = {
                 "vo_provider": "kokoro-onnx",
                 "vo_model": "kokoro-v1.0.int8",
@@ -968,11 +1206,28 @@ def main() -> None:
                 "vo_cached": False,
             }
         else:
-            voice = build_provider_voiceover(
+            failed_attempts = [
+                (name, status)
+                for name, status in provider_statuses
+                if name != provider_audio.provider and not status.startswith(("success", "cached"))
+            ]
+            if failed_attempts:
+                print(
+                    "TTS provider fallback: "
+                    + "; ".join(f"{name}={redact_secrets(status)}" for name, status in failed_attempts),
+                    file=sys.stderr,
+                )
+            source_voice = build_provider_voiceover(
                 provider_audio.audio,
                 temporary,
-                duration=episode["shots"][-1]["to"] / episode["fps"],
+                output_path=temporary / "provider-full-script.wav",
             )
+            episode["words"], segments = word_events(
+                source_voice,
+                episode["fps"],
+                episode["shots"],
+            )
+            voice = build_timed_voiceover(source_voice, segments)
             metadata = {
                 "vo_provider": provider_audio.provider,
                 "vo_model": provider_audio.model,
@@ -984,16 +1239,14 @@ def main() -> None:
             f"provider={metadata['vo_provider']} model={metadata['vo_model']} "
             f"voice={metadata['vo_voice']} cached={metadata['vo_cached']}"
         )
-        episode["words"] = word_events(
-            voice,
-            episode["fps"],
-            episode["shots"],
-            global_timestamps=provider_audio is not None,
-        )
         mix_audio(episode, voice)
         episode["audio"] = AUDIO_PATH.as_posix()
         episode.update(metadata)
-        EPISODE_PATH.write_text(json.dumps(episode, indent=2) + "\n", encoding="utf-8")
+        episode_output = args.episode_output or EPISODE_PATH
+        if not episode_output.is_absolute():
+            episode_output = ROOT / episode_output
+        episode_output.parent.mkdir(parents=True, exist_ok=True)
+        episode_output.write_text(json.dumps(episode, indent=2) + "\n", encoding="utf-8")
     finally:
         for child in temporary.iterdir():
             child.unlink()

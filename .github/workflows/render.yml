@@ -6,7 +6,7 @@ on:
       episode_file:
         description: Episode JSON file inside episodes/
         required: true
-        default: episodes/episode_01.json
+        default: episodes/ep001.json
         type: string
 
 permissions:
@@ -23,48 +23,44 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
-          cache: pip
-          cache-dependency-path: scripts/requirements.txt
+          python-version: "3.12"
 
       - name: Cache TTS provider audio
         uses: actions/cache@v4
         with:
           path: .cache/tts/
-          key: tts-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: tts-v4-${{ runner.os }}-${{ hashFiles('episodes/ep001.json', 'scripts/generate_audio_v4.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            tts-v1-${{ runner.os }}-
+            tts-v4-${{ runner.os }}-${{ hashFiles('episodes/ep001.json', 'scripts/generate_audio_v4.py') }}-
 
-      - name: Install FFmpeg and unzip
+      - name: Install FFmpeg and Whisper dependency
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg unzip
-
-      - name: Install JavaScript dependencies
-        run: npm ci
-
-      - name: Install voiceover dependencies
-        run: |
+          sudo apt-get install -y --no-install-recommends ffmpeg
           python -m pip install --upgrade pip
-          python -m pip install -r scripts/requirements.txt
+          python -m pip install 'faster-whisper>=1.1.0,<2'
 
-      - name: Verify episode and assets
+      - name: Verify V4.1.1 inputs and audio assets
         env:
           EPISODE_FILE: ${{ inputs.episode_file }}
-        run: npx tsx scripts/verify-episode.ts "$EPISODE_FILE"
+        run: |
+          set -euo pipefail
+          test "$EPISODE_FILE" = "episodes/ep001.json" || {
+            echo "The V4.1.1 renderer/audio pipeline currently supports only episodes/ep001.json." >&2
+            exit 1
+          }
+          for asset in dark_ambient.wav whoosh.wav footsteps.wav bronze_bell.wav; do
+            test -s "assets/audio/$asset" || {
+              echo "Required tracked audio asset is missing: assets/audio/$asset" >&2
+              exit 1
+            }
+          done
 
-      - name: Generate voiceover and word timestamps
+      - name: Generate V4 TTS, Whisper captions, and mastered audio
         env:
-          EPISODE_FILE: ${{ inputs.episode_file }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FISH_AUDIO_API_KEY: ${{ secrets.FISH_AUDIO_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -76,35 +72,51 @@ jobs:
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
           ELEVENLABS_MODEL_ID: ${{ vars.ELEVENLABS_MODEL_ID }}
         run: |
-          EPISODE_ID="$(node -e 'const fs=require("node:fs"); const e=JSON.parse(fs.readFileSync(process.env.EPISODE_FILE,"utf8")); console.log(e.episode_id)')"
-          python scripts/generate-audio.py "$EPISODE_FILE" --output-dir "build/$EPISODE_ID"
-
-      - name: Upload master voiceover for debugging
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: master-vo-debug
-          path: build/*/master_vo.wav
-          retention-days: 3
-          if-no-files-found: warn
-
-      - name: Prepare Remotion input
-        id: meta
-        env:
-          EPISODE_FILE: ${{ inputs.episode_file }}
-        run: |
           set -euo pipefail
-          npx tsx scripts/prepare-render.ts "$EPISODE_FILE"
-          META="$(find build -mindepth 2 -maxdepth 2 -name render-meta.json -print -quit)"
-          node -e 'const fs=require("node:fs"); const m=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); fs.appendFileSync(process.env.GITHUB_OUTPUT, `episode_id=${m.episode_id}\ntotal_frames=${m.total_frames}\n`)' "$META"
+          python scripts/generate_audio_v4.py --episode-output out/ep001_episode.json
+          cp out/ep001_episode.json episodes/ep001-render.json
 
-      - name: Upload voiceover, word timings, and render props
+      - name: Read prepared episode metadata
+        id: meta
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          episode = json.loads(Path("episodes/ep001-render.json").read_text(encoding="utf-8"))
+          if episode.get("id") != "ep001" or episode.get("fps") != 30:
+              raise SystemExit("Generated episode copy is not a valid ep001 V4 input")
+          frames = episode["shots"][-1]["to"]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"episode_id={episode['id']}\n")
+              output.write(f"total_frames={frames}\n")
+          PY
+
+      - name: Upload generated episode JSON
         uses: actions/upload-artifact@v4
         with:
           name: prepared-episode
-          path: build/${{ steps.meta.outputs.episode_id }}/
+          path: episodes/ep001-render.json
           retention-days: 1
           if-no-files-found: error
+
+      - name: Upload mastered V4 audio
+        uses: actions/upload-artifact@v4
+        with:
+          name: prepared-audio
+          path: out/ep001_audio.wav
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Upload VO for failure diagnosis
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep001-vo-debug
+          path: out/ep001_vo.wav
+          retention-days: 3
+          if-no-files-found: warn
 
   render-chunk:
     needs: prepare
@@ -129,39 +141,30 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
 
-      - name: Install JavaScript dependencies
-        run: npm ci
+      - name: Install JavaScript dependencies and Chromium
+        run: |
+          npm ci
+          npx playwright install chromium
 
-      - name: Ensure headless Chromium
-        run: npx remotion browser ensure
-
-      - name: Download prepared episode
+      - name: Download timestamped episode copy
         uses: actions/download-artifact@v4
         with:
           name: prepared-episode
-          path: build/${{ needs.prepare.outputs.episode_id }}
+          path: episodes
 
-      - name: Render frame chunk
+      - name: Render V4.1.1 frame shard
         env:
           EPISODE_ID: ${{ needs.prepare.outputs.episode_id }}
-          EPISODE_FILE: ${{ inputs.episode_file }}
-          TOTAL_FRAMES: ${{ needs.prepare.outputs.total_frames }}
           CHUNK_INDEX: ${{ matrix.chunk }}
         run: |
           set -euo pipefail
-          START=$((TOTAL_FRAMES * CHUNK_INDEX / 4))
-          END=$((TOTAL_FRAMES * (CHUNK_INDEX + 1) / 4 - 1))
-          mkdir -p "build/$EPISODE_ID/chunks"
-          npx remotion render src/index.ts Episode "build/$EPISODE_ID/chunks/chunk-$CHUNK_INDEX.mp4" \
-            --props="build/$EPISODE_ID/render-props.json" \
-            --frames="$START-$END" \
-            --gl=swangle
+          node render.mjs --episode "episodes/${EPISODE_ID}-render.json" --shard "${CHUNK_INDEX}/4"
 
-      - name: Upload rendered chunk
+      - name: Upload rendered shard
         uses: actions/upload-artifact@v4
         with:
           name: render-chunk-${{ matrix.chunk }}
-          path: build/${{ needs.prepare.outputs.episode_id }}/chunks/chunk-${{ matrix.chunk }}.mp4
+          path: out/part-0${{ matrix.chunk }}.mp4
           retention-days: 1
           if-no-files-found: error
 
@@ -173,43 +176,44 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
       - name: Install FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
 
-      - name: Download rendered chunks
+      - name: Download rendered shards
         uses: actions/download-artifact@v4
         with:
           pattern: render-chunk-*
           path: build/chunks
           merge-multiple: true
 
-      - name: Download prepared voiceover
+      - name: Download mastered V4 audio
         uses: actions/download-artifact@v4
         with:
-          name: prepared-episode
-          path: build/${{ needs.prepare.outputs.episode_id }}
+          name: prepared-audio
+          path: out
 
-      - name: Concatenate chunks and master final audio
+      - name: Concatenate shards and mux mastered audio
         env:
+          TOTAL_FRAMES: ${{ needs.prepare.outputs.total_frames }}
           EPISODE_ID: ${{ needs.prepare.outputs.episode_id }}
-          EPISODE_FILE: ${{ inputs.episode_file }}
         run: |
           set -euo pipefail
           mkdir -p "build/$EPISODE_ID"
+          : > build/chunks/concat.txt
           for index in 0 1 2 3; do
-            test -s "build/chunks/chunk-$index.mp4"
-            printf "file '%s'\n" "$GITHUB_WORKSPACE/build/chunks/chunk-$index.mp4" >> build/chunks/concat.txt
+            shard="build/chunks/part-$(printf '%02d' "$index").mp4"
+            test -s "$shard"
+            printf "file '%s'\n" "$GITHUB_WORKSPACE/$shard" >> build/chunks/concat.txt
           done
-          ffmpeg -hide_banner -y -f concat -safe 0 -i build/chunks/concat.txt -c copy "build/$EPISODE_ID/merged-video.mp4"
-          python scripts/mix-master.py "$EPISODE_FILE" "build/$EPISODE_ID/merged-video.mp4" \
-            "build/$EPISODE_ID/final.mp4" --voice-file "build/$EPISODE_ID/master_vo.wav"
+          ffmpeg -hide_banner -y -f concat -safe 0 -i build/chunks/concat.txt \
+            -c copy "build/$EPISODE_ID/merged-video.mp4"
+          DURATION="$((TOTAL_FRAMES / 30))"
+          ffmpeg -hide_banner -y \
+            -i "build/$EPISODE_ID/merged-video.mp4" -i out/ep001_audio.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            -t "$DURATION" -movflags +faststart "build/$EPISODE_ID/final.mp4"
 
       - name: Upload final video artifact
         uses: actions/upload-artifact@v4
