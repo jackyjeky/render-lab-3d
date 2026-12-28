@@ -79,6 +79,15 @@ jobs:
           EPISODE_ID="$(node -e 'const fs=require("node:fs"); const e=JSON.parse(fs.readFileSync(process.env.EPISODE_FILE,"utf8")); console.log(e.episode_id)')"
           python scripts/generate-audio.py "$EPISODE_FILE" --output-dir "build/$EPISODE_ID"
 
+      - name: Upload master voiceover for debugging
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-vo-debug
+          path: build/*/master_vo.wav
+          retention-days: 3
+          if-no-files-found: warn
+
       - name: Prepare Remotion input
         id: meta
         env:

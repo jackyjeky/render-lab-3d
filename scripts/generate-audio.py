@@ -2,9 +2,12 @@
 """Generate episode voiceover and word-level Whisper timestamps."""
 
 import argparse
+import io
 import json
+import math
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -20,10 +23,91 @@ SAMPLE_RATE = 24000
 CHANNELS = 1
 SAMPLE_WIDTH = 2
 DEFAULT_PAUSE_AFTER_SHOT_MS = 120
+MIN_AUDIO_RMS_DBFS = -70.0
 
 
 def run(command: list[str]) -> None:
     subprocess.run(command, check=True)
+
+
+def wave_metrics(audio: bytes) -> dict[str, int | float]:
+    try:
+        with wave.open(io.BytesIO(audio), "rb") as stream:
+            sample_rate = stream.getframerate()
+            channels = stream.getnchannels()
+            sample_width = stream.getsampwidth()
+            frame_count = stream.getnframes()
+            if stream.getcomptype() != "NONE":
+                raise RuntimeError("WAV audio is not uncompressed PCM")
+            pcm = stream.readframes(frame_count)
+    except (EOFError, wave.Error) as error:
+        raise RuntimeError("Invalid or truncated WAV audio") from error
+    expected_size = frame_count * channels * sample_width
+    if sample_rate <= 0 or channels <= 0 or frame_count <= 0 or len(pcm) != expected_size:
+        raise RuntimeError("WAV audio has an empty or incomplete PCM payload")
+    if sample_width not in {1, 2, 3, 4}:
+        raise RuntimeError(f"Unsupported PCM sample width: {sample_width}")
+
+    sample_count = frame_count * channels
+    peak = 0
+    square_sum = 0
+    for index in range(sample_count):
+        offset = index * sample_width
+        if sample_width == 1:
+            sample = pcm[offset] - 128
+        else:
+            sample = int.from_bytes(pcm[offset:offset + sample_width], "little", signed=True)
+        magnitude = abs(sample)
+        peak = max(peak, magnitude)
+        square_sum += sample * sample
+    max_value = float(1 << (sample_width * 8 - 1))
+    peak_dbfs = 20 * math.log10(peak / max_value) if peak else float("-inf")
+    rms = math.sqrt(square_sum / sample_count) / max_value
+    rms_dbfs = 20 * math.log10(rms) if rms else float("-inf")
+    return {
+        "sample_rate": sample_rate,
+        "channels": channels,
+        "sample_width": sample_width,
+        "frames": frame_count,
+        "duration": frame_count / sample_rate,
+        "peak_dbfs": peak_dbfs,
+        "rms_dbfs": rms_dbfs,
+    }
+
+
+def valid_provider_audio(audio: bytes) -> bool:
+    try:
+        metrics = wave_metrics(audio)
+    except RuntimeError:
+        return False
+    return metrics["peak_dbfs"] > float("-inf") and metrics["rms_dbfs"] > MIN_AUDIO_RMS_DBFS
+
+
+def inspect_master_audio(master: Path) -> dict[str, int | float]:
+    try:
+        size_bytes = master.stat().st_size
+        with master.open("rb") as source:
+            audio = source.read()
+        metrics = wave_metrics(audio)
+    except (OSError, RuntimeError) as error:
+        raise RuntimeError(f"master_vo.wav is empty or invalid: {error}") from error
+    print(
+        "master_vo.wav diagnostics: "
+        f"size_bytes={size_bytes} duration_s={metrics['duration']:.3f} "
+        f"sample_rate={metrics['sample_rate']} channels={metrics['channels']} "
+        f"peak_dbfs={metrics['peak_dbfs']:.2f} rms_dbfs={metrics['rms_dbfs']:.2f}"
+    )
+    if metrics["peak_dbfs"] == float("-inf") or metrics["rms_dbfs"] <= MIN_AUDIO_RMS_DBFS:
+        raise RuntimeError(
+            f"master_vo.wav is silent or near-silent (RMS {metrics['rms_dbfs']:.2f} dBFS)"
+        )
+    if (
+        metrics["sample_rate"] != SAMPLE_RATE
+        or metrics["channels"] != CHANNELS
+        or metrics["sample_width"] != SAMPLE_WIDTH
+    ):
+        raise RuntimeError("master_vo.wav is not PCM 24 kHz mono 16-bit audio")
+    return metrics
 
 
 def normalize_wav(audio: bytes, source: Path, target: Path) -> Path:
@@ -63,7 +147,9 @@ def synthesize_provider_segments(
     for provider in providers:
         config, skipped = tts_engine.provider_config(provider, environment)
         if config is None:
-            failures.append(f"{provider}={skipped}")
+            skipped_reason = f"{provider}=skip: {skipped}"
+            failures.append(skipped_reason)
+            print(f"TTS provider fallback: {skipped_reason}", file=sys.stderr)
             continue
 
         provider_dir = temporary_dir / provider
@@ -78,6 +164,7 @@ def synthesize_provider_segments(
                 text,
                 env=environment,
                 cache_dir=tts_engine.TTS_CACHE_DIR,
+                audio_validator=valid_provider_audio,
             )
             if result is None:
                 status = statuses[-1][1] if statuses else "provider failed"
@@ -87,6 +174,7 @@ def synthesize_provider_segments(
             source = provider_dir / f"shot-{shot['id']:02d}-source.wav"
             normalized = provider_dir / f"shot-{shot['id']:02d}.wav"
             try:
+                wave_metrics(result.audio)
                 normalize_wav(result.audio, source, normalized)
             except (OSError, RuntimeError, subprocess.CalledProcessError, EOFError, wave.Error) as error:
                 failure = f"shot {shot['id']}: {tts_engine.redact_secrets(error, environment)[:250]}"
@@ -101,7 +189,9 @@ def synthesize_provider_segments(
                 "vo_voice": config.voice,
                 "vo_cached": all(result.cached for result in segment_results),
             }
-        failures.append(f"{provider}={failure[:250]}")
+        safe_failure = f"{provider}={failure[:250]}"
+        failures.append(safe_failure)
+        print(f"TTS provider fallback: {safe_failure}", file=sys.stderr)
 
     summary = "; ".join(failures) or "no provider configured"
     if not allow_local_fallback:
@@ -161,15 +251,10 @@ def fit_speech_to_shot(source: Path, target: Path, max_speech_frames: int) -> Pa
     return target
 
 
-def transcribe_words(master: Path) -> list[dict[str, str | float]]:
-    print("Transcribing word-level timestamps with faster-whisper base.en...")
-    from faster_whisper import WhisperModel
-
-    model = WhisperModel("base.en", device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(str(master), word_timestamps=True, vad_filter=True)
+def extract_words(segments: list[object]) -> list[dict[str, str | float]]:
     words = []
     for segment in segments:
-        for item in segment.words or []:
+        for item in getattr(segment, "words", None) or []:
             if item.word.strip():
                 words.append(
                     {
@@ -178,8 +263,62 @@ def transcribe_words(master: Path) -> list[dict[str, str | float]]:
                         "end": round(max(item.start, item.end), 3),
                     }
                 )
+    return words
+
+
+def whisper_diagnostics(segments: list[object], info: object, duration: float) -> None:
+    diagnostic_segments = [
+        {
+            "no_speech_prob": getattr(segment, "no_speech_prob", None),
+            "text": tts_engine.redact_secrets(getattr(segment, "text", "") or "")[:250],
+        }
+        for segment in segments[:12]
+    ]
+    print(
+        "faster-whisper diagnostics: "
+        f"segments={len(segments)} duration_s={duration:.3f} "
+        f"language={getattr(info, 'language', None)} "
+        f"segments_detail={json.dumps(diagnostic_segments, ensure_ascii=True)}"
+    )
+
+
+def transcribe_words(master: Path) -> list[dict[str, str | float]]:
+    metrics = inspect_master_audio(master)
+    print("Transcribing word-level timestamps with faster-whisper base.en (language=en, VAD enabled)...")
+    from faster_whisper import WhisperModel
+
+    model = WhisperModel("base.en", device="cpu", compute_type="int8")
+    vad_segments_iter, vad_info = model.transcribe(
+        str(master),
+        word_timestamps=True,
+        vad_filter=True,
+        language="en",
+    )
+    vad_segments = list(vad_segments_iter)
+    words = extract_words(vad_segments)
+    selected_segments = vad_segments
+    selected_info = vad_info
     if not words:
-        raise RuntimeError("faster-whisper returned no word timestamps")
+        print("faster-whisper returned 0 words with VAD; retrying once with vad_filter=False.")
+        raw_segments_iter, raw_info = model.transcribe(
+            str(master),
+            word_timestamps=True,
+            vad_filter=False,
+            language="en",
+        )
+        selected_segments = list(raw_segments_iter)
+        selected_info = raw_info
+        words = extract_words(selected_segments)
+    print(
+        f"faster-whisper transcription complete: segments={len(selected_segments)} "
+        f"words={len(words)} duration_s={metrics['duration']:.3f} "
+        f"language={getattr(selected_info, 'language', None)}"
+    )
+    if not words:
+        whisper_diagnostics(selected_segments, selected_info, metrics["duration"])
+        raise RuntimeError(
+            "faster-whisper returned no word timestamps after VAD and non-VAD transcription"
+        )
     return words
 
 

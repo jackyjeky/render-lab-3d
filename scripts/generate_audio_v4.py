@@ -20,6 +20,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 import wave
 from pathlib import Path
+from typing import Callable
 
 SAMPLE_RATE = 24000
 CHANNELS = 1
@@ -324,8 +325,10 @@ def select_provider_audio(
     env: dict[str, str] | None = None,
     cache_dir: Path = TTS_CACHE_DIR,
     request_audio=provider_request,
+    audio_validator: Callable[[bytes], bool] | None = None,
 ) -> tuple[ProviderAudio | None, list[tuple[str, str]]]:
     environment = os.environ if env is None else env
+    validator = audio_validator or is_wave_audio
     statuses: list[tuple[str, str]] = []
     cache_dir.mkdir(parents=True, exist_ok=True)
     for provider in providers:
@@ -337,13 +340,14 @@ def select_provider_audio(
         cached_file = cache_dir / f"{digest}.bin"
         if cached_file.is_file() and cached_file.stat().st_size:
             audio = cached_file.read_bytes()
-            if is_wave_audio(audio):
+            if validator(audio):
                 statuses.append((provider, "cached"))
                 return ProviderAudio(provider, config.model, config.voice, audio, True), statuses
+            cached_file.unlink()
         try:
             audio = request_audio(config, script)
-            if not is_wave_audio(audio):
-                raise ProviderFailure("invalid WAV audio response")
+            if not validator(audio):
+                raise ProviderFailure("invalid, empty, or silent WAV audio response")
             temporary = cached_file.with_suffix(".part")
             temporary.write_bytes(audio)
             temporary.replace(cached_file)
