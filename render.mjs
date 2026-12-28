@@ -29,6 +29,43 @@ const TYPES = {
   '.woff2': 'font/woff2',
 };
 const FFMPEG = process.env.FFMPEG_PATH || ffmpegStatic || 'ffmpeg';
+const FRAME_CAPTURE_TIMEOUT_MS = 120_000;
+const FFMPEG_TERM_TIMEOUT_MS = 5_000;
+
+export const calculateShardRange = (totalFrames, index, count) => {
+  if (!Number.isSafeInteger(totalFrames) || totalFrames < 1) throw new Error('Total frame count must be a positive safe integer');
+  if (!Number.isSafeInteger(count) || count < 1 || !Number.isSafeInteger(index) || index < 0 || index >= count) {
+    throw new Error('Shard index must be smaller than its positive shard count');
+  }
+  return {
+    start: Math.floor((totalFrames * index) / count),
+    end: Math.floor((totalFrames * (index + 1)) / count),
+  };
+};
+
+const shouldReportProgress = (completed) => completed % 10 === 0;
+
+const formatProgress = ({
+  shardIndex,
+  shardCount,
+  start,
+  end,
+  frame,
+  completed,
+  total,
+  elapsedSeconds,
+  averageSecondsPerFrame,
+  etaSeconds,
+  finished = false,
+}) =>
+  `Render progress shard=${shardIndex}/${shardCount} frame=${frame} range=${start}-${end - 1} ` +
+  `completed=${completed}/${total} elapsed=${elapsedSeconds.toFixed(1)}s ` +
+  `avg=${averageSecondsPerFrame.toFixed(2)}s/frame ETA=${etaSeconds.toFixed(1)}s ` +
+  `status=${finished ? 'complete' : 'rendering'}`;
+
+const writeStdout = (line) => new Promise((resolve, reject) => {
+  process.stdout.write(`${line}\n`, (error) => error ? reject(error) : resolve());
+});
 
 const argument = (name, fallback = null) => {
   const index = process.argv.indexOf(name);
@@ -160,8 +197,20 @@ const serve = () => {
   });
 };
 
-const captureFrame = async (page, frame) => {
-  const dataUrl = await page.evaluate((number) => window.renderFrame(number), frame);
+export const captureFrame = async (page, frame, timeoutMs = FRAME_CAPTURE_TIMEOUT_MS) => {
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Frame capture timeout must be positive');
+  let timeout;
+  let dataUrl;
+  try {
+    dataUrl = await Promise.race([
+      page.evaluate((number) => window.renderFrame(number), frame),
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(new Error(`Timed out rendering frame ${frame} after ${timeoutMs / 1000}s`)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
   const comma = dataUrl.indexOf(',');
   if (comma < 0) throw new Error(`Frame ${frame} returned invalid image data`);
   return Buffer.from(dataUrl.slice(comma + 1), 'base64');
@@ -183,7 +232,7 @@ const writeContactSheet = (files, outputPath) => {
   if (result.status !== 0) throw new Error(`FFmpeg failed to create the contact sheet (${result.status})`);
 };
 
-const encodeFrames = async (page, frames, outputPath, onFrame = () => {}, audioPath = null) => {
+export const encodeFrames = async (page, frames, outputPath, onFrame = () => {}, audioPath = null, shardInfo = null) => {
   const tempPath = `${outputPath}.tmp.mp4`;
   const child = spawn(FFMPEG, [
     '-hide_banner', '-loglevel', 'error', '-y',
@@ -198,17 +247,57 @@ const encodeFrames = async (page, frames, outputPath, onFrame = () => {}, audioP
   });
   let childError;
   child.once('error', (error) => { childError = error; });
-  for (const frame of frames) {
-    const jpg = await captureFrame(page, frame);
-    await onFrame(frame, jpg);
-    if (!child.stdin.write(jpg)) await once(child.stdin, 'drain');
-  }
-  child.stdin.end();
-  const [code] = await once(child, 'close');
-  if (childError) throw childError;
-  if (code !== 0) {
+  const childClosed = new Promise((resolve) => child.once('close', (code, signal) => resolve({code, signal})));
+  let stdinEnded = false;
+  let completed = 0;
+  const startedAt = performance.now();
+  const reportProgress = async (frame, finished = false) => {
+    const elapsedSeconds = (performance.now() - startedAt) / 1000;
+    const averageSecondsPerFrame = elapsedSeconds / completed;
+    await writeStdout(formatProgress({
+      ...shardInfo,
+      frame,
+      completed,
+      total: frames.length,
+      elapsedSeconds,
+      averageSecondsPerFrame,
+      etaSeconds: Math.max(0, (frames.length - completed) * averageSecondsPerFrame),
+      finished,
+    }));
+  };
+  try {
+    for (const frame of frames) {
+      const jpg = await captureFrame(page, frame);
+      await onFrame(frame, jpg);
+      if (!child.stdin.write(jpg)) await once(child.stdin, 'drain');
+      completed++;
+      if (shardInfo && shouldReportProgress(completed)) await reportProgress(frame);
+    }
+    child.stdin.end();
+    stdinEnded = true;
+    const {code} = await childClosed;
+    if (childError) throw childError;
+    if (code !== 0) {
+      await rm(tempPath, {force: true});
+      throw new Error(`FFmpeg video encode failed with code ${code}`);
+    }
+    if (shardInfo) await reportProgress(frames.at(-1), true);
+  } catch (error) {
+    if (!stdinEnded) {
+      if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
+      let timeout;
+      const outcome = await Promise.race([
+        childClosed.then(() => 'closed'),
+        new Promise((resolve) => { timeout = setTimeout(() => resolve('timeout'), FFMPEG_TERM_TIMEOUT_MS); }),
+      ]);
+      clearTimeout(timeout);
+      if (outcome === 'timeout') {
+        if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+        await childClosed;
+      }
+    }
     await rm(tempPath, {force: true});
-    throw new Error(`FFmpeg video encode failed with code ${code}`);
+    throw error;
   }
   if (audioPath) {
     const resolvedAudio = path.resolve(ROOT, audioPath);
@@ -312,14 +401,14 @@ const main = async () => {
     } else {
       let start = 0;
       let end = totalFrames;
+      let shardInfo = null;
       if (shardArg) {
         const match = /^(\d+)\/(\d+)$/.exec(shardArg);
         if (!match) throw new Error('--shard must use index/count format, for example 0/8');
         const index = Number(match[1]);
         const count = Number(match[2]);
-        if (count < 1 || index >= count) throw new Error('Shard index must be smaller than its positive shard count');
-        start = Math.floor((totalFrames * index) / count);
-        end = Math.floor((totalFrames * (index + 1)) / count);
+        ({start, end} = calculateShardRange(totalFrames, index, count));
+        shardInfo = {shardIndex: index, shardCount: count, start, end};
       }
       const frames = Array.from({length: end - start}, (_, index) => start + index);
       if (frames.length === 0) throw new Error('Selected shard contains no frames');
@@ -336,7 +425,7 @@ const main = async () => {
       const saveSamples = !shardArg || sheetFrames.every((frame) => frame >= start && frame < end);
       await encodeFrames(page, frames, outputPath, async (frame, jpg) => {
         if (saveSamples && sheetPaths.has(frame)) await writeFile(sheetPaths.get(frame), jpg);
-      }, shardArg ? null : episode.audio);
+      }, shardArg ? null : episode.audio, shardInfo);
       if (saveSamples) {
         const sampleFiles = sheetFrames.map((frame) => sheetPaths.get(frame));
         writeContactSheet(sampleFiles, path.join(OUT, 'contact_sheet.jpg'));
@@ -352,7 +441,9 @@ const main = async () => {
   }
 };
 
-main().catch((error) => {
-  console.error(`Render failed: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(`Render failed: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+    process.exitCode = 1;
+  });
+}

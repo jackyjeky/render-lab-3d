@@ -121,11 +121,11 @@ jobs:
   render-chunk:
     needs: prepare
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
-        chunk: [0, 1, 2, 3]
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -158,13 +158,19 @@ jobs:
           CHUNK_INDEX: ${{ matrix.chunk }}
         run: |
           set -euo pipefail
-          node render.mjs --episode "episodes/${EPISODE_ID}-render.json" --shard "${CHUNK_INDEX}/4"
+          node render.mjs --episode "episodes/${EPISODE_ID}-render.json" --shard "${CHUNK_INDEX}/15"
+
+      - name: Resolve shard artifact filename
+        id: shard
+        env:
+          CHUNK_INDEX: ${{ matrix.chunk }}
+        run: echo "padded_index=$(printf '%02d' "$CHUNK_INDEX")" >> "$GITHUB_OUTPUT"
 
       - name: Upload rendered shard
         uses: actions/upload-artifact@v4
         with:
           name: render-chunk-${{ matrix.chunk }}
-          path: out/part-0${{ matrix.chunk }}.mp4
+          path: out/part-${{ steps.shard.outputs.padded_index }}.mp4
           retention-days: 1
           if-no-files-found: error
 
@@ -202,7 +208,7 @@ jobs:
           set -euo pipefail
           mkdir -p "build/$EPISODE_ID"
           : > build/chunks/concat.txt
-          for index in 0 1 2 3; do
+          for index in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
             shard="build/chunks/part-$(printf '%02d' "$index").mp4"
             test -s "$shard"
             printf "file '%s'\n" "$GITHUB_WORKSPACE/$shard" >> build/chunks/concat.txt
