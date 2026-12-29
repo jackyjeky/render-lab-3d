@@ -43,11 +43,21 @@ export const calculateShardRange = (totalFrames, index, count) => {
   };
 };
 
+export const calculateFrameRange = (totalFrames, startFrame, endFrame) => {
+  if (!Number.isSafeInteger(totalFrames) || totalFrames < 1) throw new Error('Total frame count must be a positive safe integer');
+  if (!Number.isSafeInteger(startFrame) || !Number.isSafeInteger(endFrame) ||
+      startFrame < 0 || endFrame < startFrame || endFrame >= totalFrames) {
+    throw new Error(`Inclusive frame range must be within 0-${totalFrames - 1}`);
+  }
+  return {start: startFrame, end: endFrame + 1};
+};
+
 const shouldReportProgress = (completed) => completed % 10 === 0;
 
 const formatProgress = ({
   shardIndex,
   shardCount,
+  progressPrefix,
   start,
   end,
   frame,
@@ -58,7 +68,7 @@ const formatProgress = ({
   etaSeconds,
   finished = false,
 }) =>
-  `Render progress shard=${shardIndex}/${shardCount} frame=${frame} range=${start}-${end - 1} ` +
+  `Render progress ${progressPrefix ?? `shard=${shardIndex}/${shardCount}`} frame=${frame} range=${start}-${end - 1} ` +
   `completed=${completed}/${total} elapsed=${elapsedSeconds.toFixed(1)}s ` +
   `avg=${averageSecondsPerFrame.toFixed(2)}s/frame ETA=${etaSeconds.toFixed(1)}s ` +
   `status=${finished ? 'complete' : 'rendering'}`;
@@ -320,7 +330,7 @@ export const encodeFrames = async (page, frames, outputPath, onFrame = () => {},
 
 const main = async () => {
   const episodePath = argument('--episode');
-  if (!episodePath)   throw new Error('Usage: node render.mjs --episode episodes/ep001.json [--frames 0,15,... | --sheet | --shard 0/8]');
+  if (!episodePath) throw new Error('Usage: node render.mjs --episode episodes/ep001.json [--frames 0,15,... | --sheet | --shard 0/8 | --start-frame 0 --end-frame 39]');
   const resolvedEpisode = path.resolve(ROOT, episodePath);
   if (!resolvedEpisode.startsWith(`${path.join(ROOT, 'episodes')}${path.sep}`)) throw new Error('Episode must be inside episodes/');
   const episode = JSON.parse(await readFile(resolvedEpisode, 'utf8'));
@@ -328,12 +338,18 @@ const main = async () => {
   const totalFrames = await validateEpisode(episode);
   const requestedFrames = argument('--frames');
   const shardArg = argument('--shard');
+  const startFrameArg = argument('--start-frame');
+  const endFrameArg = argument('--end-frame');
+  const frameRangeRequested = startFrameArg !== null || endFrameArg !== null;
+  if ((startFrameArg === null) !== (endFrameArg === null)) {
+    throw new Error('--start-frame and --end-frame must be provided together');
+  }
   const sheetOnly = process.argv.includes('--sheet');
   const verifyDeterminism = process.argv.includes('--verify-determinism');
-  if ([Boolean(requestedFrames), Boolean(shardArg), sheetOnly, verifyDeterminism].filter(Boolean).length > 1) {
-    throw new Error('--frames, --sheet, --shard, and --verify-determinism cannot be combined');
+  if ([Boolean(requestedFrames), Boolean(shardArg), frameRangeRequested, sheetOnly, verifyDeterminism].filter(Boolean).length > 1) {
+    throw new Error('--frames, --sheet, --shard, --start-frame/--end-frame, and --verify-determinism cannot be combined');
   }
-  if (episode.audio && !requestedFrames && !sheetOnly && !shardArg && !verifyDeterminism) {
+  if (episode.audio && !requestedFrames && !sheetOnly && !shardArg && !frameRangeRequested && !verifyDeterminism) {
     await readFile(path.resolve(ROOT, episode.audio));
   }
   await mkdir(path.join(OUT, 'frames'), {recursive: true});
@@ -402,6 +418,7 @@ const main = async () => {
       let start = 0;
       let end = totalFrames;
       let shardInfo = null;
+      let outputName = `${episode.id}.mp4`;
       if (shardArg) {
         const match = /^(\d+)\/(\d+)$/.exec(shardArg);
         if (!match) throw new Error('--shard must use index/count format, for example 0/8');
@@ -409,23 +426,33 @@ const main = async () => {
         const count = Number(match[2]);
         ({start, end} = calculateShardRange(totalFrames, index, count));
         shardInfo = {shardIndex: index, shardCount: count, start, end};
+        outputName = `part-${String(shardArg.split('/')[0]).padStart(2, '0')}.mp4`;
+      } else if (frameRangeRequested) {
+        const parsedStart = Number(startFrameArg);
+        const parsedEnd = Number(endFrameArg);
+        ({start, end} = calculateFrameRange(totalFrames, parsedStart, parsedEnd));
+        shardInfo = {progressPrefix: `range=${start}-${end - 1}`, start, end};
+        outputName = `part-${String(start).padStart(4, '0')}-${String(end - 1).padStart(4, '0')}.mp4`;
       }
       const frames = Array.from({length: end - start}, (_, index) => start + index);
       if (frames.length === 0) throw new Error('Selected shard contains no frames');
-      const outputPath = path.join(OUT, shardArg ? `part-${String(shardArg.split('/')[0]).padStart(2, '0')}.mp4` : `${episode.id}.mp4`);
+      const outputPath = path.join(OUT, outputName);
 
       const sheetFrames = Array.from({length: 6}, (_, index) => Math.round(((totalFrames - 1) * index) / 5));
       const sheetPaths = new Map(sheetFrames.map((frame, index) => [
         frame,
         path.join(OUT, 'frames', `${episode.id}-sheet-${index}.jpg`),
       ]));
-      if (shardArg && sheetFrames.some((frame) => frame < start || frame >= end)) {
-        console.warn('This shard does not contain every contact-sheet sample; skip sheet assembly for this shard.');
+      const partialRender = Boolean(shardArg || frameRangeRequested);
+      if (partialRender && sheetFrames.some((frame) => frame < start || frame >= end)) {
+        console.warn(shardArg
+          ? 'This shard does not contain every contact-sheet sample; skip sheet assembly for this shard.'
+          : 'This frame range does not contain every contact-sheet sample; skip sheet assembly.');
       }
-      const saveSamples = !shardArg || sheetFrames.every((frame) => frame >= start && frame < end);
+      const saveSamples = !partialRender || sheetFrames.every((frame) => frame >= start && frame < end);
       await encodeFrames(page, frames, outputPath, async (frame, jpg) => {
         if (saveSamples && sheetPaths.has(frame)) await writeFile(sheetPaths.get(frame), jpg);
-      }, shardArg ? null : episode.audio, shardInfo);
+      }, partialRender ? null : episode.audio, shardInfo);
       if (saveSamples) {
         const sampleFiles = sheetFrames.map((frame) => sheetPaths.get(frame));
         writeContactSheet(sampleFiles, path.join(OUT, 'contact_sheet.jpg'));

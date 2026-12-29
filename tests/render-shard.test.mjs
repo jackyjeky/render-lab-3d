@@ -28,7 +28,8 @@ process.stdin.resume();
 await chmod(fakeFfmpegPath, 0o755);
 process.env.FFMPEG_PATH = fakeFfmpegPath;
 
-const {calculateShardRange, captureFrame, encodeFrames} = await import('../render.mjs');
+const {calculateFrameRange, calculateShardRange, captureFrame, encodeFrames} = await import('../render.mjs');
+const {calculateResumeSubshards, RESUME_FRAME_RANGES} = await import('../scripts/resume-ranges.mjs');
 
 after(async () => {
   if (previousFfmpegPath === undefined) delete process.env.FFMPEG_PATH;
@@ -59,6 +60,19 @@ test('15-way, 8-way, and uneven shard ranges cover every frame exactly once', ()
     }
     assert.deepEqual([...coverage], new Array(3000).fill(1));
   }
+});
+
+test('40-frame resume sub-shards cover only the four missing ranges exactly once', () => {
+  const subshards = calculateResumeSubshards();
+  assert.equal(subshards.length, 20);
+  for (const [rangeStart, rangeEnd] of RESUME_FRAME_RANGES) {
+    const coverage = new Uint8Array(rangeEnd - rangeStart + 1);
+    for (const {start, end} of subshards.filter(({start: subStart}) => subStart >= rangeStart && subStart <= rangeEnd)) {
+      for (let frame = start; frame <= end; frame++) coverage[frame - rangeStart]++;
+    }
+    assert.deepEqual([...coverage], new Array(coverage.length).fill(1));
+  }
+  assert.deepEqual(calculateFrameRange(3000, 1600, 1639), {start: 1600, end: 1640});
 });
 
 test('capture rejects when a frame exceeds its timeout', async () => {

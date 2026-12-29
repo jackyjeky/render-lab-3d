@@ -1,0 +1,339 @@
+name: Resume Timed-Out Render Shards
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: GitHub Actions run containing the prepared episode and completed shards
+        required: true
+        default: "52359610577"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  prepare-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      episode_id: ${{ steps.meta.outputs.episode_id }}
+      total_frames: ${{ steps.meta.outputs.total_frames }}
+      resume_matrix: ${{ steps.matrix.outputs.include }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate source run id
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || {
+            echo "source_run_id must be a numeric GitHub Actions run ID." >&2
+            exit 1
+          }
+
+      - name: Download prepared episode
+        uses: actions/download-artifact@v4
+        with:
+          name: prepared-episode
+          path: episodes
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify prepared inputs
+        id: meta
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          episode = json.loads(Path("episodes/ep001-render.json").read_text(encoding="utf-8"))
+          if episode.get("id") != "ep001" or episode.get("fps") != 30:
+              raise SystemExit("The downloaded episode is not a valid ep001 render input")
+          total_frames = episode["shots"][-1]["to"]
+          if total_frames != 3000:
+              raise SystemExit(f"Expected 3000 frames; prepared episode contains {total_frames}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"episode_id={episode['id']}\n")
+              output.write(f"total_frames={total_frames}\n")
+          PY
+
+      - name: Generate 40-frame resume matrix
+        id: matrix
+        run: |
+          echo "include=$(node --input-type=module -e 'import {calculateResumeSubshards} from "./scripts/resume-ranges.mjs"; console.log(JSON.stringify(calculateResumeSubshards()))')" >> "$GITHUB_OUTPUT"
+
+  render-resume:
+    needs: prepare-source
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare-source.outputs.resume_matrix) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Chromium runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+
+      - name: Install JavaScript dependencies and Chromium
+        run: |
+          npm ci
+          npx playwright install chromium
+
+      - name: Download prepared episode
+        uses: actions/download-artifact@v4
+        with:
+          name: prepared-episode
+          path: episodes
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Render missing frame range
+        env:
+          EPISODE_ID: ${{ needs.prepare-source.outputs.episode_id }}
+          START_FRAME: ${{ matrix.start }}
+          END_FRAME: ${{ matrix.end }}
+        run: |
+          set -euo pipefail
+          node render.mjs \
+            --episode "episodes/${EPISODE_ID}-render.json" \
+            --start-frame "$START_FRAME" \
+            --end-frame "$END_FRAME"
+
+      - name: Publish rendered sub-shard
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-resume-${{ matrix.start }}-${{ matrix.end }}
+          path: out/part-${{ matrix.start }}-${{ matrix.end }}.mp4
+          retention-days: 1
+          if-no-files-found: error
+
+  assemble:
+    needs: [prepare-source, render-resume]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Download completed shard 0
+        uses: actions/download-artifact@v4
+        with:
+          name: render-chunk-0
+          path: build/chunks
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download completed shard 1
+        uses: actions/download-artifact@v4
+        with:
+          name: render-chunk-1
+          path: build/chunks
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download completed shard 2
+        uses: actions/download-artifact@v4
+        with:
+          name: render-chunk-2
+          path: build/chunks
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download completed shard 3
+        uses: actions/download-artifact@v4
+        with:
+          name: render-chunk-3
+          path: build/chunks
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download completed shard 4
+        uses: actions/download-artifact@v4
+        with:
+          name: render-chunk-4
+          path: build/chunks
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download completed shard 5
+        uses: actions/download-artifact@v4
+        with:
+          name: render-chunk-5
+          path: build/chunks
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download completed shard 6
+        uses: actions/download-artifact@v4
+        with:
+          name: render-chunk-6
+          path: build/chunks
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download completed shard 7
+        uses: actions/download-artifact@v4
+        with:
+          name: render-chunk-7
+          path: build/chunks
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download completed shard 9
+        uses: actions/download-artifact@v4
+        with:
+          name: render-chunk-9
+          path: build/chunks
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download completed shard 10
+        uses: actions/download-artifact@v4
+        with:
+          name: render-chunk-10
+          path: build/chunks
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download completed shard 12
+        uses: actions/download-artifact@v4
+        with:
+          name: render-chunk-12
+          path: build/chunks
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download all new resume sub-shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: render-resume-*
+          path: build/resume
+          merge-multiple: true
+
+      - name: Download mastered audio
+        uses: actions/download-artifact@v4
+        with:
+          name: prepared-audio
+          path: out
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify, concatenate, and mux
+        env:
+          TOTAL_FRAMES: ${{ needs.prepare-source.outputs.total_frames }}
+          EPISODE_ID: ${{ needs.prepare-source.outputs.episode_id }}
+        run: |
+          set -euo pipefail
+          test "$TOTAL_FRAMES" = "3000"
+          test -s out/ep001_audio.wav
+          mkdir -p "build/$EPISODE_ID"
+          : > build/concat.txt
+          total=0
+          reference_signature=""
+
+          append_segment() {
+            local path="$1"
+            local expected_frames="$2"
+            test -s "$path"
+            local frames
+            frames="$(ffprobe -v error -select_streams v:0 -count_frames \
+              -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 "$path")"
+            test "$frames" = "$expected_frames" || {
+              echo "$path contains $frames frames; expected $expected_frames" >&2
+              exit 1
+            }
+            local signature
+            signature="$(ffprobe -v error -select_streams v:0 \
+              -show_entries stream=codec_name,profile,width,height,pix_fmt,r_frame_rate,avg_frame_rate,color_range,color_space,color_transfer,color_primaries \
+              -of json "$path" | jq -S -c '.streams[0]')"
+            if [[ -z "$reference_signature" ]]; then
+              reference_signature="$signature"
+              jq -e '.codec_name == "h264" and .profile == "High" and .width == 1080 and .height == 1920 and .pix_fmt == "yuv420p" and .r_frame_rate == "30/1" and .avg_frame_rate == "30/1"' \
+                <<< "$reference_signature" >/dev/null
+            elif [[ "$signature" != "$reference_signature" ]]; then
+              echo "Codec/profile/fps/pixel format mismatch in $path" >&2
+              exit 1
+            fi
+            printf "file '%s'\n" "$GITHUB_WORKSPACE/$path" >> build/concat.txt
+            total=$((total + frames))
+          }
+
+          for chunk in $(seq 0 14); do
+            case "$chunk" in
+              8|11|13|14)
+                chunk_start=$((chunk * 200))
+                for offset in 0 40 80 120 160; do
+                  start=$((chunk_start + offset))
+                  end=$((start + 39))
+                  printf -v padded_start '%04d' "$start"
+                  printf -v padded_end '%04d' "$end"
+                  append_segment "build/resume/part-${padded_start}-${padded_end}.mp4" 40
+                done
+                ;;
+              *)
+                printf -v padded_chunk '%02d' "$chunk"
+                append_segment "build/chunks/part-${padded_chunk}.mp4" 200
+                ;;
+            esac
+          done
+          test "$total" = "$TOTAL_FRAMES" || {
+            echo "Input shards total $total frames; expected $TOTAL_FRAMES" >&2
+            exit 1
+          }
+          echo "Verified $total frames across old green shards and new sub-shards before concat."
+
+          ffmpeg -hide_banner -y -f concat -safe 0 -i build/concat.txt \
+            -map 0:v:0 -c copy -movflags +faststart "build/$EPISODE_ID/merged-video.mp4"
+          merged_frames="$(ffprobe -v error -select_streams v:0 -count_frames \
+            -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 \
+            "build/$EPISODE_ID/merged-video.mp4")"
+          test "$merged_frames" = "$TOTAL_FRAMES" || {
+            echo "Concatenated video contains $merged_frames frames; expected $TOTAL_FRAMES" >&2
+            exit 1
+          }
+
+          ffmpeg -hide_banner -y \
+            -i "build/$EPISODE_ID/merged-video.mp4" -i out/ep001_audio.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            -t "$((TOTAL_FRAMES / 30))" -movflags +faststart "build/$EPISODE_ID/final.mp4"
+          final_frames="$(ffprobe -v error -select_streams v:0 -count_frames \
+            -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 \
+            "build/$EPISODE_ID/final.mp4")"
+          test "$final_frames" = "$TOTAL_FRAMES" || {
+            echo "Final video contains $final_frames frames; expected $TOTAL_FRAMES" >&2
+            exit 1
+          }
+
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-ep001
+          path: build/ep001/final.mp4
+          retention-days: 14
+          if-no-files-found: error
